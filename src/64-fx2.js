@@ -45,7 +45,7 @@ function fxAnswer(at, ok, streak, gold) {
   fxSpiral(x, y, z, 16 + Math.min(streak, 6) * 3, .9, [1.6, 1.3, .5]);
   lightFlash(x, y + 1.5, z, 0xffd070, 520, .4, 18);
   if (gold > 0) { const n = Math.min(6, Math.max(2, Math.round(gold / 4))); for (let i = 0; i < n; i++) UI.coinFrom(x + rr(-.4, .4), y + 1 + rr(0, .8), z + rr(-.4, .4), gold / n); UI.floatText(x, y + 2.2, z, '+' + gold, '#ffe2a0', 0, 1); }
-  if (streak >= 3) UI.floatText(x, y + 4.6, z, 'x' + streak + ' streak', streak >= 5 ? '#e7b6ff' : '#9fe0ff', .2, 0);
+  if (streak >= 3) UI.floatText(x, y + 4.6, z, QZ.L('連對 x' + streak, 'x' + streak + ' streak'), streak >= 5 ? '#e7b6ff' : '#9fe0ff', .2, 0);
   if (streak === 5 || streak === 10 || streak === 15) { const b = G.B.beacon; for (let i = 0; i < (streak >= 10 ? 5 : 3); i++) fxFirework(b.x + rr(-3, 3), b.y, b.z + rr(-3, 3), [rr(.6, 1.4), rr(.6, 1.2), rr(.6, 1.4)], i * .25); }
 }
 // A boon lands: a pillar on the beacon, a wave across the board, sparkles on every tower.

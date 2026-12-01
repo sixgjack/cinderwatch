@@ -27,6 +27,13 @@ const QZ = (() => {
     prism: ['持續照射同一隻怪物，照得越久傷害越高，最適合對付首領。可打飛行怪物。', 'A steady beam that hits harder the longer it stays on one monster. Best against bosses. Hits flyers.'],
     gale: ['一陣狂風把附近地面的怪物吹回頭，首領幾乎不動。', 'A gust blows nearby ground monsters back along the road. Bosses barely budge.'],
   };
+  // Two short lines for the in-game build menu, which has room for about a dozen characters a line.
+  const TMENU = {
+    archer: ['快速火箭，', '可射飛行怪物。'], bombard: ['慢速炮彈會爆炸，', '只打地面。'], spire: ['連鎖閃電兼減速，', '可射飛行怪物。'],
+    guard: ['派步兵在路上', '阻擋及近戰。'], frost: ['寒氣脈衝令範圍內', '所有怪物減速。'], ballista: ['長弩箭貫穿一排，', '無視護甲。'],
+    altar: ['噴火令怪物', '持續燃燒。'], banner: ['令附近的塔', '傷害及攻速提升。'], marksman: ['狙擊範圍內最強的，', '殘血目標受雙倍傷害。'],
+    bell: ['鐘聲令附近路上的', '怪物暈眩。'], cauldron: ['拋出毒液，', '中毒最多疊三層。'], prism: ['光束照得越久，', '傷害越高。'], gale: ['狂風把怪物', '沿路吹回頭。'],
+  };
   // New towers open up as students get answers right (all-time count on this device).
   const UNLOCK = { frost: 10, ballista: 25, altar: 45, banner: 70, cauldron: 95, bell: 120, gale: 150, marksman: 180, prism: 220 };
   // Testing: every tower is open. Set to false to bring back the milestone unlocks above.
@@ -175,7 +182,7 @@ const QZ = (() => {
   }
   function answerHTML(q) { return q.k === 'm' ? '<b>' + 'ABCDEFG'[q.a] + '.</b> ' + inline(text(q, 'o')[q.a]) : '<code>' + esc(q.a[0]) + '</code>'; }
   function langSwitch() {
-    return '<div class="qz-lang" role="group" aria-label="Language">' + [['zh', '中文'], ['en', 'English']].map(([k, n]) => '<button type="button" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
+    return '<div class="qz-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'English']].map(([k, n]) => '<button type="button" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
   }
 
   function render() {
@@ -356,7 +363,7 @@ const QZ = (() => {
     Q.cur = { q, spec: boss ? { zh: '首領倒下！答題換取祝福', en: 'The boss is down! Answer for a boon' } : { zh: '戰場補給：答題換取祝福', en: 'Supplies: answer for a boon' }, run: null, draft: { boss }, done: false, ok: false, resp: null, bonus: 0 };
     sfx('horn', CAM.x, CAM.z, .5); show('ask');
   }
-  function pickBoon(i) { const b = Q.choices && Q.choices[i]; if (!b) return; Q.choices = null; takeBoon(b.id, b.r); hide(); UI.banner((S.lang === 'en' ? 'Boon: ' : 'Boon: ') + BOON_BY[b.id].en, 2.4); }
+  function pickBoon(i) { const b = Q.choices && Q.choices[i]; if (!b) return; Q.choices = null; takeBoon(b.id, b.r); hide(); UI.banner(L('祝福：' + BOON_BY[b.id].zh, 'Boon: ' + BOON_BY[b.id].en), 2.4); }
   function effectLine(name, desc) { return '<li><b>' + esc(name) + '</b> ' + esc(desc) + '</li>'; }
   function runHTML() {
     if (!G.B) return '';
@@ -574,7 +581,7 @@ const QZ = (() => {
     const deep = Math.max(1, S.bestFloor), boss = fb.boss[0], bossKnown = CODEX.has('m:' + boss), [cxN, cxAll] = CODEX.count();
     const item = (act, label, sub, o = {}) => '<button type="button" class="lb-item' + (o.cls || '') + '" data-act="' + act + '"' + (o.tab ? ' data-tab="' + o.tab + '" aria-expanded="' + (Q.drawer === o.tab) + '"' : '') + (o.dis ? ' disabled' : '') + (o.af ? ' autofocus' : '') + '><span class="lb-arrow" aria-hidden="true"></span><span class="lb-il"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (o.badge ? '<span class="lb-pill">' + o.badge + '</span>' : '') + '</button>';
     let h = '<div class="lb-shade" aria-hidden="true"></div><div class="lb-embers" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>';
-    h += '<div class="lb-lang" role="group" aria-label="Language">' + [['zh', '中文'], ['en', 'EN']].map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
+    h += '<div class="lb-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'EN']].map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
     h += '<div class="lb-col"><header class="lb-logo"><h1 class="lb-h1"><span class="sr">' + L('燼守 Cinderwatch', 'Cinderwatch 燼守') + '</span><canvas class="lb-big" aria-hidden="true"></canvas><canvas class="lb-small" aria-hidden="true"></canvas></h1><p class="lb-tag">' + L('HKDSE ICT 問答守城 · 答對一題，守住一座塔', 'HKDSE ICT quiz defence: one right answer, one more tower') + '</p>';
     h += '</header>';
     let ph = '<section class="lb-prof px"' + (Q.drawer ? ' data-hide' : '') + ' aria-label="' + L('守城者', 'Profile') + '"><div class="lb-ph"><span class="lb-hex" aria-hidden="true"><b>' + (ri + 1) + '</b></span><div class="lb-who"><small>' + L('稱號', 'Rank') + ' ' + (ri + 1) + '/' + RANKS.length + '</small><b>' + esc(L(rk[1], rk[2])) + '</b></div><input type="text" data-act="name" maxlength="16" value="' + esc(S.name) + '" placeholder="' + L('暱稱', 'Nickname') + '" aria-label="' + L('暱稱（只存在本機）', 'Nickname (stays on this device)') + '" autocomplete="off" spellcheck="false"></div>';
@@ -621,6 +628,15 @@ const QZ = (() => {
     init, ask, update, blocking, openPanel: () => show('panel'), openLobby: () => show('lobby'), landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
     get on() { return Q.on; }, get run() { return Q.run; }, size: BANK.length,
     tower: (kind, i) => TNAME[kind] ? TNAME[kind][i] : kind,
+    // Language helpers for the canvas HUD and banners (the DOM cards use L directly).
+    get lang() { return S.lang; }, L,
+    tname: k => S.lang === 'en' ? (TOWER[k] ? TOWER[k].name : k) : (TNAME[k] ? TNAME[k][0] : k),
+    tdesc: k => S.lang === 'en' || !TMENU[k] ? TOWER[k].desc : TMENU[k],
+    mname: k => S.lang === 'en' || !MZH[k] ? (MON[k] ? MON[k].name : k) : MZH[k][0],
+    mtip: k => S.lang === 'en' || !MZH[k] ? (MON[k] && MON[k].tip) || (MZH[k] && MZH[k][2]) || '' : MZH[k][1],
+    ename: k => S.lang === 'en' || !EZH[k] ? ELITE[k].name : EZH[k][0],
+    etip: k => S.lang === 'en' || !EZH[k] ? ELITE[k].tip : EZH[k][1],
+    land: b => S.lang === 'en' ? b.name : (LANDZH[b.key] || b.name),
     _debug: Q,
   };
 })();

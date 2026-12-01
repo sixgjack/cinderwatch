@@ -127,10 +127,16 @@ const PX = (() => {
   for (const ch in SRC) glyphs.set(ch, parse(SRC[ch]));
   const UNKNOWN = parse(UNKNOWN_SRC);
 
+  // Chinese characters (and full-width punctuation) have no pixel glyph. They take a square cell one
+  // line tall and are drawn with the system CJK font at the final size, so they stay sharp.
+  const CJK_FONT = '"Noto Sans TC","Noto Sans CJK TC","Source Han Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif';
+  const isWide = ch => !glyphs.has(ch) && ch.codePointAt(0) >= 0x2E80;
+  const WIDE = { w: LINE, bits: new Uint8Array(LINE), wide: true };
+  const glyphOf = ch => glyphs.get(ch) || (isWide(ch) ? WIDE : UNKNOWN);
   function measure(str) {
     str = String(str);
     let w = 0, n = 0;
-    for (const ch of str) { w += (glyphs.get(ch) || UNKNOWN).w + GAP; n++; }
+    for (const ch of str) { w += glyphOf(ch).w + GAP; n++; }
     return n ? w - GAP : 0;
   }
 
@@ -143,25 +149,30 @@ const PX = (() => {
     return entry;
   }
 
-  function run(str, color, shadow, outline) {
-    const key = 't\u0001' + str + '\u0001' + color + '\u0001' + shadow + '\u0001' + outline;
+  function run(str, color, shadow, outline, k) {
+    k = k || 1;
+    const key = 't\u0001' + str + '\u0001' + color + '\u0001' + shadow + '\u0001' + outline + '\u0001' + k;
     const hit = cache.get(key);
     if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
     const gl = [];
     let w = 0;
-    for (const ch of str) { const g = glyphs.get(ch) || UNKNOWN; gl.push(g); w += g.w + GAP; }
+    const chars = [];
+    for (const ch of str) { const g = glyphOf(ch); gl.push(g); chars.push(ch); w += g.w + GAP; }
     if (gl.length) w -= GAP;
     const o = outline ? 1 : 0, sh = shadow ? 1 : 0;
     const cv = document.createElement('canvas');
-    cv.width = Math.max(1, w + 2 * o + sh);
-    cv.height = LINE + 2 * o + sh;
+    cv.width = Math.max(1, (w + 2 * o + sh) * k);
+    cv.height = (LINE + 2 * o + sh) * k;
     const c = cv.getContext('2d');
+    { c.font = 'bold ' + Math.round(LINE * k * .96) + 'px ' + CJK_FONT; c.textBaseline = 'middle'; c.textAlign = 'center'; }
     const paint = (dx, dy) => {
       let x = o + dx;
-      for (const g of gl) {
+      for (let i = 0; i < gl.length; i++) {
+        const g = gl[i];
+        if (g.wide) { c.fillText(chars[i], (x + g.w / 2) * k, (o + dy + LINE / 2 - .3) * k); x += g.w + GAP; continue; }
         for (let r = 0; r < LINE; r++) {
           let b = g.bits[r], cx = 0;
-          while (b) { if (b & 1) c.fillRect(x + cx, o + r + dy, 1, 1); b >>= 1; cx++; }
+          while (b) { if (b & 1) c.fillRect((x + cx) * k, (o + r + dy) * k, k, k); b >>= 1; cx++; }
         }
         x += g.w + GAP;
       }
@@ -174,7 +185,7 @@ const PX = (() => {
     if (outline) { c.fillStyle = outline; for (const d of DIRS) paint(d[0], d[1]); }
     c.fillStyle = color;
     paint(0, 0);
-    return remember(key, { cv, w, o });
+    return remember(key, { cv, w, o, k });
   }
 
   const NOOPT = {};
@@ -184,7 +195,8 @@ const PX = (() => {
     if (!str.length) return 0;
     s = Math.max(1, Math.round(s || 1));
     const op = opts || NOOPT;
-    const e = run(str, color || '#ffffff', op.shadow || '', op.outline || '');
+    let wide = false; for (const ch of str) if (isWide(ch)) { wide = true; break; }
+    const e = run(str, color || '#ffffff', op.shadow || '', op.outline || '', wide ? s : 1);
     const wpx = e.w * s;
     let dx = x;
     if (op.align === 'c') dx = x - wpx / 2; else if (op.align === 'r') dx = x - wpx;
@@ -194,7 +206,8 @@ const PX = (() => {
     if (ctx.imageSmoothingEnabled) ctx.imageSmoothingEnabled = false;
     const ga = ctx.globalAlpha;
     if (a < 1) ctx.globalAlpha = ga * a;
-    ctx.drawImage(e.cv, dx - e.o * s, dy - e.o * s, e.cv.width * s, e.cv.height * s);
+    const m = s / e.k;
+    ctx.drawImage(e.cv, dx - e.o * s, dy - e.o * s, e.cv.width * m, e.cv.height * m);
     if (a < 1) ctx.globalAlpha = ga;
     return wpx;
   }
