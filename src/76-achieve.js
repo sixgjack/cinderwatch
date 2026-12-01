@@ -31,6 +31,7 @@ const ACH = (() => {
     ['chem', 'flame', '元素大師', 'Elementalist', '觸發 50 次元素反應。', 'Set off 50 elemental reactions.', () => cnt('react') >= 50, () => [cnt('react'), 50]],
     ['ult', 'star', '絕技', 'Ultimate', '發動第 6 級塔的絕技。', 'Fire a level-6 ultimate.', () => cnt('ult') >= 1, null],
     ['weak', 'skull', '一針見血', 'Weak spot', '暴露首領的弱點。', "Expose a boss's weak point.", () => cnt('weak') >= 1, null],
+    ['thief', 'coin', '捉賊', 'Thief catcher', '抓住一隻金鼠。', 'Catch a gold thief.', () => cnt('thief') >= 1, null],
     ['rich', 'coin', '富甲一方', 'Treasury', '手上同時有 1500 金幣。', 'Hold 1500 gold at once.', () => QZ.on && G.gold >= 1500, null],
   ];
   const fresh = [];

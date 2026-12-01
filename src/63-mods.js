@@ -229,7 +229,7 @@ function tickTowerStatus(t, dt) {
 }
 // The Stormcrag land: lightning strikes a random monster now and then.
 function landTick(dt) {
-  landsTick(dt); comboTick(dt); realmsTick(dt);
+  landsTick(dt); comboTick(dt); realmsTick(dt); extrasTick(dt);
   if (!G.B || G.phase !== 'play' || G.B.bio.key !== 'storm') return;
   RUN.stormT -= dt; if (RUN.stormT > 0) return; RUN.stormT = rr(5, 9);
   const live = G.mons.filter(m => !m.dead && m.hp > 0 && m.vis && !m.def.boss);

@@ -111,6 +111,17 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 - **Darkness and the lantern tower**: in dark lands, unseen monsters show only their eyes, take 35% less damage, and are shot last. The new lantern tower lights a wide circle, makes lit monsters take extra damage, and strips wraiths of their ghost form.
 - **Quick bar**: six loadout slots along the bottom (click or 1-6), a swap button that opens every tower to drop into a slot, and the weak-point button.
 
+## Wave preview, gold thief and first-run tutorial
+
+- **Wave preview** (`src/79-extras.js`): between waves, chips under the wave counter show what is coming (codex portrait once seen, otherwise the name, plus a count; red border = boss, blue = flyer, grey = armoured). Hover for its trait.
+- **Gold thief**: from wave 2, now and then a golden rat dashes down the road. Catch it for a pile of gold; if it escapes it steals some gold (never a life).
+- **Tutorial**: in learning mode, an arrow points once at each control as it becomes useful: a pad, the quick bar, the wave call, upgrading, the boss weak point and an ultimate. Resetting progress replays it.
+
+## Testing: all floors open and dev mode
+
+- Every floor is open in the lobby (`OPEN_LANDS` in `src/74-quiz.js`), and a run starts from the floor you pick. Runs that start past floor 1 do not count for the leaderboard or "deepest floor".
+- **Dev mode** (`src/85-dev.js`): open the game with `#dev=1` (remembered on the device; `#dev=0` turns it off), then press `` ` `` or the DEV button. The panel can jump to any land; add gold; switch on god mode or no questions; set the speed up to 8x; call the next wave, a boss wave, kill all or win the floor; spawn any monster or boss, a gold thief or an elite; set any weather or fire the hazard now; build every tower, max them all, make ultimates ready, repair or sell all; expose the boss; set up a reaction test; and replay the tutorial. Dev runs never reach the leaderboard.
+
 ## Leaderboard and player names
 
 Players can register a public nickname (2–12 characters) with a 4–6 digit PIN, then sign in with the same pair on another device. Every learning run then counts on three boards: deepest floor, total right answers and best streak. Scores go up during a run (at most every 15 seconds) and as soon as it ends. Runs played while the server is unreachable are queued in the browser and sent later.

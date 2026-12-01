@@ -70,6 +70,7 @@ const QZ = (() => {
     gargoyle: ['石像鬼', '會飛，而且不怕箭。', 'A flyer that shrugs off arrows.'],
     necro: ['死靈法師', '邊走邊喚起骷髏兵。', 'Raises skeletons as it walks.'],
     mummy: ['木乃伊', '倒下時爆出一群聖甲蟲。', 'Bursts into scarabs when it falls.'],
+    thief: ['金鼠', '抓住牠有大筆金幣；讓牠逃走就會偷走你的金幣。', 'Catch it for a pile of gold; if it escapes it steals some of yours.'],
     bloater: ['腐爆屍', '死時爆出毒霧，傷害附近的塔和步兵。', 'Bursts when it dies, hurting towers and footmen nearby.'],
     shaman: ['骨巫', '每隔幾秒為附近的怪物回血並加上護盾。', 'Every few seconds it heals and shields the monsters around it.'],
     bearer: ['盾衛', '站在它附近的怪物受到的傷害減少三分之一。', 'Monsters standing close to it take a third less damage.'],
@@ -308,7 +309,7 @@ const QZ = (() => {
 
   // Ask before a command. `spec` = { zh, en, pref }; `run` performs the command.
   function ask(spec, run) {
-    if (!Q.on) return run();
+    if (!Q.on || (DEV.on && DEV.skipQ)) return run();
     let q = Q.pending && BY.get(Q.pending);
     if (!q || !S.topics.includes(q.t)) q = pick(spec.pref || 1);
     if (!q) return run();
@@ -337,10 +338,10 @@ const QZ = (() => {
 
   function update() {
     toastUpdate();
-    if (Q.want !== null && newCampaign(Q.want)) Q.want = null;
+    if (Q.want !== null && newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; }
     lobbyTick();
     if (Q.on && G.phase === 'play' && G.k > 0 && waveNumber() > S.bestWave) { S.bestWave = waveNumber(); save(); }
-    if (Q.on && G.phase === 'play' && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
+    if (Q.on && G.phase === 'play' && !(Q.run && Q.run.start) && !DEV.on && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
     if (Q.on && G.phase !== 'rise') reportRun(G.phase === 'defeat');
     codexToast(); achToast();
     if (RUN.draftDue && !Q.view && (G.phase === 'play' || G.phase === 'clear')) {
@@ -428,14 +429,16 @@ const QZ = (() => {
   const landIdx = key => Math.max(0, BIOMES.findIndex(b => b.key === key));
   // The lobby's route panel only previews floors; every run starts on floor 1.
   function stepFloor(d) { const n = DUNGEON.length; Q.floorSel = (Q.floorSel + d + n) % n; sfx('uiClick', CAM.x, CAM.z, .6); }
-  const floorOpen = i => i < Math.max(1, S.bestFloor);
+  // Testing: every floor is open and a run can start from any of them (such runs skip the leaderboard).
+  const OPEN_LANDS = true;
+  const floorOpen = i => OPEN_LANDS || i < Math.max(1, S.bestFloor);
   function startGame(mode) {
     if (mode === 'review' && !dueCount()) return;
-    const key = DUNGEON[0];
-    Q.on = true; Q.mode = mode; Q.run = newRun(); LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
+    const f0 = OPEN_LANDS ? Q.floorSel : 0, key = DUNGEON[f0];
+    Q.on = true; Q.mode = mode; Q.run = newRun(); Q.run.start = f0; Q.wantLevel = f0; LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
     UI.setManual(true); UI.titleT = 0; hide(); sfx('horn', CAM.x, CAM.z, .8);
-    if (G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) freshBattle();
-    else { Q.want = landIdx(key); if (newCampaign(Q.want)) Q.want = null; }
+    if (f0 === 0 && G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) freshBattle();
+    else { Q.want = landIdx(key); if (newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; } }
     if (mode === 'review') Q.toast = '<b>' + esc(L('錯題特訓', 'Review run')) + '</b><span>' + esc(L('先出你答錯過的 ' + dueCount() + ' 題，清完後轉回一般題目。', 'Your ' + dueCount() + ' missed questions come first, then the usual mix.')) + '</span>';
   }
   function lobbyTick() {}
@@ -466,7 +469,7 @@ const QZ = (() => {
     return h + '</ul>';
   }
   function resetProgress() {
-    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); ACH.reset(); Q.cxSel = null; Q.floorSel = 0;
+    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); ACH.reset(); TUT.reset(); Q.cxSel = null; Q.floorSel = 0;
     Q.recent.length = 0; Q.resetArm = false; save(); renderLobby();
   }
   function rankOf(n) { let i = 0; while (i + 1 < RANKS.length && n >= RANKS[i + 1][0]) i++; return i; }
@@ -639,7 +642,7 @@ const QZ = (() => {
   // ---- Player names and the leaderboard (network side in 73-board.js) ----
   function syncName() { const n = LB.player ? LB.player.name : ''; if (S.name !== n) { S.name = n; save(); } }
   function reportRun(now) {
-    if (!LB.player || !Q.run) return;
+    if (!LB.player || !Q.run || Q.run.start || DEV.on) return;
     LB.report({ floor: G.level + 1, wave: Math.max(1, waveNumber()), right: Q.run.right, asked: Q.run.asked, streak: Q.run.bestStreak }, now);
   }
   function loadBoard() {
@@ -720,7 +723,7 @@ const QZ = (() => {
     ph += '<dl class="lb-stats">' + [[L('答對', 'Right'), S.right], [L('正確率', 'Accuracy'), S.total ? acc + '%' : '–'], [L('最長連對', 'Best streak'), S.bestStreak], [L('最深層數', 'Deepest'), S.bestFloor ? L('第 ' + S.bestFloor + ' 層', 'F' + S.bestFloor) : '–']].map(([a, b]) => '<div><dd>' + b + '</dd><dt>' + a + '</dt></div>').join('') + '</dl>';
     if (nextT) ph += '<p class="lb-next"><canvas data-icon="' + TOWER[nextT].icon + '" width="26" height="26" aria-hidden="true"></canvas><span>' + esc(L('下一座新塔：' + TNAME[nextT][0], 'Next tower: ' + TOWER[nextT].name)) + '</span><b>' + esc(L('還差 ' + (UNLOCK[nextT] - S.right) + ' 題', (UNLOCK[nextT] - S.right) + ' to go')) + '</b></p>';
     ph += '</section>'; h += '<nav class="lb-menu" aria-label="' + L('主選單', 'Main menu') + '">';
-    h += item('play', L('開始守城', 'Start defending'), L('由第 1 層 · ' + landName(b1) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor 1, ' + landName(b1) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' });
+    { const f0 = OPEN_LANDS ? fi : 0, bf = OPEN_LANDS ? fb : b1; h += item('play', L('開始守城', 'Start defending'), L('由第 ' + (f0 + 1) + ' 層 · ' + landName(bf) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor ' + (f0 + 1) + ', ' + landName(bf) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' }); }
     h += item('review', L('錯題特訓', 'Review run'), due ? L('先出答錯過的題目', 'Missed questions first') : L('未有答錯的題目', 'No missed questions yet'), { dis: !due, badge: due || '' });
     h += item('tab', L('圖鑑', 'Codex'), L('已發現 ' + cxN + ' / ' + cxAll, cxN + ' of ' + cxAll + ' found'), { tab: 'codex' });
     { const [ga, gb] = ACH.count(); h += item('tab', L('成就', 'Achievements'), L('已獲得 ' + ga + ' / ' + gb, ga + ' of ' + gb + ' earned'), { tab: 'ach' }); }

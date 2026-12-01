@@ -79,7 +79,7 @@ const CODEX = (() => {
     want.push(want.shift());
   }
   // Lists in codex order. Bosses are ordered by the dungeon floor that first sends them.
-  const MONS = ['skel', 'rat', 'bat', 'ghoul', 'slime', 'slimelet', 'spider', 'scarab', 'knight', 'wolf', 'bomber', 'wraith', 'toad', 'wisp', 'drummer', 'burrower', 'gargoyle', 'imp', 'necro', 'shaman', 'bearer', 'mummy', 'bloater', 'ram', 'brute', 'golem', 'brood'].filter(k => MON[k]);
+  const MONS = ['skel', 'rat', 'thief', 'bat', 'ghoul', 'slime', 'slimelet', 'spider', 'scarab', 'knight', 'wolf', 'bomber', 'wraith', 'toad', 'wisp', 'drummer', 'burrower', 'gargoyle', 'imp', 'necro', 'shaman', 'bearer', 'mummy', 'bloater', 'ram', 'brute', 'golem', 'brood'].filter(k => MON[k]);
   const bossFloor = {};
   for (let f = 0; f < DUNGEON.length * 2; f++) { const b = BIOMES.find(x => x.key === DUNGEON[f % DUNGEON.length]); if (!b) continue; const t = b.boss[Math.floor(f / DUNGEON.length) % b.boss.length]; if (bossFloor[t] === undefined) bossFloor[t] = f + 1; }
   const BOSSES = Object.keys(MON).filter(k => MON[k].boss).sort((a, b) => (bossFloor[a] || 99) - (bossFloor[b] || 99));

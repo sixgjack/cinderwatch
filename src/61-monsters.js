@@ -91,6 +91,7 @@ function blastAround(m, ex) {
 }
 function killMonster(m, kind, dx, dz, tower) {
   if (m.latch) { m.latch = null; ACH.add('imp'); }
+  if (m.def.thief) thiefCaught(m);
   const B = G.B, def = m.def, t = m.type, dth = def.death; if (tower) tower.kills++;
   if (def.boss) { m.dying = 1.9; m.hp = 0; m.foe = null; G.slowmo = 1.4; sfx('roar', m.x, m.z, 1, 1); return; }
   G.slain++; G.waveKills++; CODEX.slew(m.type);
@@ -393,6 +394,7 @@ function updateBat(m, dt) {
   if (e >= 1 && (dist2(b.x, b.z, m.x, m.z) < .8 || (m.endT = (m.endT || 0) + dt) > 3)) leak(m);
 }
 function leak(m) {
+  if (m.def.thief) { thiefEscape(m); removeMonster(m); return; }
   const B = G.B, n = m.def.lives;
   G.lives = Math.max(0, G.lives - n); G.leaks++; G.waveLeaks++; G.leakTypes[m.type] = (G.leakTypes[m.type] || 0) + n;
   LT.beaconGutter = 1; UI.hurt = 1;

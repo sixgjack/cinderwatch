@@ -16,6 +16,7 @@ const UI = (() => {
   U.ping = (x, y, z, byPlayer) => { fxTimed(4, x, y + .12, z, 5, 5, byPlayer ? 1.0 : 1.5, byPlayer ? 1.4 : 1.1, byPlayer ? 1.8 : .5, .7, .55, { ground: true }); };
   U.closeMenu = () => { U.menu = null; U.armed = null; };
   U.floats = [];
+  U.imgs = {};
   U.floatText = (x, y, z, str, col, delay = 0, big = 0) => { if (U.floats.length < 24) U.floats.push({ x, y, z, str, col, t: -delay, big }); };
   U.coinFrom = (x, y, z, value) => {
     if (U.coins.length > 70) { U.goldShown += value; return; }
@@ -370,6 +371,31 @@ const UI = (() => {
     PX.icon(c, 'banner', tx0, yw + pad - s, s); text(wn, tx0 + bw + 3 * s, yw + pad, COLR.amber);
     text(sub, W / 2, yw + pad + LH + s, callable && (tch || hotW) ? COLR.tx : COLR.dim, { align: 'c' });
     if (frac >= 0) { c.fillStyle = '#2a2620'; c.fillRect(xw + 3 * s, yw + hW - 3 * s, wW - 6 * s, s); c.fillStyle = COLR.amber; c.fillRect(xw + 3 * s, yw + hW - 3 * s, Math.round((wW - 6 * s) * sat(frac)), s); }
+    // Next-wave preview: a chip per monster kind (codex portrait once seen, else its name) and a count.
+    U.peekRect = null;
+    if (G.phase === 'play' && !G.spawning && G.nextIn > 0 && (!U.menu || tch === false)) {
+      const grp = peekWave();
+      if (grp && grp.length) {
+        const ch = 15 * s, gap = 2 * s, items = grp.slice(0, 7).map(g => { const im = CODEX.img('m:' + g.type), nm = QZ.mname(g.type), lab = '×' + g.n; return { g, im, nm, lab, w: (im ? ch : tw(nm) + 4 * s) + tw(lab) + 5 * s }; });
+        const maxW = Wr - iL - 8 * s, more = { g: { type: null }, w: tw('+00') + 4 * s, lab: '' }; let W2 = items.reduce((a, b) => a + b.w, 0) + gap * (items.length - 1), cut = 0;
+        while (W2 > maxW && items.length > 1) { const it = items.pop(); cut += it.g.n; W2 -= it.w + gap; if (!more.on) { more.on = true; W2 += more.w + gap; } }
+        if (cut) { more.lab = '+' + cut; items.push(more); }
+        const yp = yw + hW + 2 * s, xp = Math.round(W / 2 - W2 / 2); let x = xp, hotIt = null;
+        U.peekRect = { x: xp, y: yp, w: W2, h: ch };
+        for (const it of items) {
+          if (!it.g.type) { plate(x, yp, it.w, ch, { bd: '#4a4236', bg: 'rgba(12,13,20,0.88)' }); text(it.lab, x + 2 * s, yp + Math.round((ch - LH) / 2) + s, COLR.dim); x += it.w + gap; continue; }
+          const d = MON[it.g.type], bd = d.boss ? COLR.ember : d.fly ? '#6aa6e8' : d.armor || d.cat === 'armor' ? '#9aa3b0' : '#4a4236', hot = over(x, yp, it.w, ch);
+          plate(x, yp, it.w, ch, { bd: hot ? COLR.bdHi : bd, bg: 'rgba(12,13,20,0.88)' });
+          let tx = x + 2 * s;
+          if (it.im) { let img = U.imgs[it.g.type]; if (!img) { img = U.imgs[it.g.type] = new Image(); img.src = it.im; } if (img.complete) c.drawImage(img, x + s, yp + s, ch - 2 * s, ch - 2 * s); tx = x + ch + s; }
+          else { text(it.nm, tx, yp + Math.round((ch - LH) / 2) + s, d.boss ? '#ffb08a' : COLR.tx); tx += tw(it.nm) + 2 * s; }
+          text(it.lab, tx, yp + Math.round((ch - LH) / 2) + s, COLR.amber);
+          if (hot) hotIt = { it, x };
+          x += it.w + gap;
+        }
+        if (hotIt && !tch) { const l = QZ.mname(hotIt.it.g.type) + ' · ' + QZ.mtip(hotIt.it.g.type), w = tw(l) + pad * 2, xx = clamp(Math.round(hotIt.x), 4 * s + iL, Wr - w - 4 * s); plate(xx, yp + ch + 2 * s, w, LH + pad, { bd: COLR.bdHi }); text(l, xx + pad, yp + ch + 2 * s + Math.round(pad / 2), COLR.tx); }
+      }
+    }
     const hotC = over(xc, yc, cW, hW); U.cmdRect = { id: 'cmd', x: xc, y: yc, w: cW, h: hW, hot: hotC, fn: toggleCommand, hud: true }; U.hud.push(U.cmdRect); if (hotC) U.hudHot = true;
     plate(xc, yc, cW, hW, hotC ? { bd: COLR.bdHi, bg: COLR.bg2 } : you ? { bd: COLR.bdHi } : {});
     PX.icon(c, ic, xc + pad, yc + pad - s, s); text(ct, xc + pad + icw + 3 * s, yc + pad, you ? COLR.amber : COLR.tx); text(cs, xc + pad, yc + pad + LH + s, COLR.dim);
@@ -398,10 +424,12 @@ const UI = (() => {
     let yUp = yB - g3, tipQ = null;
     // Quick bar: the six loadout towers (click to arm or build, keys 1-6), a swap button, and the boss
     // weak-point button while a boss is on the road. On narrow screens it sits one row up.
+    U.qbarRect = null; U.weakRect = null;
     const qNarrow = (() => { const nq = QZ.loadout().length + 2, qw = Math.max(zb, 22 * s); return xr - xl - 2 * g3 < nq * qw + (nq + 1) * g3; })();
     if (G.phase === 'play' && G.B && !(qNarrow && U.menu)) {
       const ld = QZ.loadout(), nq = ld.length, qw = Math.max(zb, 22 * s), qh = Math.max(zb, 26 * s), wk = weakAvailable(), nb = nq + 1 + (wk ? 1 : 0), wq = nb * qw + (nb - 1) * g3 + (wk ? 2 * g3 : 0);
       const fit = xr - g3 - xl - g3 >= wq, xq0 = fit ? Math.round(clamp((W - wq) / 2, xl + g3, xr - g3 - wq)) : Math.round(clamp((W - wq) / 2, 4 * s + iL, Wr - wq - 4 * s)), yq = fit ? yB + zb - qh : yB - g3 - qh;
+      U.qbarRect = { x: xq0, y: yq, w: wq, h: qh };
       const qb = (id, x, w, fn, tip, on, draw, bd) => { const r = { id, x, y: yq, w, h: qh, fn, hud: true }, hot = over(x, yq, w, qh), dn = U.press === id, dy = dn ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipQ = { x: x + w / 2, tip }; } plate(x, yq + dy, w, qh, hot || dn ? { bd: COLR.bdHi, bg: COLR.bg2 } : on ? { bd: '#e8b04a', bg: '#2a2418' } : bd ? { bd } : {}); draw(x, yq + dy, hot); };
       const sw = U.swap;
       ld.forEach((k, i) => {
@@ -419,7 +447,7 @@ const UI = (() => {
         c.fillRect(cx - 4 * u, cy + 2 * u, 8 * u, u); c.fillRect(cx - 3 * u, cy, u, 5 * u); c.fillRect(cx - 4 * u, cy + u, u, 3 * u);
       });
       if (wk) {
-        const xw2 = xs + qw + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6);
+        const xw2 = xs + qw + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6); U.weakRect = { x: xw2, y: yq, w: qw, h: qh };
         qb('weak', xw2, qw, () => U.doWeak(), tr('弱點 [B]', 'Weak point [B]'), false, (x2, y2) => { c.globalAlpha = .25 + .35 * pulse; c.fillStyle = '#ff5040'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, qh - 2 * s); c.globalAlpha = 1; const [iw, ih] = PX.iconSize('skull'), k2 = Math.max(s, Math.floor(qw / (iw + 4))); PX.icon(c, 'skull', x2 + Math.round((qw - iw * k2) / 2), y2 + Math.round((qh - ih * k2) / 2), k2, 1); }, '#ff6050');
       }
       yUp = Math.min(yUp, yq - g3);
@@ -542,6 +570,34 @@ const UI = (() => {
         const sc = s * 2, t1 = 'Cinderwatch', ln = QZ.land(G.B.bio), zh = QZ.lang !== 'en', full = ln + (QZ.on ? tr(' · 每個指令都要先答一題。', ' · Answer a question for every command.') : tr(' · 你接手之前由指揮官代打。', ' · The commander plays until you take over.')), t2 = tw(full) + pad * 4 > Wr - iL - 6 * s ? (QZ.on ? (zh ? [ln, '每個指令', '都要先答一題。'] : [ln, 'Answer a question', 'for every command.']) : (zh ? [ln, '你接手之前', '由指揮官代打。'] : [ln, 'The commander plays', 'until you take over.'])) : [full]; if (G.best > 5 && !QZ.on) t2.push(tr('最佳紀錄：第 ' + G.best + ' 波', 'Best run: wave ' + G.best));
         let w = PX.measure(t1) * sc; for (const l of t2) w = Math.max(w, tw(l)); w += pad * 4; const h = PX.LINE * sc + LH * t2.length + pad * 2 + 2 * s, yy = Hb - h - 12 * s - zb;
         c.globalAlpha = a; plate(Math.round(W / 2 - w / 2), yy, w, h); PX.text(c, t1, W / 2, yy + pad, sc, '#ffd9a8', { align: 'c' }); t2.forEach((l, k) => text(l, W / 2, yy + pad + PX.LINE * sc + s + k * LH, k === 0 && t2.length > 1 ? COLR.tx : COLR.dim, { align: 'c' })); c.globalAlpha = 1;
+      }
+    }
+    // First-run tutorial: an arrow at the real control, a few words, shown once per device.
+    if (QZ.on && G.phase === 'play' && !QZ.blocking() && !U.swap) {
+      const B = G.B, act = G.towers.filter(t => t.alive && t.state === 'active');
+      if (!U.tutPad || U.tutPad.tower) { const vis = B.pads.filter(p => { if (p.tower) return false; const q = proj(p.x, p.y, p.z); return q.x > W * .15 && q.x < W * .85 && q.y > H * .25 && q.y < H * .75; }); U.tutPad = vis[0] || B.pads.find(p => !p.tower) || null; }
+      const upT = act.find(t => t.lvl < TOWER_MAX && G.gold >= tcost(t.kind, t.lvl + 1)), ultT = act.find(t => ultReady(t));
+      const tp = (o, dy) => { const q = proj(o.x, o.y + dy, o.z); return [q.x, q.y, 'down']; };
+      const steps = [
+        ['pad', () => !G.towers.length && !U.menu && U.tutPad, () => tp(U.tutPad, .6), '點這裡建塔', 'Tap here to build', () => G.towers.length > 0, 99],
+        ['bar', () => U.qbarRect && !U.menu, () => [U.qbarRect.x + U.qbarRect.w / 2, U.qbarRect.y, 'down'], '快捷列：選塔、換塔', 'Quick bar: pick or swap towers', () => false, 6],
+        ['wave', () => U.waveRect && !U.menu, () => [U.waveRect.x + U.waveRect.w / 2, U.waveRect.y + U.waveRect.h, 'up'], '提早召喚，多賺金幣', 'Call early for bonus gold', () => waveNumber() >= 2, 7],
+        ['up', () => upT && !U.menu, () => tp(upT, Math.min(3.6, towerTop(upT)) + .3), '點塔升級', 'Tap a tower to upgrade', () => G.towers.some(t => t.lvl > 0), 9],
+        ['weak', () => U.weakRect, () => [U.weakRect.x + U.weakRect.w / 2, U.weakRect.y, 'down'], '答題暴露首領弱點', 'Answer to expose the boss', () => !weakAvailable(), 10],
+        ['ult', () => ultT && !U.menu, () => tp(ultT, Math.min(3.6, towerTop(ultT)) + .3), '第 6 級：絕技 (U)', 'Level 6: ultimate (U)', () => !ultT || ultT.ultT > 0, 10],
+      ];
+      for (const st of steps) {
+        if (TUT.done(st[0])) continue;
+        if (!st[1]()) { if (st[0] === 'pad' || st[0] === 'bar' || st[0] === 'wave') break; continue; }
+        if (st[5]()) { TUT.finish(st[0]); continue; }
+        U.tutT = U.tutId === st[0] ? U.tutT + R.frameDt : 0; U.tutId = st[0];
+        if (U.tutT > st[6]) { TUT.finish(st[0]); continue; }
+        const [x, y, dir] = st[2](), u = 2 * s, bob = Math.round(Math.sin(G.t * 6) * 3 * s), l = tr(st[3], st[4]), lw = tw(l) + pad * 2, lh = LH + pad;
+        const tip = dir === 'down' ? y - 3 * s + bob : y + 3 * s - bob, sg = dir === 'down' ? -1 : 1;
+        for (const [col, o] of [[COLR.dark, s], ['#ffd75a', 0]]) { c.fillStyle = col; for (let r = 0; r < 5; r++) c.fillRect(Math.round(x - r * u - u / 2 - o), Math.round(dir === 'down' ? tip - (r + 1) * u - o : tip + r * u - o), (2 * r + 1) * u + 2 * o, u + 2 * o); c.fillRect(Math.round(x - u - o), Math.round(dir === 'down' ? tip - 9 * u - o : tip + 5 * u - o), 2 * u + 2 * o, 4 * u + 2 * o); }
+        const ly = dir === 'down' ? tip - 9 * u - lh - 2 * s : tip + 9 * u + 2 * s, lx = clamp(Math.round(x - lw / 2), 4 * s + iL, Wr - lw - 4 * s);
+        plate(lx, ly, lw, lh, { bd: '#ffd75a' }); text(l, lx + pad, ly + Math.round(pad / 2), '#ffe68a');
+        break;
       }
     }
     if (HASH.fps) { text(R.fpsText || '', 6 * s + iL, Hb - 30 * s, COLR.ok, { outline: COLR.dark }); }

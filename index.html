@@ -4082,6 +4082,7 @@ function blastAround(m, ex) {
 }
 function killMonster(m, kind, dx, dz, tower) {
   if (m.latch) { m.latch = null; ACH.add('imp'); }
+  if (m.def.thief) thiefCaught(m);
   const B = G.B, def = m.def, t = m.type, dth = def.death; if (tower) tower.kills++;
   if (def.boss) { m.dying = 1.9; m.hp = 0; m.foe = null; G.slowmo = 1.4; sfx('roar', m.x, m.z, 1, 1); return; }
   G.slain++; G.waveKills++; CODEX.slew(m.type);
@@ -4384,6 +4385,7 @@ function updateBat(m, dt) {
   if (e >= 1 && (dist2(b.x, b.z, m.x, m.z) < .8 || (m.endT = (m.endT || 0) + dt) > 3)) leak(m);
 }
 function leak(m) {
+  if (m.def.thief) { thiefEscape(m); removeMonster(m); return; }
   const B = G.B, n = m.def.lives;
   G.lives = Math.max(0, G.lives - n); G.leaks++; G.waveLeaks++; G.leakTypes[m.type] = (G.leakTypes[m.type] || 0) + n;
   LT.beaconGutter = 1; UI.hurt = 1;
@@ -4436,7 +4438,8 @@ function buildWave(k, level) {
   return q;
 }
 function startWave() {
-  G.k = G.k % 5 + 1; G.queue = buildWave(G.k, G.level); if (waveNumber() > G.best) { G.best = waveNumber(); try { localStorage.setItem('cinderwatch.best', '' + G.best); } catch (e) {} } G.waveT = 0; G.spawning = true; G.bossWave = G.k === 5; G.waveKills = 0; G.waveLeaks = 0; G.bossDown = false; G.trickle = 6; G.trickleN = 0;
+  const pq = takePeek(); G.k = G.k % 5 + 1; G.queue = pq || buildWave(G.k, G.level); if (waveNumber() > G.best) { G.best = waveNumber(); try { localStorage.setItem('cinderwatch.best', '' + G.best); } catch (e) {} } G.waveT = 0; G.spawning = true; G.bossWave = G.k === 5; G.waveKills = 0; G.waveLeaks = 0; G.bossDown = false; G.trickle = 6; G.trickleN = 0;
+  thiefMaybe();
   sfx(G.bossWave ? 'hornBoss' : 'horn', G.B.cave.x, G.B.cave.z, 1.1);
   UI.banner(QZ.L('第 ' + waveNumber() + ' 波', 'Wave ' + waveNumber()) + (G.bossWave ? ' · ' + QZ.mname(bossType()) : ''), G.bossWave ? 3.6 : 2.2, G.bossWave);
 }
@@ -4881,7 +4884,7 @@ function tickTowerStatus(t, dt) {
 }
 // The Stormcrag land: lightning strikes a random monster now and then.
 function landTick(dt) {
-  landsTick(dt); comboTick(dt); realmsTick(dt);
+  landsTick(dt); comboTick(dt); realmsTick(dt); extrasTick(dt);
   if (!G.B || G.phase !== 'play' || G.B.bio.key !== 'storm') return;
   RUN.stormT -= dt; if (RUN.stormT > 0) return; RUN.stormT = rr(5, 9);
   const live = G.mons.filter(m => !m.dead && m.hp > 0 && m.vis && !m.def.boss);
@@ -6443,6 +6446,7 @@ const UI = (() => {
   U.ping = (x, y, z, byPlayer) => { fxTimed(4, x, y + .12, z, 5, 5, byPlayer ? 1.0 : 1.5, byPlayer ? 1.4 : 1.1, byPlayer ? 1.8 : .5, .7, .55, { ground: true }); };
   U.closeMenu = () => { U.menu = null; U.armed = null; };
   U.floats = [];
+  U.imgs = {};
   U.floatText = (x, y, z, str, col, delay = 0, big = 0) => { if (U.floats.length < 24) U.floats.push({ x, y, z, str, col, t: -delay, big }); };
   U.coinFrom = (x, y, z, value) => {
     if (U.coins.length > 70) { U.goldShown += value; return; }
@@ -6797,6 +6801,31 @@ const UI = (() => {
     PX.icon(c, 'banner', tx0, yw + pad - s, s); text(wn, tx0 + bw + 3 * s, yw + pad, COLR.amber);
     text(sub, W / 2, yw + pad + LH + s, callable && (tch || hotW) ? COLR.tx : COLR.dim, { align: 'c' });
     if (frac >= 0) { c.fillStyle = '#2a2620'; c.fillRect(xw + 3 * s, yw + hW - 3 * s, wW - 6 * s, s); c.fillStyle = COLR.amber; c.fillRect(xw + 3 * s, yw + hW - 3 * s, Math.round((wW - 6 * s) * sat(frac)), s); }
+    // Next-wave preview: a chip per monster kind (codex portrait once seen, else its name) and a count.
+    U.peekRect = null;
+    if (G.phase === 'play' && !G.spawning && G.nextIn > 0 && (!U.menu || tch === false)) {
+      const grp = peekWave();
+      if (grp && grp.length) {
+        const ch = 15 * s, gap = 2 * s, items = grp.slice(0, 7).map(g => { const im = CODEX.img('m:' + g.type), nm = QZ.mname(g.type), lab = '×' + g.n; return { g, im, nm, lab, w: (im ? ch : tw(nm) + 4 * s) + tw(lab) + 5 * s }; });
+        const maxW = Wr - iL - 8 * s, more = { g: { type: null }, w: tw('+00') + 4 * s, lab: '' }; let W2 = items.reduce((a, b) => a + b.w, 0) + gap * (items.length - 1), cut = 0;
+        while (W2 > maxW && items.length > 1) { const it = items.pop(); cut += it.g.n; W2 -= it.w + gap; if (!more.on) { more.on = true; W2 += more.w + gap; } }
+        if (cut) { more.lab = '+' + cut; items.push(more); }
+        const yp = yw + hW + 2 * s, xp = Math.round(W / 2 - W2 / 2); let x = xp, hotIt = null;
+        U.peekRect = { x: xp, y: yp, w: W2, h: ch };
+        for (const it of items) {
+          if (!it.g.type) { plate(x, yp, it.w, ch, { bd: '#4a4236', bg: 'rgba(12,13,20,0.88)' }); text(it.lab, x + 2 * s, yp + Math.round((ch - LH) / 2) + s, COLR.dim); x += it.w + gap; continue; }
+          const d = MON[it.g.type], bd = d.boss ? COLR.ember : d.fly ? '#6aa6e8' : d.armor || d.cat === 'armor' ? '#9aa3b0' : '#4a4236', hot = over(x, yp, it.w, ch);
+          plate(x, yp, it.w, ch, { bd: hot ? COLR.bdHi : bd, bg: 'rgba(12,13,20,0.88)' });
+          let tx = x + 2 * s;
+          if (it.im) { let img = U.imgs[it.g.type]; if (!img) { img = U.imgs[it.g.type] = new Image(); img.src = it.im; } if (img.complete) c.drawImage(img, x + s, yp + s, ch - 2 * s, ch - 2 * s); tx = x + ch + s; }
+          else { text(it.nm, tx, yp + Math.round((ch - LH) / 2) + s, d.boss ? '#ffb08a' : COLR.tx); tx += tw(it.nm) + 2 * s; }
+          text(it.lab, tx, yp + Math.round((ch - LH) / 2) + s, COLR.amber);
+          if (hot) hotIt = { it, x };
+          x += it.w + gap;
+        }
+        if (hotIt && !tch) { const l = QZ.mname(hotIt.it.g.type) + ' · ' + QZ.mtip(hotIt.it.g.type), w = tw(l) + pad * 2, xx = clamp(Math.round(hotIt.x), 4 * s + iL, Wr - w - 4 * s); plate(xx, yp + ch + 2 * s, w, LH + pad, { bd: COLR.bdHi }); text(l, xx + pad, yp + ch + 2 * s + Math.round(pad / 2), COLR.tx); }
+      }
+    }
     const hotC = over(xc, yc, cW, hW); U.cmdRect = { id: 'cmd', x: xc, y: yc, w: cW, h: hW, hot: hotC, fn: toggleCommand, hud: true }; U.hud.push(U.cmdRect); if (hotC) U.hudHot = true;
     plate(xc, yc, cW, hW, hotC ? { bd: COLR.bdHi, bg: COLR.bg2 } : you ? { bd: COLR.bdHi } : {});
     PX.icon(c, ic, xc + pad, yc + pad - s, s); text(ct, xc + pad + icw + 3 * s, yc + pad, you ? COLR.amber : COLR.tx); text(cs, xc + pad, yc + pad + LH + s, COLR.dim);
@@ -6825,10 +6854,12 @@ const UI = (() => {
     let yUp = yB - g3, tipQ = null;
     // Quick bar: the six loadout towers (click to arm or build, keys 1-6), a swap button, and the boss
     // weak-point button while a boss is on the road. On narrow screens it sits one row up.
+    U.qbarRect = null; U.weakRect = null;
     const qNarrow = (() => { const nq = QZ.loadout().length + 2, qw = Math.max(zb, 22 * s); return xr - xl - 2 * g3 < nq * qw + (nq + 1) * g3; })();
     if (G.phase === 'play' && G.B && !(qNarrow && U.menu)) {
       const ld = QZ.loadout(), nq = ld.length, qw = Math.max(zb, 22 * s), qh = Math.max(zb, 26 * s), wk = weakAvailable(), nb = nq + 1 + (wk ? 1 : 0), wq = nb * qw + (nb - 1) * g3 + (wk ? 2 * g3 : 0);
       const fit = xr - g3 - xl - g3 >= wq, xq0 = fit ? Math.round(clamp((W - wq) / 2, xl + g3, xr - g3 - wq)) : Math.round(clamp((W - wq) / 2, 4 * s + iL, Wr - wq - 4 * s)), yq = fit ? yB + zb - qh : yB - g3 - qh;
+      U.qbarRect = { x: xq0, y: yq, w: wq, h: qh };
       const qb = (id, x, w, fn, tip, on, draw, bd) => { const r = { id, x, y: yq, w, h: qh, fn, hud: true }, hot = over(x, yq, w, qh), dn = U.press === id, dy = dn ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipQ = { x: x + w / 2, tip }; } plate(x, yq + dy, w, qh, hot || dn ? { bd: COLR.bdHi, bg: COLR.bg2 } : on ? { bd: '#e8b04a', bg: '#2a2418' } : bd ? { bd } : {}); draw(x, yq + dy, hot); };
       const sw = U.swap;
       ld.forEach((k, i) => {
@@ -6846,7 +6877,7 @@ const UI = (() => {
         c.fillRect(cx - 4 * u, cy + 2 * u, 8 * u, u); c.fillRect(cx - 3 * u, cy, u, 5 * u); c.fillRect(cx - 4 * u, cy + u, u, 3 * u);
       });
       if (wk) {
-        const xw2 = xs + qw + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6);
+        const xw2 = xs + qw + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6); U.weakRect = { x: xw2, y: yq, w: qw, h: qh };
         qb('weak', xw2, qw, () => U.doWeak(), tr('弱點 [B]', 'Weak point [B]'), false, (x2, y2) => { c.globalAlpha = .25 + .35 * pulse; c.fillStyle = '#ff5040'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, qh - 2 * s); c.globalAlpha = 1; const [iw, ih] = PX.iconSize('skull'), k2 = Math.max(s, Math.floor(qw / (iw + 4))); PX.icon(c, 'skull', x2 + Math.round((qw - iw * k2) / 2), y2 + Math.round((qh - ih * k2) / 2), k2, 1); }, '#ff6050');
       }
       yUp = Math.min(yUp, yq - g3);
@@ -6969,6 +7000,34 @@ const UI = (() => {
         const sc = s * 2, t1 = 'Cinderwatch', ln = QZ.land(G.B.bio), zh = QZ.lang !== 'en', full = ln + (QZ.on ? tr(' · 每個指令都要先答一題。', ' · Answer a question for every command.') : tr(' · 你接手之前由指揮官代打。', ' · The commander plays until you take over.')), t2 = tw(full) + pad * 4 > Wr - iL - 6 * s ? (QZ.on ? (zh ? [ln, '每個指令', '都要先答一題。'] : [ln, 'Answer a question', 'for every command.']) : (zh ? [ln, '你接手之前', '由指揮官代打。'] : [ln, 'The commander plays', 'until you take over.'])) : [full]; if (G.best > 5 && !QZ.on) t2.push(tr('最佳紀錄：第 ' + G.best + ' 波', 'Best run: wave ' + G.best));
         let w = PX.measure(t1) * sc; for (const l of t2) w = Math.max(w, tw(l)); w += pad * 4; const h = PX.LINE * sc + LH * t2.length + pad * 2 + 2 * s, yy = Hb - h - 12 * s - zb;
         c.globalAlpha = a; plate(Math.round(W / 2 - w / 2), yy, w, h); PX.text(c, t1, W / 2, yy + pad, sc, '#ffd9a8', { align: 'c' }); t2.forEach((l, k) => text(l, W / 2, yy + pad + PX.LINE * sc + s + k * LH, k === 0 && t2.length > 1 ? COLR.tx : COLR.dim, { align: 'c' })); c.globalAlpha = 1;
+      }
+    }
+    // First-run tutorial: an arrow at the real control, a few words, shown once per device.
+    if (QZ.on && G.phase === 'play' && !QZ.blocking() && !U.swap) {
+      const B = G.B, act = G.towers.filter(t => t.alive && t.state === 'active');
+      if (!U.tutPad || U.tutPad.tower) { const vis = B.pads.filter(p => { if (p.tower) return false; const q = proj(p.x, p.y, p.z); return q.x > W * .15 && q.x < W * .85 && q.y > H * .25 && q.y < H * .75; }); U.tutPad = vis[0] || B.pads.find(p => !p.tower) || null; }
+      const upT = act.find(t => t.lvl < TOWER_MAX && G.gold >= tcost(t.kind, t.lvl + 1)), ultT = act.find(t => ultReady(t));
+      const tp = (o, dy) => { const q = proj(o.x, o.y + dy, o.z); return [q.x, q.y, 'down']; };
+      const steps = [
+        ['pad', () => !G.towers.length && !U.menu && U.tutPad, () => tp(U.tutPad, .6), '點這裡建塔', 'Tap here to build', () => G.towers.length > 0, 99],
+        ['bar', () => U.qbarRect && !U.menu, () => [U.qbarRect.x + U.qbarRect.w / 2, U.qbarRect.y, 'down'], '快捷列：選塔、換塔', 'Quick bar: pick or swap towers', () => false, 6],
+        ['wave', () => U.waveRect && !U.menu, () => [U.waveRect.x + U.waveRect.w / 2, U.waveRect.y + U.waveRect.h, 'up'], '提早召喚，多賺金幣', 'Call early for bonus gold', () => waveNumber() >= 2, 7],
+        ['up', () => upT && !U.menu, () => tp(upT, Math.min(3.6, towerTop(upT)) + .3), '點塔升級', 'Tap a tower to upgrade', () => G.towers.some(t => t.lvl > 0), 9],
+        ['weak', () => U.weakRect, () => [U.weakRect.x + U.weakRect.w / 2, U.weakRect.y, 'down'], '答題暴露首領弱點', 'Answer to expose the boss', () => !weakAvailable(), 10],
+        ['ult', () => ultT && !U.menu, () => tp(ultT, Math.min(3.6, towerTop(ultT)) + .3), '第 6 級：絕技 (U)', 'Level 6: ultimate (U)', () => !ultT || ultT.ultT > 0, 10],
+      ];
+      for (const st of steps) {
+        if (TUT.done(st[0])) continue;
+        if (!st[1]()) { if (st[0] === 'pad' || st[0] === 'bar' || st[0] === 'wave') break; continue; }
+        if (st[5]()) { TUT.finish(st[0]); continue; }
+        U.tutT = U.tutId === st[0] ? U.tutT + R.frameDt : 0; U.tutId = st[0];
+        if (U.tutT > st[6]) { TUT.finish(st[0]); continue; }
+        const [x, y, dir] = st[2](), u = 2 * s, bob = Math.round(Math.sin(G.t * 6) * 3 * s), l = tr(st[3], st[4]), lw = tw(l) + pad * 2, lh = LH + pad;
+        const tip = dir === 'down' ? y - 3 * s + bob : y + 3 * s - bob, sg = dir === 'down' ? -1 : 1;
+        for (const [col, o] of [[COLR.dark, s], ['#ffd75a', 0]]) { c.fillStyle = col; for (let r = 0; r < 5; r++) c.fillRect(Math.round(x - r * u - u / 2 - o), Math.round(dir === 'down' ? tip - (r + 1) * u - o : tip + r * u - o), (2 * r + 1) * u + 2 * o, u + 2 * o); c.fillRect(Math.round(x - u - o), Math.round(dir === 'down' ? tip - 9 * u - o : tip + 5 * u - o), 2 * u + 2 * o, 4 * u + 2 * o); }
+        const ly = dir === 'down' ? tip - 9 * u - lh - 2 * s : tip + 9 * u + 2 * s, lx = clamp(Math.round(x - lw / 2), 4 * s + iL, Wr - lw - 4 * s);
+        plate(lx, ly, lw, lh, { bd: '#ffd75a' }); text(l, lx + pad, ly + Math.round(pad / 2), '#ffe68a');
+        break;
       }
     }
     if (HASH.fps) { text(R.fpsText || '', 6 * s + iL, Hb - 30 * s, COLR.ok, { outline: COLR.dark }); }
@@ -7107,6 +7166,7 @@ const QZ = (() => {
     gargoyle: ['石像鬼', '會飛，而且不怕箭。', 'A flyer that shrugs off arrows.'],
     necro: ['死靈法師', '邊走邊喚起骷髏兵。', 'Raises skeletons as it walks.'],
     mummy: ['木乃伊', '倒下時爆出一群聖甲蟲。', 'Bursts into scarabs when it falls.'],
+    thief: ['金鼠', '抓住牠有大筆金幣；讓牠逃走就會偷走你的金幣。', 'Catch it for a pile of gold; if it escapes it steals some of yours.'],
     bloater: ['腐爆屍', '死時爆出毒霧，傷害附近的塔和步兵。', 'Bursts when it dies, hurting towers and footmen nearby.'],
     shaman: ['骨巫', '每隔幾秒為附近的怪物回血並加上護盾。', 'Every few seconds it heals and shields the monsters around it.'],
     bearer: ['盾衛', '站在它附近的怪物受到的傷害減少三分之一。', 'Monsters standing close to it take a third less damage.'],
@@ -7345,7 +7405,7 @@ const QZ = (() => {
 
   // Ask before a command. `spec` = { zh, en, pref }; `run` performs the command.
   function ask(spec, run) {
-    if (!Q.on) return run();
+    if (!Q.on || (DEV.on && DEV.skipQ)) return run();
     let q = Q.pending && BY.get(Q.pending);
     if (!q || !S.topics.includes(q.t)) q = pick(spec.pref || 1);
     if (!q) return run();
@@ -7374,10 +7434,10 @@ const QZ = (() => {
 
   function update() {
     toastUpdate();
-    if (Q.want !== null && newCampaign(Q.want)) Q.want = null;
+    if (Q.want !== null && newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; }
     lobbyTick();
     if (Q.on && G.phase === 'play' && G.k > 0 && waveNumber() > S.bestWave) { S.bestWave = waveNumber(); save(); }
-    if (Q.on && G.phase === 'play' && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
+    if (Q.on && G.phase === 'play' && !(Q.run && Q.run.start) && !DEV.on && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
     if (Q.on && G.phase !== 'rise') reportRun(G.phase === 'defeat');
     codexToast(); achToast();
     if (RUN.draftDue && !Q.view && (G.phase === 'play' || G.phase === 'clear')) {
@@ -7465,14 +7525,16 @@ const QZ = (() => {
   const landIdx = key => Math.max(0, BIOMES.findIndex(b => b.key === key));
   // The lobby's route panel only previews floors; every run starts on floor 1.
   function stepFloor(d) { const n = DUNGEON.length; Q.floorSel = (Q.floorSel + d + n) % n; sfx('uiClick', CAM.x, CAM.z, .6); }
-  const floorOpen = i => i < Math.max(1, S.bestFloor);
+  // Testing: every floor is open and a run can start from any of them (such runs skip the leaderboard).
+  const OPEN_LANDS = true;
+  const floorOpen = i => OPEN_LANDS || i < Math.max(1, S.bestFloor);
   function startGame(mode) {
     if (mode === 'review' && !dueCount()) return;
-    const key = DUNGEON[0];
-    Q.on = true; Q.mode = mode; Q.run = newRun(); LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
+    const f0 = OPEN_LANDS ? Q.floorSel : 0, key = DUNGEON[f0];
+    Q.on = true; Q.mode = mode; Q.run = newRun(); Q.run.start = f0; Q.wantLevel = f0; LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
     UI.setManual(true); UI.titleT = 0; hide(); sfx('horn', CAM.x, CAM.z, .8);
-    if (G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) freshBattle();
-    else { Q.want = landIdx(key); if (newCampaign(Q.want)) Q.want = null; }
+    if (f0 === 0 && G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) freshBattle();
+    else { Q.want = landIdx(key); if (newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; } }
     if (mode === 'review') Q.toast = '<b>' + esc(L('錯題特訓', 'Review run')) + '</b><span>' + esc(L('先出你答錯過的 ' + dueCount() + ' 題，清完後轉回一般題目。', 'Your ' + dueCount() + ' missed questions come first, then the usual mix.')) + '</span>';
   }
   function lobbyTick() {}
@@ -7503,7 +7565,7 @@ const QZ = (() => {
     return h + '</ul>';
   }
   function resetProgress() {
-    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); ACH.reset(); Q.cxSel = null; Q.floorSel = 0;
+    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); ACH.reset(); TUT.reset(); Q.cxSel = null; Q.floorSel = 0;
     Q.recent.length = 0; Q.resetArm = false; save(); renderLobby();
   }
   function rankOf(n) { let i = 0; while (i + 1 < RANKS.length && n >= RANKS[i + 1][0]) i++; return i; }
@@ -7676,7 +7738,7 @@ const QZ = (() => {
   // ---- Player names and the leaderboard (network side in 73-board.js) ----
   function syncName() { const n = LB.player ? LB.player.name : ''; if (S.name !== n) { S.name = n; save(); } }
   function reportRun(now) {
-    if (!LB.player || !Q.run) return;
+    if (!LB.player || !Q.run || Q.run.start || DEV.on) return;
     LB.report({ floor: G.level + 1, wave: Math.max(1, waveNumber()), right: Q.run.right, asked: Q.run.asked, streak: Q.run.bestStreak }, now);
   }
   function loadBoard() {
@@ -7757,7 +7819,7 @@ const QZ = (() => {
     ph += '<dl class="lb-stats">' + [[L('答對', 'Right'), S.right], [L('正確率', 'Accuracy'), S.total ? acc + '%' : '–'], [L('最長連對', 'Best streak'), S.bestStreak], [L('最深層數', 'Deepest'), S.bestFloor ? L('第 ' + S.bestFloor + ' 層', 'F' + S.bestFloor) : '–']].map(([a, b]) => '<div><dd>' + b + '</dd><dt>' + a + '</dt></div>').join('') + '</dl>';
     if (nextT) ph += '<p class="lb-next"><canvas data-icon="' + TOWER[nextT].icon + '" width="26" height="26" aria-hidden="true"></canvas><span>' + esc(L('下一座新塔：' + TNAME[nextT][0], 'Next tower: ' + TOWER[nextT].name)) + '</span><b>' + esc(L('還差 ' + (UNLOCK[nextT] - S.right) + ' 題', (UNLOCK[nextT] - S.right) + ' to go')) + '</b></p>';
     ph += '</section>'; h += '<nav class="lb-menu" aria-label="' + L('主選單', 'Main menu') + '">';
-    h += item('play', L('開始守城', 'Start defending'), L('由第 1 層 · ' + landName(b1) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor 1, ' + landName(b1) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' });
+    { const f0 = OPEN_LANDS ? fi : 0, bf = OPEN_LANDS ? fb : b1; h += item('play', L('開始守城', 'Start defending'), L('由第 ' + (f0 + 1) + ' 層 · ' + landName(bf) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor ' + (f0 + 1) + ', ' + landName(bf) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' }); }
     h += item('review', L('錯題特訓', 'Review run'), due ? L('先出答錯過的題目', 'Missed questions first') : L('未有答錯的題目', 'No missed questions yet'), { dis: !due, badge: due || '' });
     h += item('tab', L('圖鑑', 'Codex'), L('已發現 ' + cxN + ' / ' + cxAll, cxN + ' of ' + cxAll + ' found'), { tab: 'codex' });
     { const [ga, gb] = ACH.count(); h += item('tab', L('成就', 'Achievements'), L('已獲得 ' + ga + ' / ' + gb, ga + ' of ' + gb + ' earned'), { tab: 'ach' }); }
@@ -7894,7 +7956,7 @@ const CODEX = (() => {
     want.push(want.shift());
   }
   // Lists in codex order. Bosses are ordered by the dungeon floor that first sends them.
-  const MONS = ['skel', 'rat', 'bat', 'ghoul', 'slime', 'slimelet', 'spider', 'scarab', 'knight', 'wolf', 'bomber', 'wraith', 'toad', 'wisp', 'drummer', 'burrower', 'gargoyle', 'imp', 'necro', 'shaman', 'bearer', 'mummy', 'bloater', 'ram', 'brute', 'golem', 'brood'].filter(k => MON[k]);
+  const MONS = ['skel', 'rat', 'thief', 'bat', 'ghoul', 'slime', 'slimelet', 'spider', 'scarab', 'knight', 'wolf', 'bomber', 'wraith', 'toad', 'wisp', 'drummer', 'burrower', 'gargoyle', 'imp', 'necro', 'shaman', 'bearer', 'mummy', 'bloater', 'ram', 'brute', 'golem', 'brood'].filter(k => MON[k]);
   const bossFloor = {};
   for (let f = 0; f < DUNGEON.length * 2; f++) { const b = BIOMES.find(x => x.key === DUNGEON[f % DUNGEON.length]); if (!b) continue; const t = b.boss[Math.floor(f / DUNGEON.length) % b.boss.length]; if (bossFloor[t] === undefined) bossFloor[t] = f + 1; }
   const BOSSES = Object.keys(MON).filter(k => MON[k].boss).sort((a, b) => (bossFloor[a] || 99) - (bossFloor[b] || 99));
@@ -7952,6 +8014,7 @@ const ACH = (() => {
     ['chem', 'flame', '元素大師', 'Elementalist', '觸發 50 次元素反應。', 'Set off 50 elemental reactions.', () => cnt('react') >= 50, () => [cnt('react'), 50]],
     ['ult', 'star', '絕技', 'Ultimate', '發動第 6 級塔的絕技。', 'Fire a level-6 ultimate.', () => cnt('ult') >= 1, null],
     ['weak', 'skull', '一針見血', 'Weak spot', '暴露首領的弱點。', "Expose a boss's weak point.", () => cnt('weak') >= 1, null],
+    ['thief', 'coin', '捉賊', 'Thief catcher', '抓住一隻金鼠。', 'Catch a gold thief.', () => cnt('thief') >= 1, null],
     ['rich', 'coin', '富甲一方', 'Treasury', '手上同時有 1500 金幣。', 'Hold 1500 gold at once.', () => QZ.on && G.gold >= 1500, null],
   ];
   const fresh = [];
@@ -8339,6 +8402,62 @@ BIOME_DRESS.rift = function (X) {
   for (let k = 0; k < 3; k++) { const p = put(false, T => PROP.vent(T, rng), .8, { far: 2.2 }); if (p) B.fires.push({ x: p[0], y: X.H(p[0], p[1]) + .12, z: p[1], size: .5, fx: { layers: 0, smoke: 1.3, embers: 1.1, glow: .55 } }); }
   if (B.ponds[0]) { const q = B.ponds[0]; B.env.push({ x: q.x, y: q.y + .7, z: q.z, c: 0xff5a1e, I: 30, d: 9, flick: 1 }); }
 };
+
+
+// Round 13: the wave preview, the gold thief and the first-run tutorial's progress.
+
+// ---- Wave preview ----
+// Between waves the next wave is rolled ahead of time, so the HUD can show what is coming; startWave
+// then uses that same roll.
+const PEEK = { q: null, key: '' };
+function peekKey() { return G.B ? G.boardIndex + ':' + G.level + ':' + (G.k % 5 + 1) : ''; }
+function peekWave() {
+  if (!G.B || G.phase !== 'play' || G.spawning) return null;
+  const key = peekKey();
+  if (PEEK.key !== key || !PEEK.q) { PEEK.key = key; PEEK.q = buildWave(G.k % 5 + 1, G.level); }
+  const groups = [], at = {};
+  for (const e of PEEK.q) { if (at[e.type] === undefined) { at[e.type] = groups.length; groups.push({ type: e.type, n: 0 }); } groups[at[e.type]].n++; }
+  return groups;
+}
+function takePeek() { const ok = PEEK.q && PEEK.key === peekKey(); const q = ok ? PEEK.q : null; PEEK.q = null; PEEK.key = ''; return q; }
+
+// ---- Gold thief ----
+// Now and then a golden rat dashes down the road with a sack of gold. Catch it for a big payout; if
+// it gets away it takes some of your gold with it (it never costs a life).
+Object.assign(MON, { thief: { name: 'Gold thief', tip: 'Catch it for gold; if it escapes it steals some.', hp: 70, spd: 3.05, rad: .24, mass: .6, bounty: 1, lives: 0, hitH: .25, top: .62, dmg: 0, atkT: 1, eye: [3, 2.4, .6], scale: 1.45, death: 'fur', cat: 'swarm', tint: [2.3, 1.75, .45], thief: true } });
+RIGS.thief = RIGS.rat; EYES.thief = EYES.rat;
+function thiefMaybe() {
+  if (G.bossWave || waveNumber() < 2 || rnd() > .22) return;
+  const t = rr(3, 9); G.queue.push({ t, type: 'thief', hpMul: (1 + .3 * G.level) * (1 + .1 * G.k) }); G.queue.sort((a, b) => a.t - b.t);
+}
+const thiefLoot = () => Math.round((70 + 35 * G.level) * (MOD.gold || 1));
+function thiefCaught(m) {
+  const g = thiefLoot(); dropCoins(m.x, m.y + .4, m.z, g, 12); ACH.add('thief');
+  for (let i = 0; i < 2; i++) fxFirework(m.x + rr(-.6, .6), m.y + .4, m.z + rr(-.6, .6), [2.8, 2.2, .6], i * .2);
+  UI.floatText(m.x, m.y + 1.4, m.z, '+' + g, '#ffd75a', 0, 1); sfx('coin', m.x, m.z, 1, 1);
+}
+function thiefEscape(m) {
+  const g = Math.min(Math.round(G.gold * .15), 60 + 20 * G.level); G.gold = Math.max(0, G.gold - g); UI.goldShown = Math.min(UI.goldShown, G.gold);
+  const b = G.B.beacon; UI.floatText(b.x, b.y + 3, b.z, '-' + g, '#ff8a6a', 0, 1); sfx('uiDeny', b.x, b.z, .8);
+  UI.banner(QZ.L('金鼠偷走了 ' + g + ' 金幣！', 'The thief got away with ' + g + ' gold!'), 2.4, true);
+}
+function extrasTick(dt) {
+  for (const m of G.mons) {
+    if (!m.def.thief || m.dead) continue;
+    if (!m.told && m.vis) { m.told = 1; UI.banner(QZ.L('金鼠出沒！', 'Gold thief!'), 2.2, false); sfx('coin', m.x, m.z, .8, .5); }
+    if (rnd() < dt * 22) fxPart(m.x + rr(-.15, .15), m.y + .3, m.z + rr(-.15, .15), rr(-.3, .3), rr(.4, 1.1), rr(-.3, .3), rr(.4, .7), rr(.03, .055), 2.8, 2.1, .5, { drag: .8 });
+    FX.add.push(m.x, m.y + .35, m.z, 1.2, 1.2, 0, 0, 1.4, 1.1, .3, .35, 2, 0, 0, 0);
+  }
+}
+
+// ---- First-run tutorial ----
+// A few pointers at the real controls, each shown once, on this device, in learning mode.
+const TUT = (() => {
+  const KEY = 'cinderwatch.tut.v1';
+  let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+  return { done: id => !!done[id], finish(id) { if (done[id]) return; done[id] = Date.now(); save(); }, reset() { done = {}; save(); } };
+})();
 
 const AU = (function () {
   const api = { ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, update: update };
@@ -8960,6 +9079,90 @@ const AU = (function () {
 
   return api;
 })();
+
+
+// Developer mode: a panel for checking every land, monster, weather, hazard and tower by hand.
+// Turn it on with #dev=1 in the address (remembered on this device; #dev=0 turns it off), then press
+// ` (backtick) or the DEV button. Runs played in dev mode never reach the leaderboard.
+const DEV = (() => {
+  let on = false;
+  try { if (HASH.dev === '1') localStorage.setItem('cinderwatch.dev', '1'); if (HASH.dev === '0') localStorage.removeItem('cinderwatch.dev'); on = localStorage.getItem('cinderwatch.dev') === '1'; } catch (e) { on = HASH.dev === '1'; }
+  return { on, skipQ: false, god: false, el: null };
+})();
+function devInit() {
+  if (!DEV.on || DEV.el) return;
+  const st = document.createElement('style');
+  st.textContent = '#devp{position:fixed;right:8px;top:64px;z-index:60;font:12px/1.35 system-ui,sans-serif;color:#eadfc8}' +
+    '#devp .dv-t{background:#7a2a14;color:#fff;border:1px solid #ff8a3c;border-radius:4px;padding:3px 8px;font-weight:700;cursor:pointer;float:right}' +
+    '#devp .dv-b{clear:both;margin-top:4px;width:250px;max-height:calc(100vh - 160px);overflow:auto;background:rgba(14,14,22,.94);border:1px solid #8a6a3a;border-radius:6px;padding:6px 8px}' +
+    '#devp h4{margin:8px 0 3px;font-size:11px;color:#e8b04a;text-transform:uppercase;letter-spacing:.06em}#devp h4:first-child{margin-top:0}' +
+    '#devp button.d{background:#262230;color:#eadfc8;border:1px solid #4a4236;border-radius:3px;padding:2px 6px;margin:0 3px 3px 0;cursor:pointer;font:inherit}#devp button.d:hover{border-color:#e8b04a}#devp button.d.on{background:#5a3a14;border-color:#e8b04a}' +
+    '#devp select,#devp input{background:#1a1822;color:#eadfc8;border:1px solid #4a4236;border-radius:3px;font:inherit;padding:1px 3px;margin:0 3px 3px 0;max-width:150px}#devp .dv-s{font:11px/1.4 ui-monospace,monospace;color:#9fd0ff;white-space:pre-wrap;margin:0}';
+  document.head.appendChild(st);
+  const opt = (arr) => arr.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('');
+  const lands = BIOMES.map(b => [b.key, (DUNGEON.indexOf(b.key) + 1 || '-') + '. ' + QZ.land(b)]);
+  const mons = Object.keys(MON).filter(k => !MON[k].boss).sort().map(k => [k, QZ.mname(k) + ' (' + k + ')']);
+  const bosses = Object.keys(MON).filter(k => MON[k].boss).map(k => [k, '★ ' + QZ.mname(k)]);
+  const wx = Object.keys(WEATHER).map(k => [k, WEATHER[k].zh + ' ' + WEATHER[k].en]);
+  const b = (id, l) => '<button class="d" data-d="' + id + '">' + l + '</button>';
+  const el = DEV.el = document.createElement('div'); el.id = 'devp';
+  el.innerHTML = '<button class="dv-t" title="` key">DEV</button><div class="dv-b" hidden>' +
+    '<pre class="dv-s"></pre>' +
+    '<h4>Land</h4><select id="dv-land">' + opt(lands) + '</select>' + b('land', 'Go') +
+    '<h4>Run</h4>' + b('gold', '+1000 gold') + b('lives', 'Full lives') + b('god', 'God mode') + b('skipq', 'No questions') + '<br>' + b('sp1', '1x') + b('sp2', '2x') + b('sp4', '4x') + b('sp8', '8x') + b('pause', 'Pause') +
+    '<h4>Waves</h4>' + b('next', 'Next wave') + b('bosswave', 'Boss wave') + b('kill', 'Kill all') + b('clear', 'Win floor') +
+    '<h4>Spawn</h4><select id="dv-mon">' + opt(bosses.concat(mons)) + '</select><input id="dv-n" type="number" min="1" max="40" value="3" style="width:42px">' + b('spawn', 'Spawn') + '<br>' + b('thief', 'Gold thief') + b('elite', 'Elite') +
+    '<h4>Weather / hazard</h4><select id="dv-wx">' + opt(wx) + '</select>' + b('wx', 'Set') + b('hazard', 'Hazard now') +
+    '<h4>Towers</h4>' + b('buildall', 'Build every kind') + b('max', 'Max all') + b('ult', 'Ultimates ready') + b('repair', 'Repair all') + b('sellall', 'Sell all') +
+    '<h4>Boss / misc</h4>' + b('expose', 'Expose boss') + b('react', 'Reaction test') + b('tut', 'Replay tutorial') + b('lobby', 'Lobby') +
+    '</div>';
+  document.body.appendChild(el);
+  for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'dblclick', 'contextmenu', 'keydown']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  const body = el.querySelector('.dv-b'), stat = el.querySelector('.dv-s');
+  const toggle = () => { body.hidden = !body.hidden; };
+  el.querySelector('.dv-t').addEventListener('click', toggle);
+  window.addEventListener('keydown', e => { if (e.key === '`') { toggle(); e.preventDefault(); } });
+  el.addEventListener('click', e => { const t = e.target.closest('button.d'); if (t) { devAct(t.dataset.d, t); } });
+  setInterval(() => {
+    if (DEV.god && G.lives < G.maxLives) G.lives = G.maxLives;
+    if (body.hidden || !G.B) return;
+    const boss = G.mons.find(m => m.def.boss && !m.dead);
+    stat.textContent = G.B.bio.key + ' · floor ' + (G.level + 1) + ' · wave ' + waveNumber() + ' (' + G.k + '/5)\n' + G.phase + (G.spawning ? ' spawning' : ' next ' + Math.max(0, G.nextIn).toFixed(1)) + ' · ' + G.speed + 'x\n' +
+      'gold ' + Math.floor(G.gold) + ' · lives ' + G.lives + ' · mons ' + G.mons.filter(m => !m.dead).length + (boss ? ' · boss ' + Math.round(boss.hp) : '') + '\n' +
+      'weather ' + WX_STATE.kind + ' · hazard in ' + Math.max(0, WX_STATE.hz).toFixed(0) + 's · reactions ' + RX.n;
+    for (const [id, v] of [['god', DEV.god], ['skipq', DEV.skipQ], ['pause', G.paused], ['sp1', G.speed === 1], ['sp2', G.speed === 2], ['sp4', G.speed === 4], ['sp8', G.speed === 8]]) { const x = el.querySelector('[data-d=' + id + ']'); if (x) x.classList.toggle('on', !!v); }
+  }, 250);
+}
+function devAct(d) {
+  const play = G.phase === 'play', lv = 1 + .27 * G.level, el = DEV.el, val = id => el.querySelector('#' + id).value;
+  const alive = () => G.towers.filter(t => t.alive);
+  if (d === 'land') { const key = val('dv-land'), i = BIOMES.findIndex(b => b.key === key); if (newCampaign(i) && QZ.on) G.level = Math.max(0, DUNGEON.indexOf(key)); }
+  else if (d === 'gold') { G.gold += 1000; UI.goldShown = G.gold; }
+  else if (d === 'lives') G.lives = G.maxLives;
+  else if (d === 'god') DEV.god = !DEV.god;
+  else if (d === 'skipq') DEV.skipQ = !DEV.skipQ;
+  else if (/^sp\d$/.test(d)) { G.speed = +d.slice(2); G.paused = false; }
+  else if (d === 'pause') G.paused = !G.paused;
+  else if (d === 'next') { if (play && !G.spawning) G.nextIn = .01; }
+  else if (d === 'bosswave') { if (play && !G.spawning) { G.k = 4; G.nextIn = .01; } }
+  else if (d === 'kill') { for (const m of G.mons) if (!m.dead && m.hp > 0) { m.under = false; m.eth = false; hitMonster(m, 1e9, 'blast', 0, 0, null); } }
+  else if (d === 'clear') { if (play) { for (const m of G.mons) if (!m.dead) removeMonster(m); G.queue = []; G.spawning = false; setPhase('clear'); } }
+  else if (d === 'spawn') { if (!play) return; const ty = val('dv-mon'), n = clamp(+val('dv-n') || 1, 1, 40); for (let i = 0; i < n; i++) spawnMonster(ty, { hpMul: lv * (MON[ty].boss ? 1 + .4 * G.level : 1), s: .7 + i * .35 }); }
+  else if (d === 'thief') { if (play) spawnMonster('thief', { hpMul: 1 + .3 * G.level }); }
+  else if (d === 'elite') { if (play) { const m = spawnMonster('skel', { hpMul: lv }); const ks = Object.keys(ELITE); makeElite(m, ks[Math.floor(rnd() * ks.length)]); } }
+  else if (d === 'wx') setLandWeather(val('dv-wx'));
+  else if (d === 'hazard') { if (!HAZARD[G.B.bio.key]) return; if (alive().length < 2) { devAct('buildall'); } if (!G.mons.length) devAct('next'); WX_STATE.warn = null; WX_STATE.hz = 0; }
+  else if (d === 'buildall') { if (!play) return; const pads = G.B.pads.filter(p => !p.tower), have = new Set(alive().map(t => t.kind)); let i = 0; for (const k of ALL_KINDS) { if (have.has(k)) continue; const p = pads[i++]; if (!p) break; G.gold += tcost(k, 0); buildTower(p, k, false); } UI.goldShown = G.gold; }
+  else if (d === 'max') { for (const t of alive()) if (t.state === 'active' && t.lvl < TOWER_MAX) { t.lvl = TOWER_MAX - 1; t.upgrade(); } }
+  else if (d === 'ult') { for (const t of alive()) t.ultT = 0; }
+  else if (d === 'repair') { for (const t of alive()) { t.hp = towerMaxHp(t); t.down = 0; t.wreck = 0; } }
+  else if (d === 'sellall') { for (const t of alive()) sellTower(t); }
+  else if (d === 'expose') { WEAK.cd = 0; const bs = G.mons.find(m => m.def.boss && !m.dead && !m.dying); if (bs && !exposeBoss()) bs.weakT = WEAK.T; }
+  else if (d === 'react') { if (play) { setLandWeather('rain', true); for (let i = 0; i < 6; i++) spawnMonster('skel', { hpMul: lv * 3, s: .7 + i * .3 }); } }
+  else if (d === 'tut') TUT.reset();
+  else if (d === 'lobby') QZ.openLobby();
+}
+window.addEventListener('load', () => setTimeout(devInit, 300));
 
 
 const CAM = { yaw: PI / 4, elev: 38 * PI / 180, dist: 90, x: 0, y: 0, z: 0, zoom: 1, fx: 0, fz: 0, sx: 0, sz: 0, man: false, mx: 0, mz: 0, mzoom: 1, base: 27, aspect: 1.6, za: null };
