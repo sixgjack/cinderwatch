@@ -15,7 +15,7 @@ const QZ = (() => {
     ['EB', '選修 B', '網頁應用程式開發', 'Elective B', 'Web application development'],
     ['EC', '選修 C', '算法及程式編寫', 'Elective C', 'Algorithms and programming'],
   ].filter(t => BANK.some(q => q.t === t[0]));
-  const TNAME = { archer: ['弓箭塔', 'archer tower'], bombard: ['臼炮', 'bombard'], spire: ['風暴尖塔', 'storm spire'], guard: ['守衛哨', 'guard post'], frost: ['冰霜方尖碑', 'frost obelisk'], ballista: ['重弩', 'ballista'], altar: ['火焰祭壇', 'fire altar'], banner: ['戰旗', 'war banner'], marksman: ['鷹眼哨塔', "hawk's nest"], bell: ['雷鳴鐘樓', 'thunder bell'], cauldron: ['瘟疫大釜', 'plague cauldron'], prism: ['熾陽稜鏡', 'sun prism'], gale: ['疾風神龕', 'gale shrine'] };
+  const TNAME = { archer: ['弓箭塔', 'archer tower'], bombard: ['臼炮', 'bombard'], spire: ['風暴尖塔', 'storm spire'], guard: ['守衛哨', 'guard post'], frost: ['冰霜方尖碑', 'frost obelisk'], ballista: ['重弩', 'ballista'], altar: ['火焰祭壇', 'fire altar'], banner: ['戰旗', 'war banner'], marksman: ['鷹眼哨塔', "hawk's nest"], bell: ['雷鳴鐘樓', 'thunder bell'], cauldron: ['瘟疫大釜', 'plague cauldron'], prism: ['熾陽稜鏡', 'sun prism'], gale: ['疾風神龕', 'gale shrine'], repeater: ['連弩塔', 'repeater'], glaive: ['月刃祭壇', 'moon glaive'], sapper: ['地雷工兵營', "sapper's den"], meteor: ['隕星觀星台', 'star observatory'], alchemy: ['煉金工坊', 'alchemy works'] };
   const TDESC = {
     archer: ['快速火箭，可射飛行怪物。', 'Fast flaming arrows. Hits flyers.'], bombard: ['慢速炮彈，爆炸範圍傷害；只打地面。', 'Slow shells that burst. Ground only.'],
     spire: ['連鎖閃電並令怪物減速，可打飛行怪物。', 'Chain lightning that slows. Hits flyers.'], guard: ['派步兵在路上阻擋及近戰。', 'Footmen block and duel on the road.'],
@@ -26,6 +26,11 @@ const QZ = (() => {
     cauldron: ['拋出毒液，落地形成毒池；中毒可疊加三層，對高生命怪物特別有效。只打地面。', 'Lobs poison that leaves a pool. Poison stacks three times, good against tough monsters. Ground only.'],
     prism: ['持續照射同一隻怪物，照得越久傷害越高，最適合對付首領。可打飛行怪物。', 'A steady beam that hits harder the longer it stays on one monster. Best against bosses. Hits flyers.'],
     gale: ['一陣狂風把附近地面的怪物吹回頭，首領幾乎不動。', 'A gust blows nearby ground monsters back along the road. Bosses barely budge.'],
+    repeater: ['連發弩箭，每發傷害不高但射得極快，可打飛行怪物。', 'Rapid crossbow bolts: light hits, very fast. Hits flyers.'],
+    glaive: ['擲出旋轉月刃，直線飛出再飛回來，去程回程都會割傷沿途的怪物。可打飛行怪物。', 'Throws a spinning blade that flies out in a line and back, cutting every monster in its path both ways. Hits flyers.'],
+    sapper: ['把符文地雷拋到附近的路上，怪物踩中就爆炸。同時最多埋幾顆。只打地面。', 'Lobs rune mines onto the road nearby; they blow up when a monster steps on them. Ground only.'],
+    meteor: ['射程極遠，冷卻很長；看準怪物最密集的地方，召喚隕石轟下去。只打地面。', 'Huge range, long cooldown: calls a meteor down on the thickest crowd. Ground only.'],
+    alchemy: ['不會攻擊。怪物在路上時，每隔幾秒煉出金幣。', 'Does not attack. While monsters are on the road it brews gold every few seconds.'],
   };
   // Two short lines for the in-game build menu, which has room for about a dozen characters a line.
   const TMENU = {
@@ -33,9 +38,10 @@ const QZ = (() => {
     guard: ['派步兵在路上', '阻擋及近戰。'], frost: ['寒氣脈衝令範圍內', '所有怪物減速。'], ballista: ['長弩箭貫穿一排，', '無視護甲。'],
     altar: ['噴火令怪物', '持續燃燒。'], banner: ['令附近的塔', '傷害及攻速提升。'], marksman: ['狙擊範圍內最強的，', '殘血目標受雙倍傷害。'],
     bell: ['鐘聲令附近路上的', '怪物暈眩。'], cauldron: ['拋出毒液，', '中毒最多疊三層。'], prism: ['光束照得越久，', '傷害越高。'], gale: ['狂風把怪物', '沿路吹回頭。'],
+    repeater: ['連發弩箭，', '可射飛行怪物。'], glaive: ['旋轉月刃飛出', '再飛回來。'], sapper: ['把地雷拋到', '附近的路上。'], meteor: ['向最密集處', '召喚隕石。'], alchemy: ['怪物在路上時', '煉出金幣。'],
   };
   // New towers open up as students get answers right (all-time count on this device).
-  const UNLOCK = { frost: 10, ballista: 25, altar: 45, banner: 70, cauldron: 95, bell: 120, gale: 150, marksman: 180, prism: 220 };
+  const UNLOCK = { frost: 10, ballista: 25, altar: 45, banner: 70, cauldron: 95, bell: 120, gale: 150, marksman: 180, prism: 220, repeater: 260, sapper: 300, glaive: 340, alchemy: 380, meteor: 430 };
   // Testing: every tower is open. Set to false to bring back the milestone unlocks above.
   const OPEN_ALL = true;
   const DEFAULT_LOAD = ['archer', 'bombard', 'spire', 'guard'];
@@ -519,7 +525,7 @@ const QZ = (() => {
     const stat = (a, b) => '<span><b>' + b + '</b>' + esc(a) + '</span>';
     if (k === 't') {
       const d = TOWER[id], hits = d.air && d.ground ? L('地面及飛行', 'Ground and air') : d.ground ? L('只打地面', 'Ground only') : L('不攻擊', 'No attack');
-      h += '<p>' + esc(L(TDESC[id][0], TDESC[id][1])) + '</p><div class="cx-stats">' + stat(L('造價', 'Cost'), d.cost[0]) + stat(L('射程', 'Range'), d.range[0] + '–' + d.range[2]) + (d.dmg ? stat(L('傷害', 'Damage'), d.dmg[0] + '–' + d.dmg[2]) : stat(L('增益', 'Aura'), '+' + Math.round(d.aura[0] * 100) + '%')) + stat(L('已建造', 'Built'), CODEX.builds(id)) + '</div><p class="cx-tr"><em>' + esc(hits) + '</em></p>';
+      h += '<p>' + esc(L(TDESC[id][0], TDESC[id][1])) + '</p><div class="cx-stats">' + stat(L('造價', 'Cost'), d.cost[0]) + stat(L('射程', 'Range'), d.range[0] + '–' + d.range[TOWER_MAX]) + (d.dmg ? stat(L('傷害', 'Damage'), d.dmg[0] + '–' + d.dmg[TOWER_MAX]) : d.aura ? stat(L('增益', 'Aura'), '+' + Math.round(d.aura[0] * 100) + '–' + Math.round(d.aura[TOWER_MAX] * 100) + '%') : stat(L('金幣', 'Gold'), '+' + d.gold[0] + '–' + d.gold[TOWER_MAX])) + stat(L('生命', 'Health'), (TOWER_HP[id] || 180) + '–' + Math.round((TOWER_HP[id] || 180) * TIER_HP[TOWER_MAX])) + stat(L('等級', 'Levels'), TOWER_MAX + 1) + stat(L('已建造', 'Built'), CODEX.builds(id)) + '</div><p class="cx-tr"><em>' + esc(hits) + '</em></p>';
     } else if (k === 'e') {
       h += '<p>' + esc(L(EZH[id][1], ELITE[id].tip)) + '</p><p class="cx-hint">' + esc(L('精英怪物生命多 60%，掉落雙倍金幣。', 'Elites have 60% more health and drop double gold.')) + '</p>';
     } else {
@@ -569,10 +575,12 @@ const QZ = (() => {
         li(L('地形與預兆', 'Lands and omens'), L('每個戰場有地形效果，開戰時再抽兩個預兆，可能幫你，也可能幫怪物。', 'Every land has an effect, plus two omens that can help you or the monsters.')) +
         li(L('精英怪', 'Elites'), L('彩色外框的怪物有特殊能力：護盾、迅捷、再生、抗性或復仇（死時令附近的塔暈眩）。', 'A coloured frame means a trait: shield, swift, regenerating, warded or vengeful (stuns nearby towers when it dies).')) +
         li(L('地城征途', 'The dungeon'), L('地城有 ' + DUNGEON.length + ' 層，每層 5 波，第 5 波是首領。打倒首領就下到下一層，祝福會一直保留；烽火熄滅就要由第 1 層重新開始。', 'The dungeon has ' + DUNGEON.length + ' floors of 5 waves; the fifth is a boss. Beat it to go down a floor, keeping your boons. If the beacon goes out, you start again from floor 1.')) +
+        li(L('塔的生命', 'Tower health'), L('首領和重型怪物會攻擊路邊的塔。生命歸零的塔會失效冒煙，幾秒後自行恢復；按「修理」（R 鍵）答對一題就立即修好。升級會補滿生命。', 'Bosses and heavy monsters attack towers beside the road. A tower at zero health is knocked out for a few seconds, then recovers. Repair (R) fixes it at once for one right answer. Upgrading also restores health.')) +
+        li(L('六級升級', 'Six levels'), L('每座塔可升到第 6 級。每一級塔座都會換上新的裝飾：銅環、銀環和旗、金環和寶石、藍寶石符文，第 6 級頭頂還有光環。塔座前的光點就是等級。', 'Every tower goes up to level 6. Each level changes how its base looks: bronze, then silver with pennants, gold with gems, sapphire runes, and a halo at level 6. The glowing studs in front show the level.')) +
         li(L('排行榜', 'Leaderboard'), L('登記一個暱稱和 PIN，每局的最深層數、答對題數和最長連對就會上排行榜。換電腦時用同一名字和 PIN 登入。', 'Register a nickname and PIN and each run counts on the leaderboard: deepest floor, right answers and best streak. Sign in with the same name and PIN on another computer.')) +
         li(L('圖鑑', 'Codex'), L('遇見的怪物和建造過的塔會記入圖鑑，未遇見的會一直鎖著。', 'Monsters you meet and towers you build go into the codex. The rest stay locked.')) +
         li(L('新塔', 'New towers'), OPEN_ALL ? L('測試期間全部 ' + ALL_KINDS.length + ' 座塔已經開放，可在「出戰塔」自由選擇 4 座。', 'While testing, all ' + ALL_KINDS.length + ' towers are open: pick any 4 under Towers.') : L('累計答對越多，解鎖越多新塔（首座在 10 題）。', 'More right answers unlock more towers (the first at 10).')) +
-        '</ol><div class="lb-keys">' + [['1–4', L('建塔', 'build')], ['U', L('升級', 'upgrade')], ['X', L('出售', 'sell')], [L('空白鍵', 'Space'), L('提早召喚', 'call early')], ['Q', L('面板', 'panel')], ['P', L('暫停', 'pause')], ['Tab', L('加速', 'speed')], ['M', L('靜音', 'mute')]].map(([k, v]) => '<span><kbd>' + esc(k) + '</kbd>' + esc(v) + '</span>').join('') + '</div>' +
+        '</ol><div class="lb-keys">' + [['1–4', L('建塔', 'build')], ['U', L('升級', 'upgrade')], ['R', L('修理', 'repair')], ['X', L('出售', 'sell')], [L('空白鍵', 'Space'), L('提早召喚', 'call early')], ['Q', L('面板', 'panel')], ['P', L('暫停', 'pause')], ['Tab', L('加速', 'speed')], ['M', L('靜音', 'mute')]].map(([k, v]) => '<span><kbd>' + esc(k) + '</kbd>' + esc(v) + '</span>').join('') + '</div>' +
         '<p class="lb-note">' + L('老師：網址加上 <code>#topics=D,EC</code> 預設課題，<code>#unlock=all</code> 開放全部塔，<code>#lang=en</code> 轉英文。', 'Teachers: add <code>#topics=D,EC</code> to the address to set topics, <code>#unlock=all</code> to open every tower, <code>#lang=en</code> for English.') + '</p>';
     }
     const tog = (k, on, name, desc) => '<button type="button" class="lb-tog" data-act="set" data-k="' + k + '" aria-pressed="' + on + '"><span><b>' + esc(name) + '</b><small>' + esc(desc) + '</small></span><span class="lb-sw" aria-hidden="true"></span></button>';

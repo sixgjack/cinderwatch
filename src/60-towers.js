@@ -23,8 +23,8 @@ const TOWER = {
 const TOWER_KINDS = ['archer', 'bombard', 'spire', 'guard'];
 const ALL_KINDS = ['archer', 'bombard', 'spire', 'guard', 'frost', 'ballista', 'altar', 'banner', 'marksman', 'bell', 'cauldron', 'prism', 'gale'];
 
-function blueprint(kind, lvl) {
-  const pieces = [], mounts = {};
+function blueprint(kind, level) {
+  const pieces = [], mounts = {}, lvl = FORM[level];
   const piece = (id, order, fn) => {
     const S = new Soup(); fn(S); if (!S.verts) return; let minY = 1e9; for (let i = 1; i < S.P.length; i += 3) minY = Math.min(minY, S.P[i]);
     for (let i = 1; i < S.P.length; i += 3) S.P[i] -= minY; pieces.push({ id, order, y: minY, soup: S });
@@ -36,7 +36,8 @@ function blueprint(kind, lvl) {
     S.cyl(bs * .3, bs * .22, x, y + bs * .56, z, iron, { n: 8, l: L_METAL, rt: 1.5, rough: .6 });
     S.cyl(bs * .4, .04, x, y + bs * .68, z, COL.ember, { n: 8, emis: .55, jit: 0 });
   };
-  if (kind === 'archer') {
+  if (BP2[kind]) BP2[kind]({ piece, lvl, level, mounts, w, wd, wl, st, sdk, sl, iron, rng, corners, brazier });
+  else if (kind === 'archer') {
     const bH = [.25, 1.0, 1.9][lvl], H = [2.0, 2.7, 3.35][lvl], W = [.75, .85, .93][lvl], bs = [.5, .62, .8][lvl];
     piece('base', 0, S => {
       if (lvl === 0) { S.box(1.6, .25, 1.6, 0, .125, 0, sdk, { l: L_MASON }); for (const [a, b] of corners) S.box(.3, .32, .3, a * .66, .16, b * .66, sl, { l: L_MASON }); }
@@ -238,6 +239,7 @@ function blueprint(kind, lvl) {
     piece('flag', 6, S => { const x = lvl === 2 ? W / 2 - .2 : -W / 2 + .1, z = lvl === 2 ? -D / 2 + .2 : -D / 2 + .1, y0 = lvl === 2 ? 3.1 : .2, y1 = lvl === 2 ? 4.5 : 2.9; S.seg([x, y0, z], [x, y1, z], .04, .028, wd, { l: L_WOOD, n: 4 }); const T = new Soup(); clothPanel(T, { x0: 0, x1: .7, yTop: 0, len: .46, z: 0, col: COL.clothB, col2: mulC(COL.gold, .6), rng, nx: 4, ny: 3, rag: .2, sway: 1.1 }); S.merge(T, { p: [x + .03, y1 - .06, z], ao: null }); });
     mounts.flame = lvl === 0 ? [fx, 1.2, fz] : [fx, .08 + (bs + .1) * .72, fz]; mounts.flameSize = bs; mounts.door = [0, 0, D / 2 + .45]; mounts.top = lvl === 2 ? 3.4 : 2.2;
   }
+  tierPieces(piece, level, mounts);
   pieces.sort((a, b) => a.order - b.order);
   return { pieces, mounts };
 }
@@ -278,10 +280,12 @@ class Tower {
     this.pieces = []; this.staticMesh = null; this.scaf = null; this.flame = null; this.flame2 = null; this.archers = []; this.men = []; this.respawn = 0;
     this.em = { x: this.x, y: this.y + 3, z: this.z, r: 1, g: .56, b: .26, I: 0, range: 13, on: 0, alive: true, seed: rnd() * 50, spot: kind !== 'spire', dx: this.sn, dz: this.cs, fl: 1, _spot: 0 };
     LT.emitters[idx] = this.em; pad.tower = this;
-    this.gunYaw = 0; this.recoil = 0; this.charge = 0; this.spin = rnd() * 6; this.hover = 0; this.appear = 0; this.pools = []; this.lock = 0; this.beamOn = null;
+    this.gunYaw = 0; this.recoil = 0; this.charge = 0; this.spin = rnd() * 6; this.hover = 0; this.appear = 0; this.pools = []; this.lock = 0; this.beamOn = null; this.extra = [];
+    this.hp = towerMaxHp(this); this.down = 0; this.hurtT = 9; this.flashT = 0;
     this.begin();
   }
   get range() { return towerRange(this.kind, this.lvl); }
+  get form() { return FORM[this.lvl]; }
   w(l, out) { out.x = this.x + l[0] * this.cs + l[2] * this.sn; out.y = this.y + l[1]; out.z = this.z - l[0] * this.sn + l[2] * this.cs; return out; }
   begin() {
     const bp = blueprint(this.kind, this.lvl); this.bp = bp; this.mounts = bp.mounts; this.bt = 0; this.state = this.lvl ? 'upgrade' : 'build';
@@ -298,7 +302,8 @@ class Tower {
   }
   clearModel(keepLights) {
     for (const p of this.pieces) { this.group.remove(p.mesh); p.mesh.geometry.dispose(); } this.pieces.length = 0;
-    for (const k of ['staticMesh', 'scaf', 'carriage', 'crystal', 'bellMesh', 'rotor']) if (this[k]) { this.group.remove(this[k]); this[k].traverse(o => { if (o.geometry) o.geometry.dispose(); }); this[k] = null; }
+    for (const o of this.extra) { if (o.parent) o.parent.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); }); } this.extra.length = 0;
+    for (const k of ['staticMesh', 'scaf', 'carriage', 'crystal', 'bellMesh', 'rotor', 'tierFx']) if (this[k]) { this.group.remove(this[k]); this[k].traverse(o => { if (o.geometry) o.geometry.dispose(); }); this[k] = null; }
     this.barrel = null; this.shards = null; this.ringG = null;
     removeFlame(this.flame); removeFlame(this.flame2); this.flame = this.flame2 = null; this.em.on = keepLights ? this.em.on * .4 : 0;
     this.archers.length = 0;
@@ -321,13 +326,16 @@ class Tower {
     if (this.kind === 'marksman') this.archers.forEach(a => { a.e.scale = .9; a.e.tint = [.75, .85, 1]; });
     if (this.kind === 'ballista') this.makeBallista();
     if (this.kind === 'guard') { this.respawn = .2; }
+    if (this.make2) this.make2();
+    makeTierFX(this);
     this.state = 'active'; this.appear = 0;
+    if (this.lvl > 0) fxLevelUp(this);
     fxDust(this.x, this.y + .2, this.z, 10, 1.3, { speed: 2.2 });
     sfx('buildDone', this.x, this.z, 1);
     if (this.flame) fxEmbers(this.flame.x, this.flame.y, this.flame.z, 10, .2);
   }
   makeGun() {
-    const mt = this.mounts, L = mt.gunLen, r = mt.gunR, S = new Soup(), br = this.lvl === 2 ? COL.iron : COL.bronze;
+    const mt = this.mounts, L = mt.gunLen, r = mt.gunR, S = new Soup(), br = this.form === 2 ? COL.iron : COL.bronze;
     S.cyl(.42, .12, 0, .06, 0, COL.woodD, { n: 8, l: L_WOOD }); for (const sg of [-1, 1]) { S.box(.09, .34, .62, sg * (r + .07), .26, 0, COL.wood, { l: L_WOOD }); S.cyl(.17, .07, sg * (r + .16), .17, -.12, COL.woodD, { n: 8, r: [0, 0, HPI], l: L_WOOD }); }
     this.carriage = new THREE.Mesh(S.build(), MAT.world); this.carriage.castShadow = this.carriage.receiveShadow = true; this.carriage.position.set(mt.gun[0], mt.gun[1], mt.gun[2]); this.group.add(this.carriage);
     const Bq = new Soup(), o = () => ({ n: 8, l: L_METAL, r: [HPI, 0, 0], rough: .42 });
@@ -338,7 +346,7 @@ class Tower {
     this.gunYaw = this.yaw;
   }
   makeBallista() {
-    const mt = this.mounts, L = mt.gunLen, S = new Soup(), arm = this.lvl === 2 ? COL.iron : COL.woodD;
+    const mt = this.mounts, L = mt.gunLen, S = new Soup(), arm = this.form === 2 ? COL.iron : COL.woodD;
     S.box(.24, .16, L, 0, 0, L * .2, COL.wood, { l: L_WOOD }); S.box(.08, .05, L * .9, 0, .1, L * .22, COL.woodL, { l: L_WOOD });
     for (const sg of [-1, 1]) {
       S.seg([0, .02, L * .55], [sg * .55, .02, L * .42], .05, .04, arm, { l: L_WOOD, n: 4 }); S.seg([sg * .55, .02, L * .42], [sg * .82, .02, L * .18], .04, .03, arm, { l: L_WOOD, n: 4 });
@@ -360,7 +368,7 @@ class Tower {
     this.group.add(this.crystal);
   }
   makeBell() {
-    const mt = this.mounts, s = mt.bellS, S = new Soup(), br = this.lvl === 2 ? COL.gold : COL.bronze;
+    const mt = this.mounts, s = mt.bellS, S = new Soup(), br = this.form === 2 ? COL.gold : COL.bronze;
     S.cyl(s, s * 1.25, 0, -s * .72, 0, br, { n: 10, l: L_METAL, rt: .55, rough: .32 }); S.cyl(s * 1.1, s * .14, 0, -s * 1.3, 0, mulC(br, .85), { n: 10, l: L_METAL, rough: .32 });
     S.sph(s * .26, 0, -.05, 0, mulC(br, .8), { l: L_METAL, w: 6, h: 4, smooth: false }); S.sph(s * .2, 0, -s * 1.32, 0, COL.iron, { l: L_METAL, w: 5, h: 3, smooth: false });
     this.bellMesh = new THREE.Mesh(S.build(), MAT.world); this.bellMesh.castShadow = true; this.bellMesh.position.set(mt.bell[0], mt.bell[1], mt.bell[2]); this.group.add(this.bellMesh); this.swing = 0;
@@ -371,8 +379,9 @@ class Tower {
     for (let k = 0; k < n; k++) { const a = k / n * TAU, cs = Math.cos(a), sn = Math.sin(a); S.seg([0, 0, 0], [cs * .75, 0, sn * .75], .025, .02, COL.woodD, { l: L_WOOD, n: 3 }); S.box(.42, .02, .2, cs * .55, 0, sn * .55, k & 1 ? COL.clothB : COL.snow, { l: L_CLOTH, r: [.5, -a, 0], ro: 'YXZ' }); }
     this.rotor = new THREE.Mesh(S.build(), MAT.world); this.rotor.castShadow = true; this.rotor.position.set(mt.rotor[0], mt.rotor[1], mt.rotor[2]); this.group.add(this.rotor); this.spinV = 1;
   }
-  upgrade() { if (this.lvl >= 2 || this.state !== 'active') return false; this.lvl++; this.spent += tcost(this.kind, this.lvl); for (const m of this.men) m.lvlUp = true; this.begin(); return true; }
+  upgrade() { if (this.lvl >= TOWER_MAX || this.state !== 'active') return false; this.lvl++; this.hp = towerMaxHp(this); this.down = 0; this.spent += tcost(this.kind, this.lvl); for (const m of this.men) m.lvlUp = true; this.begin(); return true; }
   sell() {
+    if (this.sell2) this.sell2();
     this.alive = false; this.em.alive = false; this.em.on = 0; LT.emitters[this.idx] = null; this.pad.tower = null;
     for (let i = 0; i < 14; i++) { _tm.compose(_tv.set(this.x + rr(-.7, .7), this.y + rr(.3, 2.4), this.z + rr(-.7, .7)), _tq.set(rr(-1, 1), rr(-1, 1), rr(-1, 1), 1).normalize(), _ts.set(1, 1, 1)); addDebris(this.kind === 'archer' || this.kind === 'guard' ? KIT.plank : KIT.rubble, _tm, null, rr(-2, 2), rr(1, 4), rr(-2, 2), rr(3, 9), rr(2, 3.5)); }
     fxDust(this.x, this.y + .4, this.z, 16, 1.6, { speed: 2.6 }); sfx('sell', this.x, this.z, 1);
@@ -396,13 +405,15 @@ class Tower {
       return;
     }
     this.appear = Math.min(1, this.appear + dt * 2.2);
-    tickTowerStatus(this, dt);
+    tickTowerStatus(this, dt); towerHealthTick(this, dt); updateTierFX(this, dt);
     TOWER_STUN = this.stun > 0;
     if (TOWER_STUN) { this.stun -= dt; const k = Math.min(1, this.stun * 2); FX.add.push(this.x, this.y + 1.7, this.z, 4.2, 5.6, 0, 0, .2, .5, 1.2, .3 * k, 2, 0, 0, 0); if (rnd() < dt * 5) { const a = rnd() * TAU, h = rr(.6, 3); fxBolt([this.x + Math.cos(a) * .8, this.y + h, this.z + Math.sin(a) * .8], [this.x + Math.cos(a + 1.2) * .8, this.y + h + rr(-.5, .5), this.z + Math.sin(a + 1.2) * .8], .12, [.5, .85, 1.5], .03); } if (rnd() < dt * 18) fxPart(this.x + rr(-.7, .7), this.y + rr(.4, 3.2), this.z + rr(-.7, .7), 0, rr(-.5, .1), 0, rr(.4, .9), rr(.05, .08), .6, 1.1, 2.0, { drag: .5 }); }
+    if (this.down > 0) TOWER_STUN = true;
     this.em.on = damp(this.em.on, TOWER_STUN ? .12 : 1, TOWER_STUN ? 8 : 3, dt);
     if (this.flame) this.flame.on = this.em.on; if (this.flame2) this.flame2.on = this.em.on;
     this.cool -= dt;
-    if (this.kind === 'archer') this.updArcher(dt, d, lvl);
+    if (this.upd2 && this.upd2(dt, d, lvl)) {}
+    else if (this.kind === 'archer') this.updArcher(dt, d, lvl);
     else if (this.kind === 'bombard') this.updBombard(dt, d, lvl);
     else if (this.kind === 'spire') this.updSpire(dt, d, lvl);
     else if (this.kind === 'frost') this.updFrost(dt, d, lvl);
@@ -454,7 +465,7 @@ class Tower {
         fxTimed(5, mz.x + dx * .2, mz.y + .1, mz.z + dz * .2, 1.9, 1.9, 4, 3, 1.6, 1, .1); fxTimed(3, mz.x + dx * .3, mz.y + .12, mz.z + dz * .3, .9, .9, 4, 3.2, 2.2, 1, .2, { grow: .8 });
         for (let i = 0; i < 6; i++) fxSmoke(mz.x + dx * .3, mz.y + .1, mz.z + dz * .3, dx * rr(1, 3.4) + rr(-.5, .5), rr(.3, 1.2), dz * rr(1, 3.4) + rr(-.5, .5), rr(1.2, 2.4), rr(.35, .6), .9, .3, .29, .28, .5, { drag: 2.2, rise: .2 });
         fxSparks(mz.x + dx * .2, mz.y, mz.z + dz * .2, 8, 5, 3, 1.8, .6, { lo: 0, hi: .6 });
-        sfx('cannon', this.x, this.z, 1, lvl / 2); FX.shake = Math.min(1, FX.shake + .12);
+        sfx('cannon', this.x, this.z, 1, Math.min(1, lvl / 4)); FX.shake = Math.min(1, FX.shake + .12);
       }
     } else this.gunYaw = angDamp(this.gunYaw, this.yaw + Math.sin(G.t * .3 + this.idx) * .7, 1.2, dt);
     this.carriage.rotation.y = this.gunYaw - this.yaw;
@@ -654,15 +665,15 @@ class Tower {
   }
   updGuard(dt, d, lvl) {
     for (let i = this.men.length - 1; i >= 0; i--) if (this.men[i].gone) this.men.splice(i, 1);
-    if (this.men.length < d.n[lvl]) { this.respawn -= dt; if (this.respawn <= 0) { this.respawn = this.men.length === 0 && G.t < 4 ? .5 : d.rate[lvl] * cdMul(this); spawnFootman(this); } }
+    if (this.men.length < d.n[lvl] && !(this.down > 0)) { this.respawn -= dt; if (this.respawn <= 0) { this.respawn = this.men.length === 0 && G.t < 4 ? .5 : d.rate[lvl] * cdMul(this); spawnFootman(this); } }
   }
-  dispose() { this.alive = false; this.em.alive = false; LT.emitters[this.idx] = null; this.clearModel(false); R.scene.remove(this.group); this.pad.tower = null; }
+  dispose() { clearTowerShots(this); this.alive = false; this.em.alive = false; LT.emitters[this.idx] = null; this.clearModel(false); R.scene.remove(this.group); this.pad.tower = null; }
 }
 const _ap2 = { x: 0, y: 0, z: 0, tx: 0, tz: 0 };
 
-function shootArrow(x, y, z, m, dmg, tower) {
+function shootArrow(x, y, z, m, dmg, tower, style) {
   const dist = Math.hypot(m.x - x, m.z - z), T = clamp(dist / 14, .22, .62), q = aimPoint(m, T, _ap2);
-  G.arrows.push({ x0: x, y0: y, z0: z, tx: q.x, ty: q.y, tz: q.z, t: 0, T, m, dmg, tower, x, y, z, dx: 0, dy: 0, dz: 1, arc: .25 + dist * .07, alive: true, lI: 22, lCol: 0xff9040, lx: x, ly: y, lz: z, lseed: rnd() * 9, ember: 0 });
+  G.arrows.push({ x0: x, y0: y, z0: z, tx: q.x, ty: q.y, tz: q.z, t: 0, T, m, dmg, tower, x, y, z, dx: 0, dy: 0, dz: 1, arc: .25 + dist * .07, alive: true, lI: 22, lCol: 0xff9040, lx: x, ly: y, lz: z, lseed: rnd() * 9, ember: 0, bolt: style === 'bolt' });
 }
 function arrowMatrix(x, y, z, dx, dy, dz) { _tq.setFromUnitVectors(_tz, _tv.set(dx, dy, dz).normalize()); return _tm.compose(_tv.set(x, y, z), _tq, _ts.set(1, 1, 1)); }
 function updateProjectiles(dt) {
@@ -676,9 +687,10 @@ function updateProjectiles(dt) {
     a.lx = a.x; a.ly = a.y; a.lz = a.z;
     KIT.arrow.put(arrowMatrix(a.x, a.y, a.z, a.dx, a.dy, a.dz), 0, null);
     const hx = a.x + a.dx * .25, hy = a.y + a.dy * .25, hz = a.z + a.dz * .25;
-    FX.segs.push(hx, hy, hz, .055, hx - a.dx * .95, hy - a.dy * .95, hz - a.dz * .95, .0, 2.6, 1.05, .25, .85);
-    FX.add.push(hx, hy, hz, .3, .3, 0, 0, 3.6, 1.9, .5, 1, 0, 0, 0, 0); FX.add.push(hx, hy, hz, 1.0, 1.0, 0, 0, 1, .45, .12, .22, 2, 0, 0, 0);
-    a.ember += dt * 26; while (a.ember > 1) { a.ember -= 1; fxPart(hx, hy, hz, rr(-.4, .4), rr(-.1, .6), rr(-.4, .4), rr(.25, .6), .05, 2.6, 1.1, .2, { drag: 1.5, rise: .6 }); }
+    if (a.bolt) { FX.segs.push(hx, hy, hz, .04, hx - a.dx * 1.3, hy - a.dy * 1.3, hz - a.dz * 1.3, .0, 1.3, 1.7, 2.6, .8); FX.add.push(hx, hy, hz, .35, .35, 0, 0, 1.6, 2, 3, .8, 0, 0, 0, 0); }
+    else { FX.segs.push(hx, hy, hz, .055, hx - a.dx * .95, hy - a.dy * .95, hz - a.dz * .95, .0, 2.6, 1.05, .25, .85);
+    FX.add.push(hx, hy, hz, .3, .3, 0, 0, 3.6, 1.9, .5, 1, 0, 0, 0, 0); FX.add.push(hx, hy, hz, 1.0, 1.0, 0, 0, 1, .45, .12, .22, 2, 0, 0, 0); }
+    if (!a.bolt) a.ember += dt * 26; while (a.ember > 1) { a.ember -= 1; fxPart(hx, hy, hz, rr(-.4, .4), rr(-.1, .6), rr(-.4, .4), rr(.25, .6), .05, 2.6, 1.1, .2, { drag: 1.5, rise: .6 }); }
     if (u >= 1) {
       a.alive = false; swapRemove(A, i);
       if (m && !m.dead && m.hp > 0 && dist2(a.tx, a.tz, m.x, m.z) < 1.0) {

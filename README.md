@@ -47,6 +47,22 @@ These come from earlier tower defense design notes (3-pick-1 buffs, land effects
 - **Bosses that hit towers.** The Brood Queen webs and the Buried King curses nearby towers so they reload slower. New bosses: the Prism Warden puts crystal shields on monsters around it, the Storm Herald calls lightning down on towers, and the Thornmother's vines slow towers while she heals.
 - **Three new lands:** **Glimmerdeep** (violet crystal caverns), **Stormcrag** (rain and lightning that sometimes strikes monsters on the road) and **Thornwild** (overgrown ruins, mushrooms and fireflies), for eight lands in all. `#biome=crystal`, `#biome=storm` or `#biome=verdant` starts in one.
 
+## Six levels, tower health and five more towers
+
+**Six upgrade levels.** Every tower now goes up to level 6. `extendLevels` (`src/66-tiers.js`) carries each tower's own stat curve from levels 1-3 on to 4-6. The three hand-built models map to levels 1 / 2-3 / 4-6 (`FORM`), and every level adds dressing on top: glowing level studs on the pad, then a bronze ring, silver with pennants, gold with gem posts, sapphire with orbiting rune stones, and at level 6 a golden halo and a glowing ground ring. Each level-up plays a column of light, sparks and a "LV n" marker, with fireworks at level 6.
+
+**Tower health.** Towers have health that grows with level (`TOWER_HP`, `TIER_HP`). Bosses and heavy monsters (troll, golem, knight, mummy and others) swing at towers beside the road, sapper kegs damage nearby towers, and boss powers (stomp, lightning, curses, vines) hurt them too (`src/65-siege.js`). At zero health a tower is knocked out: it smokes and stays silent for 9 seconds, then comes back at 40%. Towers mend slowly when left alone. Repair (R, or the button in the tower menu) fixes one at once for gold, and in learning mode for one right answer. Upgrading also restores health.
+
+**Five more towers (18 in all),** each based on a mechanic from the old tower-defense plans, with its own name, model and effects (`src/67-towers2.js`):
+
+| Tower | What it does |
+|---|---|
+| 連弩塔 Repeater | Rapid steel bolts on a turning crossbow; hits flyers. |
+| 月刃祭壇 Moon glaive | Throws a spinning blade that flies out in a line and back, cutting everything in its path both ways. |
+| 地雷工兵營 Sapper's den | Lobs rune mines onto the road nearby; they blink, then blow up under the first monster. |
+| 隕星觀星台 Star observatory | Huge range, long cooldown: marks the thickest crowd, then a meteor falls on it. |
+| 煉金工坊 Alchemy works | No attack. Brews gold while monsters are on the road. |
+
 ## Leaderboard and player names
 
 Players can register a public nickname (2–12 characters) with a 4–6 digit PIN, then sign in with the same pair on another device. Every learning run then counts on three boards: deepest floor, total right answers and best streak. Scores go up during a run (at most every 15 seconds) and as soon as it ends. Runs played while the server is unreachable are queued in the browser and sent later.

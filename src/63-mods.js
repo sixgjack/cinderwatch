@@ -108,7 +108,7 @@ function cdMul(t) { return MOD.rate * (t && t.hexT > 0 ? 1 + t.hexF : 1) / (1 + 
 // War banners: every other tower within a banner's range gets its aura (strongest one counts).
 function updateAuras() {
   for (const t of G.towers) t.aura = 0;
-  for (const b of G.towers) { if (b.kind !== 'banner' || !b.alive || b.state !== 'active') continue; const r = b.range, a = b.def.aura[b.lvl]; for (const t of G.towers) if (t !== b && t.kind !== 'banner' && t.alive && dist2(t.x, t.z, b.x, b.z) < r * r) t.aura = Math.max(t.aura, a); }
+  for (const b of G.towers) { if (b.kind !== 'banner' || !b.alive || b.state !== 'active' || b.down > 0) continue; const r = b.range, a = b.def.aura[b.lvl]; for (const t of G.towers) if (t !== b && t.kind !== 'banner' && t.alive && dist2(t.x, t.z, b.x, b.z) < r * r) t.aura = Math.max(t.aura, a); }
 }
 function towerRange(kind, lvl) { return TOWER[kind].range[lvl] * MOD.range * (kind === 'archer' ? MOD.archerRange || 1 : 1); }
 
@@ -184,7 +184,7 @@ function bossAbilities(m, dt) {
     if (m.hxT <= 0) {
       const h = def.hex, col = h.fx === 'web' ? [1.1, 1.0, 1.2] : h.fx === 'vine' ? [.5, 1.5, .4] : [1.2, .5, 1.6]; m.hxT = h.every; m.cast = 1;
       fxTimed(4, m.x, m.y + .08, m.z, h.r * 2, h.r * 2, col[0], col[1], col[2], .7, .7, { ground: true }); sfx('ignite', m.x, m.z, .8, .1);
-      for (const t of G.towers) if (t.alive && t.state === 'active' && dist2(t.x, t.z, m.x, m.z) < h.r * h.r) { t.hexT = h.t; t.hexF = h.f; t.hexC = col; }
+      for (const t of G.towers) if (t.alive && t.state === 'active' && dist2(t.x, t.z, m.x, m.z) < h.r * h.r) { t.hexT = h.t; t.hexF = h.f; t.hexC = col; hitTower(t, 18 * G.dmgMul, true); }
     }
   }
   if (def.storm) {
@@ -192,7 +192,7 @@ function bossAbilities(m, dt) {
     if (m.smT <= 0) {
       const sp = def.storm; m.smT = sp.every; m.cast = 1; sfx('roar', m.x, m.z, .7, .6);
       const near = G.towers.filter(t => t.alive && t.state === 'active' && dist2(t.x, t.z, m.x, m.z) < sp.r * sp.r).sort(() => rnd() - .5).slice(0, sp.n);
-      for (const t of near) skyBolt(t.x, t.y + (t.mounts ? t.mounts.top : 2.5) - .4, t.z, () => { t.stun = Math.max(t.stun || 0, sp.stun); });
+      for (const t of near) skyBolt(t.x, t.y + (t.mounts ? t.mounts.top : 2.5) - .4, t.z, () => { t.stun = Math.max(t.stun || 0, sp.stun); hitTower(t, 45 * G.dmgMul); });
     }
   }
   if (def.ward) {

@@ -95,6 +95,7 @@ const UI = (() => {
       else if (k === ' ' || k === 'Enter') { callWave(); e.preventDefault(); }
       else if (k === 'Escape') { U.closeMenu(); }
       else if (k === 'u' || k === 'U') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); doUpgrade(t); } }
+      else if (k === 'r' || k === 'R') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); doRepair(t); } }
       else if (k === 'x' || k === 'X' || k === 'Delete' || k === 'Backspace') { const t = U.menu && U.menu.tower; if (t) { touchInput(); if (U.menu.sellArm) doSell(t); else { U.menu.sellArm = true; sfx('uiHover', t.x, t.z, .8); } } }
       else if (k === 'p' || k === 'P') { togglePause(); }
       else if (k === 'Tab') { cycleSpeed(); e.preventDefault(); }
@@ -120,6 +121,11 @@ const UI = (() => {
     if (kind === 'cauldron') return R + ' · poison ' + d.dmg[l] + '/s x3';
     if (kind === 'prism') return R + ' · beam ' + d.dmg[l] + '/s up to x' + d.ramp[l];
     if (kind === 'gale') return (low ? 'push ' : 'Push ') + d.push[l] + ' · ' + D + d.dmg[l];
+    if (kind === 'repeater') return R + ' · ' + D + d.dmg[l] + ' · ' + (1 / d.rate[l]).toFixed(1) + '/s';
+    if (kind === 'glaive') return R + ' · ' + D + d.dmg[l] + ' · ' + d.blades[l] + (d.blades[l] > 1 ? ' blades' : ' blade');
+    if (kind === 'sapper') return d.mines[l] + ' mines · ' + D + d.dmg[l];
+    if (kind === 'meteor') return R + ' · ' + D + d.dmg[l] + ' · blast ' + d.radius[l];
+    if (kind === 'alchemy') return '+' + d.gold[l] + ' gold every ' + d.rate[l].toFixed(1) + 's';
     return R + ' · ' + D + d.dmg[l];
   }
   function towerStatZh(kind, l) {
@@ -134,6 +140,11 @@ const UI = (() => {
     if (kind === 'cauldron') return R + ' · 中毒 ' + d.dmg[l] + '/秒 x3';
     if (kind === 'prism') return R + ' · 光束 ' + d.dmg[l] + '/秒 最高 x' + d.ramp[l];
     if (kind === 'gale') return '擊退 ' + d.push[l] + ' · ' + D;
+    if (kind === 'repeater') return R + ' · ' + D + ' · 每秒 ' + (1 / d.rate[l]).toFixed(1) + ' 發';
+    if (kind === 'glaive') return R + ' · ' + D + ' · ' + d.blades[l] + ' 把月刃';
+    if (kind === 'sapper') return '地雷 ' + d.mines[l] + ' 顆 · ' + D;
+    if (kind === 'meteor') return R + ' · ' + D + ' · 爆炸範圍 ' + d.radius[l];
+    if (kind === 'alchemy') return '每 ' + d.rate[l].toFixed(1) + ' 秒 +' + d.gold[l] + ' 金幣';
     return R + ' · ' + D;
   }
   function togglePause() { G.paused = !G.paused; sfx('uiClick', CAM.x, CAM.z, .6); }
@@ -185,9 +196,9 @@ const UI = (() => {
   function doUpgrade(t) {
     const go = () => { if (upgradeTower(t, true)) { sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; } deny(); return false; };
     if (!QZ.on) return go();
-    if (!t || t.lvl >= 2 || t.state !== 'active' || G.phase !== 'play' || G.gold < tcost(t.kind, t.lvl + 1)) { deny(); return false; }
+    if (!t || t.lvl >= TOWER_MAX || t.state !== 'active' || G.phase !== 'play' || G.gold < tcost(t.kind, t.lvl + 1)) { deny(); return false; }
     U.menu = null;
-    return QZ.ask({ zh: '升級' + QZ.tower(t.kind, 0) + '至第 ' + (t.lvl + 2) + ' 級（' + tcost(t.kind, t.lvl + 1) + ' 金幣）', en: 'Upgrade the ' + QZ.tower(t.kind, 1) + ' to level ' + (t.lvl + 2) + ' (' + tcost(t.kind, t.lvl + 1) + ' gold)', pref: t.lvl + 2, at: t }, go);
+    return QZ.ask({ zh: '升級' + QZ.tower(t.kind, 0) + '至第 ' + (t.lvl + 2) + ' 級（' + tcost(t.kind, t.lvl + 1) + ' 金幣）', en: 'Upgrade the ' + QZ.tower(t.kind, 1) + ' to level ' + (t.lvl + 2) + ' (' + tcost(t.kind, t.lvl + 1) + ' gold)', pref: t.lvl >= 2 ? 3 : 2, at: t }, go);
   }
   function doSell(t) {
     const go = () => { if (sellTower(t)) { U.menu = null; return true; } return false; };
@@ -195,6 +206,13 @@ const UI = (() => {
     if (!t || !t.alive || G.phase !== 'play') return false;
     U.menu = null; const refund = Math.round(t.spent * .6);
     return QZ.ask({ zh: '出售' + QZ.tower(t.kind, 0) + '（退回 ' + refund + ' 金幣）', en: 'Sell the ' + QZ.tower(t.kind, 1) + ' (+' + refund + ' gold)', pref: 1, at: { x: t.x, y: t.y, z: t.z } }, go);
+  }
+  function doRepair(t) {
+    const go = () => { if (repairTower(t)) { U.goldShown = Math.min(U.goldShown, G.gold); buzz(12); U.menu = null; return true; } deny(); return false; };
+    if (!QZ.on) return go();
+    if (!needsRepair(t) || G.phase !== 'play' || G.gold < repairCost(t)) { deny(); return false; }
+    U.menu = null; const c = repairCost(t);
+    return QZ.ask({ zh: '修理' + QZ.tower(t.kind, 0) + '（' + c + ' 金幣）', en: 'Repair the ' + QZ.tower(t.kind, 1) + ' (' + c + ' gold)', pref: 1, at: t }, go);
   }
   function pickKind(kind) {
     touchInput();
@@ -294,11 +312,11 @@ const UI = (() => {
     if (QZ.inLobby()) { U.hud.length = 0; return; }
     const pix = Math.max(1, Math.round(R.dh / R.ih));
     for (const b of G.hbars) {
-      const p = proj(b.x, b.y, b.z), w = (b.boss ? 34 : b.man ? 8 : 9) * pix, h = (b.boss ? 2 : 1) * pix, x = Math.round(p.x - w / 2), y = Math.round(p.y);
+      const p = proj(b.x, b.y, b.z), w = (b.boss ? 34 : b.tw ? 16 : b.man ? 8 : 9) * pix, h = (b.boss ? 2 : 1) * pix, x = Math.round(p.x - w / 2), y = Math.round(p.y);
       if (x < -w || x > W || y < 0 || y > H) continue;
       c.globalAlpha = b.f >= .999 ? .4 : .95;
       c.fillStyle = b.el || COLR.dark; c.fillRect(x - pix, y - pix, w + 2 * pix, h + 2 * pix); if (b.el) { c.fillStyle = COLR.dark; c.fillRect(x, y, w, h); }
-      c.fillStyle = b.man ? '#7fb6ea' : b.burn ? '#ff9a3c' : (b.f > .5 ? '#d9a13c' : b.f > .25 ? '#e0762c' : '#e04a32'); c.fillRect(x, y, Math.max(pix, Math.round(w * b.f)), h);
+      c.fillStyle = b.tw ? (b.down ? '#8a96b0' : b.f > .5 ? '#5fd38a' : b.f > .25 ? '#e0c040' : '#e04a32') : b.man ? '#7fb6ea' : b.burn ? '#ff9a3c' : (b.f > .5 ? '#d9a13c' : b.f > .25 ? '#e0762c' : '#e04a32'); c.fillRect(x, y, Math.max(pix, Math.round(w * b.f)), h);
       if (b.sh > 0) { c.fillStyle = '#9fd4ff'; c.fillRect(x, y - 2 * pix, Math.max(pix, Math.round(w * Math.min(1, b.sh))), pix); }
       c.globalAlpha = 1;
       if (b.boss) text(b.type ? QZ.mname(b.type) : b.name, p.x, y - LH - 2 * pix, COLR.tx, { align: 'c', outline: COLR.dark });
@@ -431,20 +449,24 @@ const UI = (() => {
         text(ls[0], px + mp, ty, lit || fk ? COLR.tx : COLR.dim); text(ls[1], px + mp, ty + LH + s, COLR.dim); if (ls[2]) text(ls[2], px + mp, ty + LH * 2 + s, COLR.dim);
         if (tch && m.sel) { const can = G.gold >= tcost(m.sel, 0); text(can ? tr('再點一下建造', 'Tap again to build') : tr('金幣不足', 'Not enough gold yet'), px + mp, ty + LH * 3 + 2 * s, can ? COLR.amber : COLR.red); }
       } else {
-        const t = m.tower, d = t.def, maxed = t.lvl >= 2, upc = maxed ? 0 : tcost(t.kind, t.lvl + 1), can = !maxed && G.gold >= upc && t.state === 'active', refund = Math.round(t.spent * .6), L1 = t.lvl + 1;
+        const t = m.tower, d = t.def, maxed = t.lvl >= TOWER_MAX, upc = maxed ? 0 : tcost(t.kind, t.lvl + 1), can = !maxed && G.gold >= upc && t.state === 'active', refund = Math.round(t.spent * .6), L1 = t.lvl + 1;
         const ul = maxed ? tr('已達最高級', 'Max level') : tr('升級 ', 'Upgrade ') + upc, sl = m.sellArm ? tr('確定 +', 'Confirm +') + refund : tr('出售 +', 'Sell +') + refund, iw9 = 9 * s, bw3 = Math.max(tw(ul), tw(sl), tw(tr('確定 +', 'Confirm +') + refund)) + iw9 + 11 * s, bh = (tch ? 24 : 15) * s, by0 = Math.round((bh - LH) / 2);
         const st = towerStat(t.kind, t.lvl, false);
-        const nx = maxed ? (t.kind === 'banner' ? tr('已完全升起', 'Fully raised') : tr('擊殺 ' + t.kills, t.kills + ' kills')) : tr('下一級：', 'Next: ') + towerStat(t.kind, L1, true);
-        const wP = Math.max(bw3 * 2 + 3 * s, tw(QZ.tname(t.kind)) + 26 * s, tw(st), tw(nx)) + mp * 2, hP = mp * 2 + LH * 3 + 6 * s + bh, [px, py] = place(wP, hP);
+        const nx = maxed ? (t.kind === 'banner' || t.kind === 'alchemy' ? tr('已達最高級', 'Fully upgraded') : tr('擊殺 ' + t.kills, t.kills + ' kills')) : tr('下一級：', 'Next: ') + towerStat(t.kind, L1, true);
+        const mxh = towerMaxHp(t), hl = t.down > 0 ? tr('失效中 · ' + Math.ceil(t.down) + ' 秒後恢復', 'Knocked out · back in ' + Math.ceil(t.down) + 's') : tr('生命 ', 'Health ') + Math.ceil(t.hp) + '/' + mxh;
+        const rep = needsRepair(t), rc = rep ? repairCost(t) : 0, canR = rep && G.gold >= rc, rl = tr('修理 ', 'Repair ') + rc;
+        const wP = Math.max(bw3 * 2 + 3 * s, tw(QZ.tname(t.kind)) + 40 * s, tw(st), tw(nx), tw(hl)) + mp * 2, hP = mp * 2 + LH * 4 + 8 * s + bh + (rep ? bh + 3 * s : 0), [px, py] = place(wP, hP);
         U.menuRect = { x: px, y: py, w: wP, h: hP };
         plate(px, py, wP, hP); text(QZ.tname(t.kind), px + mp, py + mp - s, COLR.amber);
-        for (let i = 0; i < 3; i++) PX.icon(c, i <= t.lvl ? 'star' : 'starEmpty', px + wP - mp - (3 - i) * 6 * s, py + mp, s);
+        for (let i = 0; i <= TOWER_MAX; i++) PX.icon(c, i <= t.lvl ? 'star' : 'starEmpty', px + wP - mp - (TOWER_MAX + 1 - i) * 6 * s, py + mp, s);
         text(st, px + mp, py + mp + LH + s, COLR.tx); text(nx, px + mp, py + mp + LH * 2 + 2 * s, maxed ? COLR.dim : COLR.ok);
-        const by = py + mp + LH * 3 + 6 * s, bwf = Math.floor((wP - mp * 2 - 3 * s) / 2);
+        text(hl, px + mp, py + mp + LH * 3 + 3 * s, t.down > 0 ? COLR.red : t.hp < mxh * .5 ? COLR.amber : COLR.dim);
+        const by = py + mp + LH * 4 + 8 * s, bwf = Math.floor((wP - mp * 2 - 3 * s) / 2);
         let r = button(px + mp, by, bwf, bh, 'up', can, () => doUpgrade(t), null, false);
         PX.icon(c, 'upgrade', px + mp + 4 * s, by + by0 + r.dy, s, can ? 1 : .4); text(ul, px + mp + 4 * s + iw9 + 3 * s, by + by0 + r.dy, can ? COLR.tx : (maxed ? COLR.dim : COLR.red));
         r = button(px + mp + bwf + 3 * s, by, bwf, bh, 'sell', true, () => { if (!m.sellArm) { m.sellArm = true; sfx('uiHover', t.x, t.z, .8); } else { buzz(16); doSell(t); } }, null, m.sellArm);
         PX.icon(c, 'sell', px + mp + bwf + 7 * s, by + by0 + r.dy, s); text(sl, px + mp + bwf + 7 * s + iw9 + 3 * s, by + by0 + r.dy, m.sellArm ? COLR.ember : COLR.tx);
+        if (rep) { const ry = by + bh + 3 * s; r = button(px + mp, ry, wP - mp * 2, bh, 'repair', canR, () => doRepair(t), null, false); PX.icon(c, 'upgrade', px + mp + 4 * s, ry + by0 + r.dy, s, canR ? 1 : .4); text(rl, px + mp + 4 * s + iw9 + 3 * s, ry + by0 + r.dy, canR ? '#9fe8b0' : COLR.red); }
       }
       c.globalAlpha = 1;
     }
