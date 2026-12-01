@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import glob
+import json
 import os
 import sys
 
@@ -26,8 +27,17 @@ def three_classic():
     return out
 
 
+def qbank():
+    path = os.path.join(ROOT, 'data', 'questions.json')
+    if not os.path.exists(path):
+        return 'const QBANK = { questions: [] };\n'
+    data = json.load(open(path, encoding='utf-8'))
+    js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    return 'const QBANK = ' + js + ';\n'
+
+
 def game():
-    parts = []
+    parts = [qbank()]
     for path in sorted(glob.glob(os.path.join(ROOT, 'src', '*.js'))):
         parts.append(open(path, encoding='utf-8').read())
     code = "(function(){\n'use strict';\n" + '\n'.join(parts) + '\n})();'

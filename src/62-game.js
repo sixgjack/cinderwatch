@@ -49,7 +49,8 @@ function endWave() {
   if (l === 0) G.press *= 1.17; else if (l >= 6) G.press *= .8; else if (l >= 3) G.press *= .9;
   if (G.lives <= 6) G.press *= .9;
   G.press = clamp(G.press, .6, 2.2);
-  G.gold += 24 + 9 * G.k + 10 * G.level;
+  G.gold += Math.round((24 + 9 * G.k + 10 * G.level) * MOD.gold);
+  if (G.k === 3) RUN.draftDue = 'mid';
 }
 function updateWaves(dt) {
   if (G.phase !== 'play') return;
@@ -84,12 +85,12 @@ function padCoverage(pad, range, air) {
   return c;
 }
 function buildTower(pad, kind, byPlayer) {
-  const def = TOWER[kind]; if (pad.tower || G.gold < def.cost[0] || G.phase !== 'play') return null;
-  G.gold -= def.cost[0]; UI.goldShown = Math.min(UI.goldShown, G.gold);
-  const t = new Tower(pad, kind, G.B.pads.indexOf(pad)); G.towers.push(t); UI.ping(pad.x, pad.y, pad.z, byPlayer); return t;
+  const cost = tcost(kind, 0); if (pad.tower || G.gold < cost || G.phase !== 'play') return null;
+  G.gold -= cost; UI.goldShown = Math.min(UI.goldShown, G.gold);
+  const t = new Tower(pad, kind, G.B.pads.indexOf(pad)); G.towers.push(t); UI.ping(pad.x, pad.y, pad.z, byPlayer); if (byPlayer) CODEX.built(kind); return t;
 }
 function upgradeTower(t, byPlayer) {
-  if (!t || t.lvl >= 2 || t.state !== 'active' || G.phase !== 'play') return false; const c = t.def.cost[t.lvl + 1]; if (G.gold < c) return false;
+  if (!t || t.lvl >= 2 || t.state !== 'active' || G.phase !== 'play') return false; const c = tcost(t.kind, t.lvl + 1); if (G.gold < c) return false;
   G.gold -= c; UI.goldShown = Math.min(UI.goldShown, G.gold); t.upgrade(); UI.ping(t.x, t.y, t.z, byPlayer); return true;
 }
 function sellTower(t) {
@@ -122,12 +123,12 @@ function aiThink(dt) {
       for (const t of towers) { const d = Math.hypot(t.x - pad.x, t.z - pad.z); if (kind === 'guard' && t.kind !== 'guard' && d < t.range + 1.5) syn += .16; if (kind !== 'guard' && t.kind === 'guard' && d < def.range[0] + 1) syn += .2; if (t.kind === kind && d < 6) syn -= .12; }
       if (kind === 'guard') { sc *= .8 + .5 * rel; for (const t of towers) if (t.kind === 'guard' && Math.abs(t.pad.s - pad.s) < 9) syn -= .5; }
       sc *= 1 + syn;
-      opts.push({ sc, cost: def.cost[0], act: 'build', kind, pad });
+      opts.push({ sc, cost: tcost(kind, 0), act: 'build', kind, pad });
     }
   }
   for (const t of towers) {
     if (t.state !== 'active' || t.lvl >= 2) continue;
-    const c = t.def.cost[t.lvl + 1], use = sat(t.recent / 60);
+    const c = tcost(t.kind, t.lvl + 1), use = sat(t.recent / 60);
     let sc = (.5 + use * .9 + (t.lvl === 0 ? .12 : 0)) * (N >= 4 ? 1.25 : .7) * (empty.length === 0 ? 1.6 : 1) * (110 / c);
     if (t.kind === 'archer') sc *= 1 + air * .06; if (t.kind === 'spire') sc *= 1 + armor * .05;
     opts.push({ sc, cost: c, act: 'up', t });
@@ -147,7 +148,7 @@ function aiThink(dt) {
 
 function setPhase(p) {
   G.phase = p; G.phaseT = 0;
-  if (p === 'clear') { G.advance = true; UI.banner('The pass holds', 3.2, false); UI.closeMenu(); }
+  if (p === 'clear') { RUN.draftDue = 'boss'; G.advance = true; UI.banner('The pass holds', 3.2, false); UI.closeMenu(); }
   if (p === 'defeat') { UI.banner('The beacon is out', 4.2, true); UI.closeMenu(); sfx('beaconOut', G.B.beacon.x, G.B.beacon.z, 1.2); fxEmbers(G.B.beacon.x, G.B.beacon.y, G.B.beacon.z, 60, .8); for (let i = 0; i < 14; i++) fxSmoke(G.B.beacon.x + rr(-.4, .4), G.B.beacon.y + rr(0, 1), G.B.beacon.z + rr(-.4, .4), rr(-.3, .3), rr(.8, 2), rr(-.3, .3), rr(2, 4), 1, 2, .2, .2, .22, .6, { drag: .5, rise: .2 }); }
   if (p === 'crumble') startCrumble();
   if (p === 'rise') startRise();
@@ -167,14 +168,34 @@ function startCrumble() {
   FX.groundAt = () => -500; clearFX(); setBoardCasting(B, true);
   sfx('crumble', 0, 0, 1.3); FX.shake = 1.2;
 }
+// The lobby starts a fresh campaign: the current board crumbles and the chosen land rises.
+// Returns false while a new board is already rising (the lobby retries once it is in play).
+function newCampaign(landIndex) {
+  if (G.phase === 'rise') return false;
+  G.pendingLand = landIndex; G.level = 0; G.advance = false; G.slain = 0; G.run++; runReset();
+  if (G.phase !== 'crumble') setPhase('crumble');
+  return true;
+}
+// Start over on the board that is already standing (the lobby's land is already up): the
+// towers are pulled down, the monsters swept away and the beacon flares for a fresh run.
+function freshBattle() {
+  for (const m of G.mons) if (!m.dead) { shatter(e => rigMonster(e), m, [0, 1, 0], { spread: 1.2, life: 1 }); removeMonster(m); }
+  G.mons.length = 0; G.arrows.length = 0; G.shells.length = 0;
+  for (const t of G.towers) if (t.alive) t.sell();
+  G.towers.length = 0; G.level = 0; G.advance = false; G.slain = 0; G.run++; runReset();
+  const b = G.B.beacon; lightFlash(b.x, b.y + 1, b.z, 0xffa050, 2400, .7, 60); fxEmbers(b.x, b.y, b.z, 40, .6); fxRing(b.x, b.y, b.z, 10, [2.4, 1.5, .5], 1, .7); sfx('ignite', b.x, b.z, 1.2, 1); FX.shake = .4;
+  beginBattle(false);
+}
 function startRise() {
+  if (G.pendingLand !== undefined) { BIOME.start = G.pendingLand - G.boardIndex; G.pendingLand = undefined; }
+  if (typeof QZ !== 'undefined' && QZ.on) { const bi = BIOMES.findIndex(b => b.key === DUNGEON[G.level % DUNGEON.length]); if (bi >= 0) BIOME.start = bi - G.boardIndex; }
   if (G.B) { for (const t of G.towers) { t.clearModel(false); } G.towers.length = 0; clearDebris(); disposeBoard(G.B); }
   for (let i = 0; i < LT.emitters.length; i++) LT.emitters[i] = null;
   const B = G.B = buildBoard(G.boardSeed++, G.boardIndex++);
   R.scene.add(B.group); activateBoard(B, false);
   setBoardCasting(B, true);
   for (const p of B.pieces) { p.t = 0; p.delay = sat((p.cx + p.cz + 36) / 72) * 1.7 + rnd() * .25 + (p.kind === 'chunk' ? 0 : 2.0 + rnd() * .3); p.mesh.visible = false; }
-  sfx('rise', 0, 0, 1.2); UI.banner(B.bio.name, 3.6, false);
+  sfx('rise', 0, 0, 1.2); UI.banner(typeof QZ !== 'undefined' && QZ.on ? 'Floor ' + (G.level + 1) + ' · ' + B.bio.name : B.bio.name, 3.6, false);
 }
 function activateBoard(B, lit) {
   B.flames = [];
@@ -187,6 +208,7 @@ function activateBoard(B, lit) {
 }
 function beginBattle(first) {
   const B = G.B;
+  runNewBoard();
   G.lives = G.maxLives; G.gold = 300 + 80 * G.level; G.bountyMul = 1 + .18 * G.level; G.dmgMul = 1.55 + .2 * G.level; G.press = lerp(G.press, 1, .5); UI.goldShown = G.gold; G.k = 0; G.leaks = 0; G.leakTypes = {}; G.spawning = false; G.bossWave = false; G.nextIn = first ? .9 : 1.6; G.queue = []; AI.think = .15; AI.wait = 0;
   const n = 4 + Math.min(3, G.level);
   for (let i = 0; i < n; i++) spawnMonster(i === n - 1 && G.level > 0 ? 'knight' : 'skel', { s: B.cave.s + 2.2 + i * 1.15, lat: rr(-.7, .7), hpMul: 1 + .22 * G.level });
@@ -203,7 +225,7 @@ function updatePhase(dt) {
   if (G.phase === 'clear') { if (t > 2.6) setPhase('crumble'); }
   else if (G.phase === 'defeat') {
     for (const tw of G.towers) { tw.em.on = damp(tw.em.on, 0, 1.5 + tw.idx * .15, dt); if (tw.flame) tw.flame.on = tw.em.on; if (tw.flame2) tw.flame2.on = tw.em.on; }
-    if (t > 4.4) { G.level = 0; G.press = Math.max(.8, G.press * .85); G.run++; setPhase('crumble'); }
+    if (t > 4.4) { G.level = 0; runReset(); G.press = Math.max(.8, G.press * .85); G.run++; setPhase('crumble'); }
   } else if (G.phase === 'crumble') {
     let done = true;
     for (const p of B.pieces) {

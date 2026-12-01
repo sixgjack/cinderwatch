@@ -66,6 +66,50 @@ const BIOMES = [
     trees: [['palm', 9, 3.0, 4.6], ['tree', 2, 2.4, 3.4]], stumps: 2, rocks: 44, tufts: 150, webs: 0,
   },
 ];
+// Three more lands, each built on the closest existing one: Glimmerdeep (crystal caverns),
+// Stormcrag (rain and lightning) and Thornwild (overgrown ruins).
+{
+  const base = k => BIOMES.find(b => b.key === k), wx = (k, o) => Object.assign({}, base(k).wx, o);
+  BIOMES.push(Object.assign({}, base('frost'), {
+    key: 'crystal', name: 'Glimmerdeep',
+    col: { stone: 0x5e5874, stoneD: 0x37334a, stoneL: 0x8a82a6, earth: 0x3a3446, earthD: 0x24202e, grass: 0x4a4260, grassD: 0x332c46, moss: 0x5a4a78, road: 0x6c6680, roadD: 0x4a4560, mud: 0x2a2436, bark: 0x2a2232, tuftA: 0x5c4c80, tuftB: 0x9a86c8, leaf: 0x3a2e58, leafL: 0x5a4884 },
+    strata: [0x5a527a, 0x2e2a40, 0x7a6aa4, 0x3c3654, 0x8a7ab8, 0x463e60, 0xa496cc, 0x363048],
+    hemi: [0x7a68c8, 0x1c1428, 1.12], moon: [0xcab4ff, 1.4], fill: [0x8a4ad0, .32], moonPos: [12, 44, -34],
+    clear: [.006, .003, .013], mistAmb: [.08, .05, .15], mist: [-.2, .55, .9, .12], sky: [.03, .015, .06], lift: [.016, .01, .03], sat: .96, expo: .98, sprAmb: [.08, .06, .13],
+    cover: [.55, .5, .34, .8], coverCol: [.3, .22, .42], coverP: [.74, .85, .32, 0],
+    watA: [.04, .02, .09], watB: [.36, .26, .52], fallA: [.12, .08, .26], fallB: [.5, .4, .74], beacon: 1,
+    wx: wx('fen', { colA: [1.3, .8, 2.0, 0], colB: [.8, .7, 1.1, 1], amb: [.16, .1, .26] }),
+    mobs: { gargoyle: 2, golem: 1.4, wraith: 1.6, spider: 1.2, wisp: 1.8, toad: 0, slime: .8, wolf: .5 }, early: { gargoyle: 3, wraith: 3, golem: 6 }, boss: ['warden'],
+    tints: { golem: [1.1, .8, 1.9], wisp: [1.2, .7, 1.8], gargoyle: [1.1, .85, 1.6], slime: [1.2, .7, 1.8], wolf: [.9, .8, 1.2], spider: [.8, .6, 1.1] }, wispHex: 0xc080ff,
+    trees: [['charred', 6, 2.4, 3.8]], stumps: 2, rocks: 70, tufts: 70, webs: 0,
+  }));
+  BIOMES.push(Object.assign({}, base('ashen'), {
+    key: 'storm', name: 'Stormcrag',
+    col: { stone: 0x5c6470, stoneD: 0x363c46, stoneL: 0x848c98, earth: 0x3a3a38, earthD: 0x262624, grass: 0x40503e, grassD: 0x2c382c, moss: 0x445844, road: 0x666a6e, roadD: 0x46494e, mud: 0x2a2a28, bark: 0x2a2622, tuftA: 0x4a5a44, tuftB: 0x7a8a6a, leaf: 0x24382e, leafL: 0x3a5444 },
+    strata: [0x5a626e, 0x2e333c, 0x707884, 0x3c424c, 0x86909c, 0x444a54, 0x9aa4ae, 0x343a42],
+    hemi: [0x6a7ea8, 0x1a1e26, 1.05], moon: [0xb8c8e8, 1.22], fill: [0x4a6a9a, .3], moonPos: [16, 44, -34],
+    clear: [.004, .006, .011], mistAmb: [.07, .09, .13], mist: [-.3, .5, .85, .12], sky: [.02, .028, .046], lift: [.01, .014, .024], sat: .86, expo: .95, sprAmb: [.06, .075, .1],
+    watA: [.012, .02, .03], watB: [.26, .32, .4], puddles: 18, ponds: 2, wind: 1.4, sway: 1.3,
+    wx: wx('ashen', { n: [.9, .06], velA: [.6, -11, .3], swayA: [.05, .1], sizeA: [.022, .036], colA: [.75, .85, 1.0, 1], alA: [.65, 0, .55], yA: [-2, 16], amb: [.15, .18, .24] }),
+    mobs: { wolf: 1.8, bat: 2.2, gargoyle: 1.6, knight: 1.4, drummer: 1.3, toad: 0, slime: .5, wisp: .4 }, early: { wolf: 2, gargoyle: 4, drummer: 5 }, boss: ['herald'],
+    tints: { wolf: [.8, .85, 1.0], gargoyle: [.85, .95, 1.3], wisp: [.7, .9, 1.6], golem: [.8, .9, 1.2] }, wispHex: 0x9fc8ff,
+    trees: [['pine', 12, 2.6, 4.8]], stumps: 5, rocks: 90, tufts: 170, webs: 0,
+  }));
+  BIOMES.push(Object.assign({}, base('fen'), {
+    key: 'verdant', name: 'Thornwild',
+    col: { stone: 0x6a7262, stoneD: 0x434a3c, stoneL: 0x939c86, earth: 0x4a3a26, earthD: 0x2e2418, grass: 0x3f6a2a, grassD: 0x2a4a1e, moss: 0x4a7a2e, road: 0x7a6e56, roadD: 0x544a3a, mud: 0x2e2618, bark: 0x3a2a1c, tuftA: 0x4e7a30, tuftB: 0x8aa040, leaf: 0x2e5a26, leafL: 0x5a8a34 },
+    strata: [0x6a6a50, 0x3a3a2a, 0x58623e, 0x7a7458, 0x4a4430, 0x5e6a48, 0x8a8a6a, 0x3e4430],
+    hemi: [0x6a9a7a, 0x1a2416, 1.1], moon: [0xd8e8b8, 1.4], fill: [0x3a8a5a, .3], moonPos: [14, 44, -32],
+    clear: [.004, .008, .006], mistAmb: [.05, .1, .07], mist: [-.2, .55, 1.0, .12], sky: [.018, .04, .03], lift: [.01, .02, .014], sat: .98, expo: 1.0, sprAmb: [.05, .08, .06],
+    coverCol: [.08, .14, .05], wat: base('ashen').wat, watA: [.01, .03, .02], watB: [.15, .3, .2], fall: base('ashen').fall, fallA: [.02, .045, .03], fallB: [.2, .32, .24], spray: 'water',
+    mobs: { spider: 1.8, slime: 1.8, toad: 1.6, brood: 1.6, wolf: 1.0, ghoul: 1.2, mummy: 0, bomber: .4, wisp: 1.2 }, early: { toad: 2, brood: 5 }, boss: ['thorn'],
+    tints: { slime: [.7, 1.4, .5], toad: [.8, 1.3, .6], wolf: [.8, .9, .7], golem: [.7, 1.1, .6], wisp: [.7, 1.5, .6], spider: [.6, .8, .45] }, wispHex: 0x90ff70,
+    trees: [['tree', 16, 2.8, 5.0], ['willow', 6, 3.0, 4.6]], stumps: 8, rocks: 40, tufts: 520, webs: 4,
+  }));
+}
+// Learning runs descend the lands in this fixed order, one floor per land (five waves, the fifth a
+// boss). Losing sends the student back to floor 1; after floor 8 the lands repeat, harder.
+const DUNGEON = ['ashen', 'verdant', 'fen', 'dunes', 'frost', 'storm', 'crystal', 'ember'];
 const BIOME = { start: 0 };
 function biomeFor(index) { return BIOMES[((BIOME.start + index) % BIOMES.length + BIOMES.length) % BIOMES.length]; }
 function applyBiomePalette(b) { Object.assign(COL, COL0); for (const k in b.col) COL[k] = C(b.col[k]); }

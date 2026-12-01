@@ -126,6 +126,30 @@ Object.assign(PROP, {
 });
 
 const BIOME_DRESS = {
+  crystal(X) {
+    const { B, rng, drop } = X, hues = [C(0xb48cff), C(0x8fb8ff), C(0xd08cff)], cols = B.bio.strata.map(h => C(h)), lit = [];
+    for (let k = 0; k < 7; k++) { const hh = rng.range(2.0, 4.0); drop(T => PROP.spire(T, rng, hh, cols), hh * .28, { far: 1.6, steep: true }); }
+    for (const q of B.ponds) for (let k = 0; k < 3; k++) { const a = rng() * TAU, d = q.r + rng.range(.8, 1.4); X.at(q.x + Math.cos(a) * d, q.z + Math.sin(a) * d, T => PROP.crystal(T, rng, hues[k % 3], .3), .5); }
+    for (let k = 0; k < 22; k++) { const p = drop(T => PROP.crystal(T, rng, hues[k % 3], .3), .5, { far: 1.1 }); if (p && lit.length < 4 && k % 5 === 0) lit.push(p); }
+    for (const p of lit) B.env.push({ x: p[0], y: X.H(p[0], p[1]) + .8, z: p[1], c: 0xb070ff, I: 9, d: 7 });
+    for (let k = 0; k < 4; k++) drop(T => PROP.basalt(T, rng), 1.0, { far: 1.4 });
+  },
+  storm(X) {
+    const { B, rng, drop } = X, cols = B.bio.strata.map(h => C(h));
+    for (let k = 0; k < 9; k++) { const hh = rng.range(2.2, 4.8); drop(T => PROP.spire(T, rng, hh, cols), hh * .28, { far: 1.6, steep: true }); }
+    for (let k = 0; k < 4; k++) drop(T => PROP.log(T, rng), .9, { far: 1.2 });
+    for (let k = 0; k < 4; k++) drop(T => PROP.cairn(T, rng), .5, {});
+  },
+  verdant(X) {
+    const { B, rng, drop } = X;
+    for (const q of B.ponds) for (let k = 0; k < 8; k++) { const a = rng() * TAU, d = q.r * rng.range(.8, 1.2); X.at(q.x + Math.cos(a) * d, q.z + Math.sin(a) * d, T => PROP.reeds(T, rng), 0); }
+    const sh = [];
+    for (let k = 0; k < 14; k++) { const p = drop(T => PROP.shroom(T, rng), .35, { ao: null }); if (p) sh.push(p); }
+    for (let k = 0; k < Math.min(2, sh.length); k++) B.env.push({ x: sh[k][0], y: X.H(sh[k][0], sh[k][1]) + .7, z: sh[k][1], c: 0x8aff60, I: 5, d: 6 });
+    for (let k = 0; k < 6; k++) drop(T => PROP.log(T, rng), .9, { far: 1.2 });
+    for (let k = 0; k < 3; k++) drop(T => PROP.statue(T, rng), 1.2, { far: 2.4 });
+    for (let k = 0; k < 2; k++) { const len = rng.range(4, 6); drop(T => PROP.wallRun(T, rng, len, rng.range(1.6, 2.8)), len * .5, { far: 1.6 }); }
+  },
   ashen(X) { for (let k = 0; k < 3; k++) X.drop(T => PROP.log(T, X.rng), .9, { far: 1.2 }); },
   frost(X) {
     const { B, rng, drop } = X, snow = B.bio.coverCol;

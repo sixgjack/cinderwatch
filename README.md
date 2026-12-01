@@ -8,9 +8,64 @@ A handful of firelit towers hold the great beacon of a ruined keep against endle
 
 ![A bone giant falls apart between the towers](media/screenshot.jpg)
 
+## Learning mode (ICT quiz defence)
+
+This fork turns Cinderwatch into a revision game for HKDSE ICT. The page opens on a start card (中文 / English) where students pick topics, then **every command waits on one question**:
+
+| Command | Question |
+| --- | --- |
+| Build a tower | easy |
+| Upgrade to level 2 / level 3 | medium / hard |
+| Sell a tower | easy |
+| Call the next wave early | easy |
+
+- The battle freezes while a question is open, so it tests knowledge, not reading speed.
+- A right answer carries the command out and pays bonus gold (4 gold, +3 per answer in a streak up to +15, +2 for medium, +6 for hard).
+- A wrong answer cancels the command, shows the answer and the worked explanation, and locks *Continue* for a moment. The question comes back a few questions later.
+- Cancelling keeps the same question waiting for the next command, so students can't skip a hard one by cancelling.
+- When the beacon goes out, a summary lists the run's mistakes with answers and explanations. `Q`, or the star counter / *Learning mode* plate, opens topics, progress and the review list at any time.
+- Progress (per-question history, accuracy, missed questions) stays in the browser's `localStorage`. Nothing is sent anywhere.
+- Multiple choice takes `1`-`4` or `A`-`D`, `Enter` confirms, `Esc` cancels.
+
+URL options: `#demo=1` for the original self-playing game, `#lang=en`, and `#topics=D,EC` to preset topics (`A`-`E` compulsory, `EA` `EB` `EC` electives), which is handy for a link handed out to a class.
+
+**Questions.** `data/questions.json` holds 275 original HKDSE ICT-style questions (multiple choice and short answer, Chinese and English, with explanations), covering Compulsory A-E and Electives A-C. They come from the 學誌 · 編程書院 practice bank and were written for this, not copied from past papers. Pseudocode is shown in DSE style in each language. To refresh them:
+
+```sh
+node --experimental-strip-types tools/import_questions.mjs /path/to/codelab
+python3 tools/build.py
+```
+
+## Boons, omens, elites and three more lands
+
+These come from earlier tower defense design notes (3-pick-1 buffs, land effects, status effects, special enemies), rebuilt for Cinderwatch.
+
+- **Boon draft.** After wave 3 of each battlefield, and after each boss, students answer one harder question (hard after a boss) and then pick a boon. A right answer offers 3 boons, and harder questions give better odds of rare, epic and legendary ones. A wrong answer offers 2 common boons. There are 14 boons: damage, attack speed, range, critical hits, burning arrows, frost shells, armour break, gold from kills, cheaper building, slower monsters, tougher footmen, longer lightning chains, extra lives, and gold now. Boons last until the beacon goes out. In demo mode the AI picks one at random.
+- **Land effects.** Every land changes the fight. Frostfall's cold slows reloads and monsters, Emberscar hits harder but reloads slower, Duskmesa's sand cuts range but pays more gold, and so on.
+- **Omens.** Two random omens are drawn for each battlefield (Blood Moon, Thick Fog, Smiths' Fair, Elite Tide and others). They appear in a note when the battlefield starts and in the `Q` panel.
+- **Elite monsters.** From wave 4, a growing share of monsters are Shielded, Swift, Regenerating, Warded (can't be slowed or set alight) or Vengeful (stuns nearby towers as it dies). Elites have a coloured aura and a coloured frame on their health bar, and pay double gold.
+- **Bosses that hit towers.** The Brood Queen webs and the Buried King curses nearby towers so they reload slower. New bosses: the Prism Warden puts crystal shields on monsters around it, the Storm Herald calls lightning down on towers, and the Thornmother's vines slow towers while she heals.
+- **Three new lands:** **Glimmerdeep** (violet crystal caverns), **Stormcrag** (rain and lightning that sometimes strikes monsters on the road) and **Thornwild** (overgrown ruins, mushrooms and fireflies), for eight lands in all. `#biome=crystal`, `#biome=storm` or `#biome=verdant` starts in one.
+
+## More towers, a loadout and unlocks
+
+- **Four new towers** next to the archer tower, bombard, storm spire and guard post. Each has three levels with its own model:
+  - **Frost obelisk:** cold pulses slow everything in range, flyers too.
+  - **Ballista:** very long range. Its bolts pierce a line of monsters and ignore armour.
+  - **Fire altar:** short-range fire spray that keeps monsters burning.
+  - **War banner:** does not attack. Towers within its reach hit 15-30% harder and faster.
+- **Five more towers (round 6).** Their mechanics come from the old tower-defense plans, rebuilt with their own names and models:
+  - **Hawk's nest (鷹眼哨塔):** a sniper with very long range that targets the toughest monster in range, bosses first. Targets below 30% health take double damage.
+  - **Thunder bell (雷鳴鐘樓):** its toll stuns ground monsters nearby for 0.7-1.2 s. Bosses get 30% of the stun.
+  - **Plague cauldron (瘟疫大釜):** lobs poison that leaves a pool for 3 s. Poison stacks up to 3 times.
+  - **Sun prism (熾陽稜鏡):** a steady beam that hits harder the longer it stays on one monster, up to x3-x4 after 3 s. Hits flyers.
+  - **Gale shrine (疾風神龕):** a gust blows ground monsters back along the road. Heavy monsters move less, and bosses barely move.
+- **Loadout.** The build bar holds 4 towers (keys `1`-`4`). Students choose them on the start card or in the `Q` panel.
+- **Unlocks from learning, not luck.** The new towers open up as students get answers right on that device: frost obelisk at 10, ballista at 25, fire altar at 45, war banner at 70, then plague cauldron 95, thunder bell 120, gale shrine 150, hawk's nest 180 and sun prism 220. While `OPEN_ALL` is on (testing), all of them are open. A note announces each one. `#unlock=all` opens them all, for a lesson. In demo mode everything is open.
+
 ## What is in it
 
-- **Four towers, three levels each**, raised piece by piece inside scaffolding: archer tower, bombard, storm spire and guard post.
+- **Thirteen towers, three levels each**, raised piece by piece inside scaffolding: archer tower, bombard, storm spire and guard post, plus the frost obelisk, ballista, fire altar, war banner, hawk's nest, thunder bell, plague cauldron, sun prism and gale shrine added in this fork.
 - **Twenty kinds of monster**, each with its own model and trick. Skeletons, giant rats, slimes that split, shield-bearing knights and bats are joined by:
   - ghouls that run faster as they are hurt, dire wolves, and cave spiders and scarabs that slip past the guards
   - sappers whose powder keg blows up friend and foe, and wraiths that arrows and swords pass through while they fade
@@ -19,7 +74,7 @@ A handful of firelit towers hold the great beacon of a ruined keep against endle
   - trolls that heal, stone golems that shrug off arrows, and gargoyles and glowing wisps in the air
 - **A boss on every fifth wave, one per land**: the Bone Giant, the Frost Jotun that freezes towers, the Brood Queen, the Magma Colossus and the Buried King, with the Ogre waiting on a second visit to Ashen Pass. Each land also favors its own monsters, and tints some of them to match.
 - **Battlefields that rebuild themselves.** After each boss the slab crumbles away and a new one, with a different road, assembles out of the dark.
-- **Five lands.** Each new battlefield is in the next one: Ashen Pass, Frostfall (snow, a frozen stream and falling snow), Mirefen (bog pools, willows, glowing mushrooms and fireflies), Emberscar (a lava river, charred trees and ash) and Duskmesa (dunes, palms and an oasis). A page opened without a seed starts in a random one.
+- **Eight lands** (five original, three added in this fork). Each new battlefield is in the next one: Ashen Pass, Frostfall (snow, a frozen stream and falling snow), Mirefen (bog pools, willows, glowing mushrooms and fireflies), Emberscar (a lava river, charred trees and ash) and Duskmesa (dunes, palms and an oasis). A page opened without a seed starts in a random one.
 - **Light as the main character.** A flickering beacon, a brazier on every tower, flaming arrows, cannon flashes and chain lightning, with moving shadows.
 - **A miniature look.** The scene is drawn at about half resolution, then given an ordered dither, a depth-aware tilt-shift blur, a vignette and film grain.
 - **No asset files.** Every model, texture and sound is generated in code.
@@ -31,18 +86,19 @@ A handful of firelit towers hold the great beacon of a ruined keep against endle
 
 ## Controls
 
-The game needs no input. Your first command puts you in charge, and the AI commander stays out until you hand the battle back.
+In learning mode you are always in command and the AI commander is off. In demo mode (`#demo=1`) the game needs no input: your first command puts you in charge, and the AI commander stays out until you hand the battle back.
 
 | Input | Action |
 | --- | --- |
 | Hover a pad or tower | Highlight it and show its range |
 | Click or tap an empty pad | Open the build menu |
 | Click or tap a tower | Upgrade or sell |
-| `1` to `4` | Pick a tower kind |
+| `1` to `4` | Pick a tower from your loadout |
 | `U` | Upgrade the hovered or selected tower |
 | `X` | Sell the selected tower (press twice, or click Sell twice, to confirm) |
 | `Space` | Call the next wave early |
-| `C`, or click the commander plate | Hand command back to the AI, or take it |
+| `C`, or click the commander plate | Hand command back to the AI, or take it (learning mode: open topics and progress) |
+| `Q` | Topics, progress and missed questions (learning mode) |
 | `M` | Mute (remembered for next time) |
 | `P` | Pause; you can still look around and build |
 | `Tab` | Game speed: 1x, 2x, 3x |
@@ -147,3 +203,26 @@ URL flags, for example `index.html#seed=4&fps=1`:
 ## License
 
 [MIT](LICENSE). The build includes [three.js](https://threejs.org) r170, also MIT ([notice](vendor/LICENSE-three.txt)).
+
+## Lobby and effects
+
+- **Lobby (大廳).** The game opens on a pixel-art title screen over the live battlefield, where the AI keeps playing. It has:
+  - a pixel title, drawn from the computer's own CJK font and thresholded into crisp pixels;
+  - a game-style menu: start, a **review run** (missed questions first), towers, topics, how to play, settings, and watch the AI;
+  - a profile plate: rank title, nickname, stats and the next tower unlock;
+  - a dungeon route panel: the 8 floors in order, with a little pixel scene, the land effect and the boss for each floor already reached.
+  Menu entries open a slide-out drawer. Up/Down moves through the menu, Left/Right previews floors, and Esc closes the drawer.
+- **The dungeon (地城征途).** A learning run always starts on floor 1 and goes down the lands in a fixed order (`DUNGEON` in `src/29-biome.js`): Ashen Pass, Thornwild, Mirefen, Duskmesa, Frostfall, Stormcrag, Glimmerdeep, Emberscar. Each floor is 5 waves, and the fifth is its boss. Beating the boss takes you down a floor and you keep your boons. If the beacon goes out, the run ends and the next one starts again from floor 1. After floor 8 the lands repeat, harder. Floors you have not reached show as "?" in the lobby. The HUD shows the floor next to the wave number.
+- **Codex (圖鑑).** It covers 21 monsters, 9 bosses, 8 towers and 5 elite traits (`src/75-codex.js`). Each entry stays locked until it is met in a learning run, or for a tower, built in one; the AI demo does not count. A locked entry gives a hint, such as the floor where that monster first turns up. When an entry first appears, the game takes a close-up portrait from the battlefield: for one hidden frame the camera zooms in on it. Entries show stats, traits, how many you have defeated or built, and the floor you first met it on. Records are kept in `localStorage` (`cinderwatch.codex.v1`, with the images in `cinderwatch.codex.img.v1`).
+- **All towers open (testing).** `OPEN_ALL = true` in `src/74-quiz.js` opens all 8 towers. Set it to `false` to bring back the unlocks at 10/25/45/70 right answers.
+- **Settings.** Sound, screen shake, and *lighter effects* (fewer particles, for older computers). **Clear progress** wipes this browser's record, for shared computers. Everything is stored in this browser only.
+- The Q panel and the defeat summary both have a *Back to the lobby* button.
+- **Answer effects.** A right answer raises a pillar of light where the command happens, coins fly to the gold counter, and "+gold" floats up. Streaks of 3 and 5 change colour, and streaks of 5/10/15 set off fireworks over the beacon. A wrong answer gives a small red ring.
+- **Other effects.**
+  - Boons: a beacon pillar, a wave across the board, and sparkles on every tower; epic and legendary boons add fireworks.
+  - New tower unlocks: fireworks.
+  - Frost obelisk: ice spikes, and a frosted glow with snow on slowed monsters.
+  - Ballista: a straight bolt with muzzle smoke and a ground impact.
+  - Fire altar: a scorch ring with smoke, and flames on burning monsters.
+  - War banner: golden beams to the towers it boosts.
+  - Elites: a burst in their colour when they die.
