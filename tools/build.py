@@ -32,6 +32,15 @@ def qbank():
     if not os.path.exists(path):
         return 'const QBANK = { questions: [] };\n'
     data = json.load(open(path, encoding='utf-8'))
+    # data/questions-extra.json (tools/extra_questions.py): same id replaces an imported question, new ids are added.
+    extra = os.path.join(ROOT, 'data', 'questions-extra.json')
+    if os.path.exists(extra):
+        add = json.load(open(extra, encoding='utf-8'))['questions']
+        by = {q['id']: i for i, q in enumerate(data['questions'])}
+        for q in add:
+            if q['id'] in by: data['questions'][by[q['id']]] = q
+            else: data['questions'].append(q)
+        data['count'] = len(data['questions'])
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     return 'const QBANK = ' + js + ';\n'
 

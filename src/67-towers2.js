@@ -172,7 +172,7 @@ const UPD2 = {
     if (this.cool > 0) return;
     this.cool = d.rate[lvl] * cdMul(this);
     const gold = Math.round(d.gold[lvl] * (MOD.gold || 1)); this.w([this.mounts.flask[0], this.mounts.flask[1] + s * 2, this.mounts.flask[2]], _w2);
-    dropCoins(_w2.x, _w2.y, _w2.z, gold, Math.min(6, 2 + lvl)); this.dealt += gold;
+    dropCoins(_w2.x, _w2.y, _w2.z, gold, Math.min(6, 2 + lvl)); this.dealt += gold; ACH.add('alchemy', gold);
     fxSpiral(this.x + this.mounts.flask[0] * this.cs, this.y, this.z, 10, .5, [2.2, 1.7, .5], 2); fxTimed(5, _w2.x, _w2.y, _w2.z, 1.6, 1.6, .8, 2.4, .6, .9, .25);
     UI.floatText(_w2.x, _w2.y + .6, _w2.z, '+' + gold, '#ffe2a0', 0, 0); sfx('coin', this.x, this.z, .8, 1);
   },
@@ -245,10 +245,11 @@ function meteorImpact(q) {
   for (let i = 0; i < 10; i++) { _tm.compose(_tv.set(x + rr(-.5, .5), y + .3, z + rr(-.5, .5)), _tq.set(rr(-1, 1), rr(-1, 1), rr(-1, 1), 1).normalize(), _ts.set(.8, .8, .8)); addDebris(KIT.rubble, _tm, [.35, .28, .24], rr(-5, 5), rr(5, 10), rr(-5, 5), rr(4, 10), rr(1.6, 2.8)); }
   FX.decals.add(G.B.heightAt, x, z, r * 1.5, .02, .012, .008, .9, 60);
   lightFlash(x, y + 2, z, 0xffb070, 1800, .55, 30); FX.shake = Math.min(1.4, FX.shake + .9);
-  sfx('explode', x, z, 1.4, 1); sfx('bossStep', x, z, 1, 1);
+  sfx('explode', x, z, 1.4, 1); sfx('bossStep', x, z, 1, 1); const s0 = G.slain;
   for (const m of G.mons) {
     if (m.dead || m.hp <= 0 || m.fly || !m.vis) continue; const dd = Math.hypot(m.x - x, m.z - z); if (dd > r + m.rad) continue;
     const l = dd || 1; hitMonster(m, q.dmg * lerp(1, .5, sat(dd / r)), 'blast', (m.x - x) / l, (m.z - z) / l, q.tower && q.tower.alive ? q.tower : null);
     if (!m.dead && m.hp > 0 && !m.def.boss) m.ks = -1.5;
   }
+  if (G.slain > s0) ACH.add('meteor', G.slain - s0, true);
 }

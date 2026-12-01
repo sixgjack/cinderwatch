@@ -15,8 +15,9 @@ const QZ = (() => {
     ['EB', '選修 B', '網頁應用程式開發', 'Elective B', 'Web application development'],
     ['EC', '選修 C', '算法及程式編寫', 'Elective C', 'Algorithms and programming'],
   ].filter(t => BANK.some(q => q.t === t[0]));
-  const TNAME = { archer: ['弓箭塔', 'archer tower'], bombard: ['臼炮', 'bombard'], spire: ['風暴尖塔', 'storm spire'], guard: ['守衛哨', 'guard post'], frost: ['冰霜方尖碑', 'frost obelisk'], ballista: ['重弩', 'ballista'], altar: ['火焰祭壇', 'fire altar'], banner: ['戰旗', 'war banner'], marksman: ['鷹眼哨塔', "hawk's nest"], bell: ['雷鳴鐘樓', 'thunder bell'], cauldron: ['瘟疫大釜', 'plague cauldron'], prism: ['熾陽稜鏡', 'sun prism'], gale: ['疾風神龕', 'gale shrine'], repeater: ['連弩塔', 'repeater'], glaive: ['月刃祭壇', 'moon glaive'], sapper: ['地雷工兵營', "sapper's den"], meteor: ['隕星觀星台', 'star observatory'], alchemy: ['煉金工坊', 'alchemy works'] };
+  const TNAME = { lantern: ['明燈塔', 'lantern tower'], archer: ['弓箭塔', 'archer tower'], bombard: ['臼炮', 'bombard'], spire: ['風暴尖塔', 'storm spire'], guard: ['守衛哨', 'guard post'], frost: ['冰霜方尖碑', 'frost obelisk'], ballista: ['重弩', 'ballista'], altar: ['火焰祭壇', 'fire altar'], banner: ['戰旗', 'war banner'], marksman: ['鷹眼哨塔', "hawk's nest"], bell: ['雷鳴鐘樓', 'thunder bell'], cauldron: ['瘟疫大釜', 'plague cauldron'], prism: ['熾陽稜鏡', 'sun prism'], gale: ['疾風神龕', 'gale shrine'], repeater: ['連弩塔', 'repeater'], glaive: ['月刃祭壇', 'moon glaive'], sapper: ['地雷工兵營', "sapper's den"], meteor: ['隕星觀星台', 'star observatory'], alchemy: ['煉金工坊', 'alchemy works'] };
   const TDESC = {
+    lantern: ['不會攻擊。照亮附近：黑暗中看不見的怪物傷害 -35%；被照到的怪物受傷害提高，幽靈也失去虛體。', 'Does not attack. Lights up the area: in dark lands unseen monsters take 35% less damage; lit monsters take more damage and wraiths lose their ghost form.'],
     archer: ['快速火箭，可射飛行怪物。', 'Fast flaming arrows. Hits flyers.'], bombard: ['慢速炮彈，爆炸範圍傷害；只打地面。', 'Slow shells that burst. Ground only.'],
     spire: ['連鎖閃電並令怪物減速，可打飛行怪物。', 'Chain lightning that slows. Hits flyers.'], guard: ['派步兵在路上阻擋及近戰。', 'Footmen block and duel on the road.'],
     frost: ['寒氣脈衝，令範圍內所有怪物減速，連飛行怪物。', 'Cold pulses slow everything in range, flyers too.'], ballista: ['超遠射程，弩箭貫穿一排怪物並無視護甲；只打地面。', 'Very long range. Bolts pierce a line and ignore armour. Ground only.'],
@@ -34,6 +35,7 @@ const QZ = (() => {
   };
   // Two short lines for the in-game build menu, which has room for about a dozen characters a line.
   const TMENU = {
+    lantern: ['照亮黑暗，', '照到的怪物更易受傷。'],
     archer: ['快速火箭，', '可射飛行怪物。'], bombard: ['慢速炮彈會爆炸，', '只打地面。'], spire: ['連鎖閃電兼減速，', '可射飛行怪物。'],
     guard: ['派步兵在路上', '阻擋及近戰。'], frost: ['寒氣脈衝令範圍內', '所有怪物減速。'], ballista: ['長弩箭貫穿一排，', '無視護甲。'],
     altar: ['噴火令怪物', '持續燃燒。'], banner: ['令附近的塔', '傷害及攻速提升。'], marksman: ['狙擊範圍內最強的，', '殘血目標受雙倍傷害。'],
@@ -44,9 +46,10 @@ const QZ = (() => {
   const UNLOCK = { frost: 10, ballista: 25, altar: 45, banner: 70, cauldron: 95, bell: 120, gale: 150, marksman: 180, prism: 220, repeater: 260, sapper: 300, glaive: 340, alchemy: 380, meteor: 430 };
   // Testing: every tower is open. Set to false to bring back the milestone unlocks above.
   const OPEN_ALL = true;
-  const DEFAULT_LOAD = ['archer', 'bombard', 'spire', 'guard'];
+  const DEFAULT_LOAD = ['archer', 'bombard', 'spire', 'guard', 'frost', 'ballista'];
+  const SLOTS = 6;
   const DIFF = { 1: ['易', 'Easy'], 2: ['中', 'Medium'], 3: ['難', 'Hard'] };
-  const LANDZH = { ashen: '灰燼山口', frost: '霜落之地', fen: '迷霧沼澤', ember: '焦土裂谷', dunes: '暮色台地', crystal: '晶光深淵', storm: '雷鳴峭壁', verdant: '荊棘遺林' };
+  const LANDZH = { gloom: '幽影森林', deep: '地底礦坑', rift: '冰火裂谷', ashen: '灰燼山口', frost: '霜落之地', fen: '迷霧沼澤', ember: '焦土裂谷', dunes: '暮色台地', crystal: '晶光深淵', storm: '雷鳴峭壁', verdant: '荊棘遺林' };
   // Codex text: [Chinese name, Chinese note, English note]. English names come from MON / ELITE.
   const MZH = {
     skel: ['骷髏兵', '最常見的雜兵，數量多，有些會拿著火把。', 'The common foot soldier. Many come, and some carry torches.'],
@@ -67,6 +70,13 @@ const QZ = (() => {
     gargoyle: ['石像鬼', '會飛，而且不怕箭。', 'A flyer that shrugs off arrows.'],
     necro: ['死靈法師', '邊走邊喚起骷髏兵。', 'Raises skeletons as it walks.'],
     mummy: ['木乃伊', '倒下時爆出一群聖甲蟲。', 'Bursts into scarabs when it falls.'],
+    bloater: ['腐爆屍', '死時爆出毒霧，傷害附近的塔和步兵。', 'Bursts when it dies, hurting towers and footmen nearby.'],
+    shaman: ['骨巫', '每隔幾秒為附近的怪物回血並加上護盾。', 'Every few seconds it heals and shields the monsters around it.'],
+    bearer: ['盾衛', '站在它附近的怪物受到的傷害減少三分之一。', 'Monsters standing close to it take a third less damage.'],
+    burrower: ['掘地蟲', '不時鑽入地底，期間任何攻擊都打不中。', 'Dives underground now and then, where no attack can reach it.'],
+    lich: ['骸骨巫王', '喚起骷髏兵，又會吸走一座塔的靈魂令它失效。', 'Raises skeletons and drains a tower, knocking it out.'],
+    ram: ['破城巨漢', '會停下來猛砸路邊的塔，對塔傷害極高。', 'Stops to smash towers. Its club hits them very hard.'],
+    imp: ['搗蛋小鬼', '會飛到塔頂纏住它，令那座塔無法攻擊，直到被打下來。', 'Latches onto a tower and jams it until shot down.'],
     brute: ['巨魔', '如果不持續攻擊，它會慢慢回血。', 'Heals unless you keep hitting it.'],
     golem: ['石魔像', '不怕箭，也很難減速。', 'Shrugs off arrows and is hard to slow.'],
     brood: ['巢母蜘蛛', '倒下時爆出一群蜘蛛。', 'Bursts into spiders when it falls.'],
@@ -83,7 +93,7 @@ const QZ = (() => {
   const EZH = { shield: ['護盾', '先由護盾吸收頭幾下傷害。'], swift: ['迅捷', '比同類快得多。'], regen: ['再生', '沒有被攻擊時迅速回血。'], warded: ['抗性', '不會被減速，也不會被點燃。'], vengeful: ['復仇', '死時令附近的塔暈眩。'] };
   const KEY = 'cinderwatch.learn.v1';
   const RANKS = [[0, '見習哨兵', 'Recruit'], [10, '烽火守衛', 'Beacon guard'], [25, '城牆弓手', 'Wall archer'], [45, '守城隊長', 'Captain'], [70, '烽火統領', 'Commander'], [120, '燼守大師', 'Cinder master'], [200, '傳奇守護者', 'Legend']];
-  const SWATCH = { ashen: ['#5a3a2c', '#c9683a'], frost: ['#3b5670', '#cfe6f6'], fen: ['#2c4436', '#7fae86'], ember: ['#3a1a12', '#ff6a2a'], dunes: ['#5c4026', '#e8b46a'], crystal: ['#2e2450', '#b89cff'], storm: ['#262c3c', '#8fa6d0'], verdant: ['#22381c', '#86c55a'] };
+  const SWATCH = { gloom: ['#0c1018', '#6a8acf'], deep: ['#1a1410', '#d8902a'], rift: ['#3a1a12', '#bfe4ff'], ashen: ['#5a3a2c', '#c9683a'], frost: ['#3b5670', '#cfe6f6'], fen: ['#2c4436', '#7fae86'], ember: ['#3a1a12', '#ff6a2a'], dunes: ['#5c4026', '#e8b46a'], crystal: ['#2e2450', '#b89cff'], storm: ['#262c3c', '#8fa6d0'], verdant: ['#22381c', '#86c55a'] };
   const S = { lang: 'zh', topics: TOPICS.map(t => t[0]), stats: {}, seq: 0, total: 0, right: 0, loadout: DEFAULT_LOAD.slice(), name: '', bestStreak: 0, bestWave: 0, bestFloor: 0, set: { shake: true, lite: false } };
   const Q = { on: false, mode: 'normal', want: null, drawer: null, floorSel: 0, cxTab: 'm', cxSel: null, freshT: 0, freshList: [], resetArm: false, lroot: null, view: null, cur: null, pending: null, recent: [], run: null, root: null, card: null, defeatShown: false, lockT: 0, choices: null, toast: null, toastEl: null, toastT: 0 };
   const newRun = () => ({ asked: 0, right: 0, streak: 0, bestStreak: 0, gold: 0, wrong: [] });
@@ -96,7 +106,7 @@ const QZ = (() => {
       if (Array.isArray(j.topics)) { const ok = j.topics.filter(t => TOPICS.some(x => x[0] === t)); if (ok.length) S.topics = ok; }
       if (j.stats && typeof j.stats === 'object') S.stats = j.stats;
       S.seq = +j.seq || 0; S.total = +j.total || 0; S.right = +j.right || 0;
-      if (Array.isArray(j.loadout)) { const ok = j.loadout.filter(k => TOWER[k]); if (ok.length) S.loadout = ok.slice(0, 4); }
+      if (Array.isArray(j.loadout)) { const ok = j.loadout.filter(k => TOWER[k]); if (ok.length) S.loadout = ok.slice(0, SLOTS); }
       if (typeof j.name === 'string') S.name = j.name.slice(0, 16);
       S.bestStreak = +j.bestStreak || 0; S.bestWave = +j.bestWave || 0; S.bestFloor = +j.bestFloor || 0;
       if (j.set && typeof j.set === 'object') S.set = { shake: j.set.shake !== false, lite: !!j.set.lite };
@@ -187,7 +197,7 @@ const QZ = (() => {
     return '<details class="qz-review"' + (list.length <= 3 ? ' open' : '') + '><summary>' + L('重溫答錯的題目', 'Review the questions you missed') + ' (' + list.length + ')</summary>' +
       list.map(q => '<div class="qz-rev">' + md(text(q, 's')) + '<p class="qz-ans">' + L('答案：', 'Answer: ') + answerHTML(q) + '</p>' + md(text(q, 'x')) + '</div>').join('') + '</details>';
   }
-  function answerHTML(q) { return q.k === 'm' ? '<b>' + 'ABCDEFG'[q.a] + '.</b> ' + inline(text(q, 'o')[q.a]) : '<code>' + esc(q.a[0]) + '</code>'; }
+  function answerHTML(q) { return q.k === 'm' ? (q.yn ? '' : '<b>' + 'ABCDEFG'[q.a] + '.</b> ') + inline(text(q, 'o')[q.a]) : '<code>' + esc(q.a[0]) + '</code>'; }
   function langSwitch() {
     return '<div class="qz-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'English']].map(([k, n]) => '<button type="button" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
   }
@@ -211,12 +221,12 @@ const QZ = (() => {
       h += '<div class="qz-head"><span class="qz-act">' + esc(L(c.spec.zh, c.spec.en)) + '</span><span class="qz-chip">' + esc(L(top[1], top[3])) + '</span><span class="qz-chip d' + q.d + '">' + DIFF[q.d][S.lang === 'en' ? 1 : 0] + '</span>' + (r.streak > 1 ? '<span class="qz-chip streak">' + L('連對 ', 'Streak ') + r.streak + '</span>' : '') + '</div>';
       h += '<div class="qz-stem" id="qz-title">' + md(text(q, 's')) + '</div>';
       if (!c.done) {
-        if (q.k === 'm') h += '<div class="qz-opts">' + text(q, 'o').map((o, i) => '<button type="button" class="qz-opt" data-act="opt" data-i="' + i + '"' + (i === 0 ? ' autofocus' : '') + '><b>' + 'ABCDEFG'[i] + '</b><span>' + inline(o) + '</span></button>').join('') + '</div>';
+        if (q.k === 'm') h += '<div class="qz-opts' + (q.yn ? ' yn' : '') + '">' + text(q, 'o').map((o, i) => '<button type="button" class="qz-opt' + (q.yn ? (i ? ' no' : ' yes') : '') + '" data-act="opt" data-i="' + i + '"' + (i === 0 ? ' autofocus' : '') + '><b>' + (q.yn ? i + 1 : 'ABCDEFG'[i]) + '</b><span>' + inline(o) + '</span></button>').join('') + '</div>';
         else h += '<form class="qz-fill" data-act="fill"><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' + L('答案', 'Answer') + '" placeholder="' + L('輸入答案', 'Type your answer') + '" autofocus><button type="submit" class="qz-go">' + L('提交', 'Submit') + '</button></form>';
         h += c.draft ? '<p class="qz-hint">' + L('答對：三個祝福任選一個，題目越難，稀有度越高。答錯：只有兩個普通祝福。', 'Right: pick 1 of 3 boons, with better odds for harder questions. Wrong: pick 1 of 2 common boons.') + '</p>'
           : '<div class="qz-row"><button type="button" class="qz-alt" data-act="cancel">' + L('取消行動', 'Cancel') + '</button><span class="qz-hint">' + L('答對可得 ', 'Right answer: +') + bonusFor(q, r.streak + 1) + L(' 金幣', ' gold') + '</span></div>';
       } else {
-        if (q.k === 'm') h += '<div class="qz-opts">' + text(q, 'o').map((o, i) => '<div class="qz-opt' + (i === q.a ? ' right' : i === c.resp ? ' wrong' : ' dim') + '"><b>' + 'ABCDEFG'[i] + '</b><span>' + inline(o) + '</span></div>').join('') + '</div>';
+        if (q.k === 'm') h += '<div class="qz-opts' + (q.yn ? ' yn' : '') + '">' + text(q, 'o').map((o, i) => '<div class="qz-opt' + (i === q.a ? ' right' : i === c.resp ? ' wrong' : ' dim') + '"><b>' + (q.yn ? i + 1 : 'ABCDEFG'[i]) + '</b><span>' + inline(o) + '</span></div>').join('') + '</div>';
         else h += '<p class="qz-yours">' + L('你的答案：', 'Your answer: ') + '<code>' + esc(c.resp || '—') + '</code></p>';
         h += '<div class="qz-verdict ' + (c.ok ? 'ok' : 'no') + '" role="status">' + (c.ok ? L('答對了！', 'Right!') + ' <b>+' + c.bonus + L(' 金幣', ' gold') + '</b>' : (c.draft ? L('未答對。答案：', 'Not quite. Answer: ') : L('未答對，行動取消。答案：', 'Not quite, so the command is cancelled. Answer: ')) + answerHTML(q)) + '</div>';
         h += (c.ok ? '<details class="qz-explain"><summary>' + L('看解說', 'Explanation') + '</summary>' + md(text(q, 'x')) + '</details>' : '<div class="qz-explain">' + md(text(q, 'x')) + '</div>');
@@ -286,7 +296,7 @@ const QZ = (() => {
     const k = e.key, inInput = e.target && e.target.tagName === 'INPUT';
     if (k === 'Escape') { e.preventDefault(); if (Q.view === 'ask' && !Q.cur.done && !Q.cur.draft) { Q.cur = null; hide(); } else if (Q.view === 'panel') hide(); else if (Q.view === 'ask' && Q.cur.done) { const b = Q.card.querySelector('[data-act=next]'); if (b && !b.disabled) finish(); } return; }
     if (Q.view === 'ask' && !Q.cur.done && Q.cur.q.k === 'm' && !inInput) {
-      const n = text(Q.cur.q, 'o').length, i = k >= '1' && k <= '9' ? +k - 1 : 'abcdefg'.indexOf(k.toLowerCase());
+      const n = text(Q.cur.q, 'o').length, lk = k.toLowerCase(), i = k >= '1' && k <= '9' ? +k - 1 : Q.cur.q.yn ? ('yt'.includes(lk) ? 0 : 'nf'.includes(lk) ? 1 : -1) : 'abcdefg'.indexOf(lk);
       if (k.length === 1 && i >= 0 && i < n) { e.preventDefault(); answer(i); }
     }
     if (Q.view === 'draft' && Q.choices) { const i = +k - 1; if (k.length === 1 && i >= 0 && i < Q.choices.length) { e.preventDefault(); pickBoon(i); } return; }
@@ -332,7 +342,7 @@ const QZ = (() => {
     if (Q.on && G.phase === 'play' && G.k > 0 && waveNumber() > S.bestWave) { S.bestWave = waveNumber(); save(); }
     if (Q.on && G.phase === 'play' && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
     if (Q.on && G.phase !== 'rise') reportRun(G.phase === 'defeat');
-    codexToast();
+    codexToast(); achToast();
     if (RUN.draftDue && !Q.view && (G.phase === 'play' || G.phase === 'clear')) {
       const boss = RUN.draftDue === 'boss'; RUN.draftDue = null;
       if (!Q.on) { const c = rollBoons(3, draftWeights(true, 2, boss)), p = c[Math.floor(Math.random() * c.length)]; takeBoon(p.id, p.r); UI.banner(L('祝福：' + BOON_BY[p.id].zh, 'Boon: ' + BOON_BY[p.id].en), 2.6); }
@@ -344,23 +354,29 @@ const QZ = (() => {
   }
 
   const isUnlocked = k => OPEN_ALL || !!HASH.demo || HASH.unlock === 'all' || !UNLOCK[k] || S.right >= UNLOCK[k];
-  // The four towers on the build bar (keys 1-4), topped up with the defaults.
+  // The six towers on the quick bar (keys 1-6), topped up with the defaults.
   function loadout() {
-    const out = S.loadout.filter(k => TOWER[k] && isUnlocked(k)).slice(0, 4);
-    for (const k of DEFAULT_LOAD.concat(ALL_KINDS)) if (out.length < 4 && !out.includes(k) && isUnlocked(k)) out.push(k);
+    const out = S.loadout.filter(k => TOWER[k] && isUnlocked(k)).slice(0, SLOTS);
+    for (const k of DEFAULT_LOAD.concat(ALL_KINDS)) if (out.length < SLOTS && !out.includes(k) && isUnlocked(k)) out.push(k);
     return out;
+  }
+  // Quick bar swap: put tower k in slot i; if it is already in another slot, the two trade places.
+  function setSlot(i, k) {
+    if (!TOWER[k] || !isUnlocked(k)) return;
+    const cur = loadout().slice(), j = cur.indexOf(k);
+    if (j === i) return; if (j >= 0) cur[j] = cur[i]; cur[i] = k; S.loadout = cur; save();
   }
   function toggleTower(k) {
     if (!TOWER[k] || !isUnlocked(k)) { sfx('uiDeny', CAM.x, CAM.z, .5); return; }
-    const sel = S.loadout.filter(x => TOWER[x] && isUnlocked(x)).slice(0, 4), j = sel.indexOf(k);
+    const sel = S.loadout.filter(x => TOWER[x] && isUnlocked(x)).slice(0, SLOTS), j = sel.indexOf(k);
     const re = () => Q.view === 'lobby' ? renderLobby() : render();
-    if (j >= 0) sel.splice(j, 1); else if (sel.length >= 4) { Q.loadFull = true; sfx('uiDeny', CAM.x, CAM.z, .5); re(); return; } else sel.push(k);
+    if (j >= 0) sel.splice(j, 1); else if (sel.length >= SLOTS) { Q.loadFull = true; sfx('uiDeny', CAM.x, CAM.z, .5); re(); return; } else sel.push(k);
     Q.loadFull = false; S.loadout = sel; save(); sfx('uiClick', CAM.x, CAM.z, .6); re();
     const b = (Q.view === 'lobby' ? Q.lroot : Q.card).querySelector('.qz-tw[data-k="' + k + '"]'); if (b) b.focus({ preventScroll: true });
   }
   function loadoutHTML() {
-    const cur = S.loadout.filter(k => TOWER[k] && isUnlocked(k)).slice(0, 4);
-    let h = '<fieldset class="qz-load"><legend>' + L('出戰塔（選 4 座，按 1–4 建造）', 'Loadout (pick 4; keys 1-4 build them)') + ' · ' + cur.length + '/4</legend><div class="qz-tws">';
+    const cur = S.loadout.filter(k => TOWER[k] && isUnlocked(k)).slice(0, SLOTS);
+    let h = '<fieldset class="qz-load"><legend>' + L('出戰塔 · 1–6', 'Loadout · 1-6') + ' · ' + cur.length + '/' + SLOTS + '</legend><div class="qz-tws">';
     for (const k of ALL_KINDS) {
       const open = isUnlocked(k), i = cur.indexOf(k), need = UNLOCK[k] || 0;
       h += '<button type="button" class="qz-tw' + (i >= 0 ? ' on' : '') + (open ? '' : ' locked') + '" data-act="tw" data-k="' + k + '" aria-pressed="' + (i >= 0) + '"' + (open ? '' : ' aria-disabled="true"') + '>' +
@@ -368,7 +384,7 @@ const QZ = (() => {
         (open ? '<small>' + esc(L(TDESC[k][0], TDESC[k][1])) + '</small>' : '<small class="qz-lock">' + esc(L('累計答對 ' + need + ' 題解鎖（現 ' + S.right + '）', 'Unlocks at ' + need + ' right answers (now ' + S.right + ')')) + '</small>') + '</span>' +
         (i >= 0 ? '<kbd>' + (i + 1) + '</kbd>' : '') + '</button>';
     }
-    return h + '</div>' + (Q.loadFull ? '<p class="qz-full" role="status">' + L('已選滿 4 座。先點一座已選的塔取消，再選新的。', 'All 4 slots are full. Tap a chosen tower to remove it first.') + '</p>' : cur.length < 4 ? '<p class="qz-stat">' + L('未選滿的位置會自動補上預設塔。', 'Empty slots are filled with the default towers.') + '</p>' : '') + '</fieldset>';
+    return h + '</div>' + (Q.loadFull ? '<p class="qz-full" role="status">' + L('已滿：先取消一座。', 'Full: remove one first.') + '</p>' : '') + '</fieldset>';
   }
   function paintIcons() { for (const cv of Q.card.querySelectorAll('canvas[data-icon]')) { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 26, 26); PX.icon(c, cv.dataset.icon, 0, 0, 2); } }
   function startDraft(boss) {
@@ -384,6 +400,7 @@ const QZ = (() => {
     let h = '<details class="qz-review" open><summary>' + L('戰場狀態', 'This battlefield') + '</summary><ul class="qz-fx">';
     if (land) h += effectLine(L(LANDZH[key] || G.B.bio.name, G.B.bio.name) + ' · ' + L(land.zh, land.en), L(land.dz, land.de));
     for (const id of RUN.omens) { const o = OMEN_BY[id]; h += effectLine(L('預兆 ', 'Omen: ') + L(o.zh, o.en), L(o.dz, o.de)); }
+    { const hz = HAZARD[key], w = wxNow(); if (hz) h += effectLine(L('地區災害 ', 'Hazard: ') + L(hz.zh, hz.en), L(hz.dz, hz.de) + (hz.good ? '' : L('第 4 級或以上的塔只會失效。', ' Level 4+ towers are only knocked out.'))); h += effectLine(L('天氣 ', 'Weather: ') + L(w.zh, w.en), wxDesc(w, S.lang) || L('沒有影響', 'No effect')); }
     h += '</ul>';
     if (RUN.boons.length) h += '<ul class="qz-fx">' + RUN.boons.map(b => { const d = BOON_BY[b.id], ra = RARITY[b.r]; return '<li><b style="color:' + ra.col + '">' + esc(L(d.zh, d.en)) + '</b> ' + esc(S.lang === 'en' ? d.de(d.v[b.r]) : d.dz(d.v[b.r])) + '</li>'; }).join('') + '</ul>';
     else h += '<p class="qz-stat">' + L('未有祝福。每個戰場打完第 3 波及首領後，可答題換取祝福。', 'No boons yet. After wave 3 and after each boss you can answer for one.') + '</p>';
@@ -394,6 +411,7 @@ const QZ = (() => {
     let h = '<b>' + (Q.on ? esc(L('第 ' + (G.level + 1) + ' 層 · ', 'Floor ' + (G.level + 1) + ' · ')) : '') + esc(L(LANDZH[key] || G.B.bio.name, G.B.bio.name)) + '</b>';
     if (land) h += '<span>' + esc(L(land.zh, land.en)) + '：' + esc(L(land.dz, land.de)) + '</span>';
     for (const id of RUN.omens) { const o = OMEN_BY[id]; h += '<span>' + esc(L('預兆・', 'Omen · ') + L(o.zh, o.en)) + '：' + esc(L(o.dz, o.de)) + '</span>'; }
+    { const hz = HAZARD[key]; if (hz) h += '<span>' + esc(L('災害・' + hz.zh, 'Hazard · ' + hz.en)) + '：' + esc(L(hz.dz, hz.de)) + '</span>'; }
     Q.toast = h;
   }
   function toastUpdate() {
@@ -428,8 +446,27 @@ const QZ = (() => {
     const names = Q.freshList.map(cxName); Q.freshList = [];
     Q.toast = '<b>' + esc(L('圖鑑新增 ' + names.length + ' 項', names.length + ' new codex entr' + (names.length > 1 ? 'ies' : 'y'))) + '</b><span>' + esc(names.join(L('、', ', '))) + '</span><span>' + esc(L('在大廳打開「圖鑑」查看。', 'Open the codex in the lobby to read about them.')) + '</span>';
   }
+  function achToast() {
+    ACH.tick(R.frameDt || .016);
+    const f = ACH.takeFresh(); if (f.length) Q.achList = (Q.achList || []).concat(f);
+    if (!Q.achList || !Q.achList.length || Q.view || Q.toast || performance.now() - (Q.toastT || 0) < 3200) return;
+    const a = Q.achList.shift();
+    Q.toast = '<b>' + esc(L('成就解鎖：' + a[2], 'Achievement: ' + a[3])) + '</b><span>' + esc(L(a[4], a[5])) + '</span>';
+    sfx('coin', CAM.x, CAM.z, .9, 1); if (G.B) fxFirework(G.B.beacon.x, G.B.beacon.y + 3, G.B.beacon.z, [2.4, 1.9, .8]);
+  }
+  function achHTML() {
+    const [a, b] = ACH.count();
+    let h = '<p class="lb-note">' + L('成就只在學習模式中獲得，記錄保存在這部電腦。已獲得 ' + a + ' / ' + b + ' 個。', 'Achievements are earned in learning runs and kept on this computer. ' + a + ' of ' + b + ' earned.') + '</p><ul class="lb-ach">';
+    for (const x of ACH.LIST) {
+      const got = ACH.has(x[0]), p = got ? null : ACH.progress(x);
+      h += '<li class="' + (got ? 'got' : '') + '"><canvas data-icon="' + x[1] + '" width="26" height="26" aria-hidden="true"></canvas><span><b>' + esc(L(x[2], x[3])) + '</b><small>' + esc(L(x[4], x[5])) + '</small>' +
+        (got ? '<em>' + esc(L('已獲得 ', 'Earned ') + new Date(ACH.when(x[0])).toLocaleDateString(S.lang === 'en' ? 'en-GB' : 'zh-HK')) + '</em>'
+          : p ? '<span class="lb-meter" aria-hidden="true"><i style="width:' + Math.min(100, Math.round(p[0] / p[1] * 100)) + '%"></i></span><em>' + Math.min(p[0], p[1]) + ' / ' + p[1] + '</em>' : '<em>' + L('未獲得', 'Not yet') + '</em>') + '</span></li>';
+    }
+    return h + '</ul>';
+  }
   function resetProgress() {
-    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); Q.cxSel = null; Q.floorSel = 0;
+    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); ACH.reset(); Q.cxSel = null; Q.floorSel = 0;
     Q.recent.length = 0; Q.resetArm = false; save(); renderLobby();
   }
   function rankOf(n) { let i = 0; while (i + 1 < RANKS.length && n >= RANKS[i + 1][0]) i++; return i; }
@@ -461,6 +498,7 @@ const QZ = (() => {
   }
   // A tiny pixel landscape for each land: sky, ridges, ground, the beacon, and the land's own touch.
   const SCENE = {
+    gloom: ['#020306', '#0a1018', '#101820', '#16222a', '#9ab8ff'], deep: ['#000000', '#120e0a', '#2a2018', '#3a2e22', '#ffb050'], rift: ['#140c12', '#3a2a3a', '#4a3a4a', '#5a4040', '#bfe4ff'],
     ashen: ['#1a1016', '#4a2a24', '#3a2a26', '#6a4a3a', '#ff8a3c'], frost: ['#0e1626', '#3b5670', '#7a9ab8', '#d8ecf8', '#ffffff'],
     fen: ['#0c1612', '#2c4436', '#2a3a30', '#4a6a4e', '#a8d8b0'], ember: ['#140806', '#3a1a12', '#2a120c', '#4a1e12', '#ff6a2a'],
     dunes: ['#2a1828', '#c88a5a', '#8a5a3a', '#e8b46a', '#ffe2a0'], crystal: ['#0c0a1c', '#2e2450', '#3a2e66', '#4a3a7a', '#c8a8ff'],
@@ -480,6 +518,9 @@ const QZ = (() => {
     if (key === 'crystal') for (const x of [6, 14, 37, 43]) { c.fillRect(x, 15, 1, 5); c.fillRect(x - 1, 17, 3, 3); }
     if (key === 'verdant') for (const x of [5, 11, 36, 42]) { c.fillStyle = '#1a2e14'; c.fillRect(x, 18, 1, 3); c.fillStyle = P[4]; c.fillRect(x - 2, 14, 5, 4); c.fillRect(x - 1, 13, 3, 1); }
     if (key === 'fen') { c.globalAlpha = .35; c.fillRect(0, 17, W, 2); c.globalAlpha = 1; }
+    if (key === 'gloom') { c.fillStyle = '#ff5040'; for (const [x, y] of [[8, 20], [10, 20], [38, 21], [40, 21]]) c.fillRect(x, y, 1, 1); c.fillStyle = '#05080a'; for (const x of [3, 14, 33, 44]) { c.fillRect(x, 10, 2, 11); c.fillRect(x - 3, 8, 8, 4); } }
+    if (key === 'deep') { c.fillStyle = '#5a3a1c'; for (const x of [6, 36]) { c.fillRect(x, 11, 1, 10); c.fillRect(x + 7, 11, 1, 10); c.fillRect(x, 11, 8, 1); } c.fillStyle = P[4]; c.fillRect(9, 13, 2, 2); c.fillRect(39, 13, 2, 2); }
+    if (key === 'rift') { c.fillStyle = '#d8ecf8'; for (let x = 26; x < W; x++) c.fillRect(x, 19 + Math.round(Math.sin(x * .13) * 1.2), 1, 1); c.fillStyle = '#ff6a2a'; for (let x = 0; x < 22; x++) c.fillRect(x, 22 + Math.round(Math.sin(x * .3) * .8), 1, 1); }
     if (key === 'frost' || key === 'ashen' || key === 'storm') for (let i = 0; i < 14; i++) { c.globalAlpha = key === 'storm' ? .5 : .85; c.fillRect(Math.floor(rnd2() * W), Math.floor(rnd2() * 18), 1, key === 'storm' ? 2 : 1); c.globalAlpha = 1; }
     c.fillStyle = '#14100c'; c.fillRect(21, 12, 6, 9); c.fillRect(20, 11, 8, 2); c.fillRect(20, 9, 2, 2); c.fillRect(26, 9, 2, 2);
     c.fillStyle = '#ff8a3c'; c.fillRect(23, 8, 2, 3); c.fillStyle = '#ffe2a0'; c.fillRect(23, 9, 2, 1); c.fillStyle = '#ffb04a'; c.fillRect(23, 14, 2, 2);
@@ -552,7 +593,7 @@ const QZ = (() => {
     const Qm = [' #### ', '##  ##', '    ##', '   ## ', '  ##  ', '  ##  ', '      ', '  ##  '];
     Qm.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { c.fillStyle = y === 0 || Qm[y - 1][x] !== '#' ? '#b8a8c0' : '#7a6a84'; c.fillRect(21 + x, 7 + y * 1.5 | 0, 1, 2); } }));
   }
-  const DRAWER = { codex: ['圖鑑', 'Codex'], towers: ['出戰塔', 'Towers'], topics: ['課題', 'Topics'], how: ['玩法', 'How to play'], set: ['設定', 'Settings'], board: ['排行榜', 'Leaderboard'], player: ['玩家名字', 'Player name'] };
+  const DRAWER = { codex: ['圖鑑', 'Codex'], towers: ['出戰塔', 'Towers'], topics: ['課題', 'Topics'], how: ['玩法', 'How to play'], set: ['設定', 'Settings'], board: ['排行榜', 'Leaderboard'], player: ['玩家名字', 'Player name'], ach: ['成就', 'Achievements'] };
   function drawerBody(t) {
     if (t === 'topics') {
       let h = '<p class="lb-note">' + L('只會出已勾選課題的題目（至少選一個）。橫條是你在該課題答對過的比例。', 'Questions come only from the ticked topics (at least one). Each bar is how much of that topic you have got right.') + '</p><div class="lb-topics">';
@@ -564,6 +605,7 @@ const QZ = (() => {
     }
     if (t === 'towers') return loadoutHTML();
     if (t === 'board') return boardHTML();
+    if (t === 'ach') return achHTML();
     if (t === 'player') return playerHTML();
     if (t === 'codex') return codexHTML();
     if (t === 'how') {
@@ -575,12 +617,17 @@ const QZ = (() => {
         li(L('地形與預兆', 'Lands and omens'), L('每個戰場有地形效果，開戰時再抽兩個預兆，可能幫你，也可能幫怪物。', 'Every land has an effect, plus two omens that can help you or the monsters.')) +
         li(L('精英怪', 'Elites'), L('彩色外框的怪物有特殊能力：護盾、迅捷、再生、抗性或復仇（死時令附近的塔暈眩）。', 'A coloured frame means a trait: shield, swift, regenerating, warded or vengeful (stuns nearby towers when it dies).')) +
         li(L('地城征途', 'The dungeon'), L('地城有 ' + DUNGEON.length + ' 層，每層 5 波，第 5 波是首領。打倒首領就下到下一層，祝福會一直保留；烽火熄滅就要由第 1 層重新開始。', 'The dungeon has ' + DUNGEON.length + ' floors of 5 waves; the fifth is a boss. Beat it to go down a floor, keeping your boons. If the beacon goes out, you start again from floor 1.')) +
-        li(L('塔的生命', 'Tower health'), L('首領和重型怪物會攻擊路邊的塔。生命歸零的塔會失效冒煙，幾秒後自行恢復；按「修理」（R 鍵）答對一題就立即修好。升級會補滿生命。', 'Bosses and heavy monsters attack towers beside the road. A tower at zero health is knocked out for a few seconds, then recovers. Repair (R) fixes it at once for one right answer. Upgrading also restores health.')) +
+        li(L('天氣與災害', 'Weather and hazards'), L('每個地區有自己的天氣：下雨令電系塔（風暴尖塔、雷鳴鐘樓）更強、火系塔更弱；下雪幫冰系；熱浪幫火系；濃霧和沙暴令射程變短。每個地區還有自己的災害，例如山泥傾瀉、沼澤吞噬、古樹倒塌，會先發出警告；第 4 級或以上的塔只會失效，不會被摧毀。', 'Every land has its own weather: rain makes shock towers (storm spire, thunder bell) stronger and fire towers weaker; snow helps ice; heat helps fire; fog and sandstorms shorten range. Each land also has a hazard, such as a rockslide, a sinkhole or a falling tree, with a warning first. Towers of level 4 or more are only knocked out, not destroyed.')) +
+        li(L('元素反應', 'Reactions'), L('兩種元素先後擊中同一怪物：雨中電＝導電、冰後火＝融化、火後冰＝蒸氣爆、冰後鋼＝碎冰、火後風＝火旋風、毒後火＝毒爆。', 'Two elements on one monster: rain+shock = conduct, ice then fire = melt, fire then ice = steam, ice then steel = shatter, fire then wind = firestorm, poison then fire = toxic blast.')) +
+        li(L('絕技與弱點', 'Ultimates, weak points'), L('第 6 級塔：升級鍵變成絕技（U）。首領出現：按骷髏鍵（B）答題，暴露弱點。', 'Level-6 towers: the upgrade button becomes an ultimate (U). Bosses: press the skull (B) and answer to expose a weak point.')) +
+        li(L('黑暗與明燈', 'Dark lands'), L('幽影森林和地底礦坑很暗：看不見的怪物傷害 -35%，塔也會先打照亮了的。建明燈塔。', 'Gloomwood and Hollow Deep are dark: unseen monsters take 35% less damage and towers aim at lit ones first. Build lanterns.')) +
+        li(L('塔的生命', 'Tower health'), L('首領和重型怪物會攻擊路邊的塔。生命歸零的塔會失效冒煙，幾秒後自行恢復；失效期間再受重創、或被首領和破城巨漢擊中，塔就會倒塌被摧毀，只退回四分之一造價。按「修理」（R 鍵）答對一題就立即修好。升級會補滿生命。', 'Bosses and heavy monsters attack towers beside the road. A tower at zero health is knocked out for a few seconds, then recovers. Hit hard while knocked out, or struck by a boss or wallbreaker, it collapses and only a quarter of its cost comes back. Repair (R) fixes it at once for one right answer. Upgrading also restores health.')) +
         li(L('六級升級', 'Six levels'), L('每座塔可升到第 6 級。每一級塔座都會換上新的裝飾：銅環、銀環和旗、金環和寶石、藍寶石符文，第 6 級頭頂還有光環。塔座前的光點就是等級。', 'Every tower goes up to level 6. Each level changes how its base looks: bronze, then silver with pennants, gold with gems, sapphire runes, and a halo at level 6. The glowing studs in front show the level.')) +
+        li(L('目標與成就', 'Targets and achievements'), L('弓箭塔、炮台等單體攻擊的塔，可在塔的選單（或按 T）切換目標：最前面、最強、最弱或最近的怪物。大廳的「成就」記錄你的里程碑。', 'Towers that shoot one monster at a time can switch target in their menu (or with T): first, strongest, weakest or nearest. The lobby Achievements page records your milestones.')) +
         li(L('排行榜', 'Leaderboard'), L('登記一個暱稱和 PIN，每局的最深層數、答對題數和最長連對就會上排行榜。換電腦時用同一名字和 PIN 登入。', 'Register a nickname and PIN and each run counts on the leaderboard: deepest floor, right answers and best streak. Sign in with the same name and PIN on another computer.')) +
         li(L('圖鑑', 'Codex'), L('遇見的怪物和建造過的塔會記入圖鑑，未遇見的會一直鎖著。', 'Monsters you meet and towers you build go into the codex. The rest stay locked.')) +
-        li(L('新塔', 'New towers'), OPEN_ALL ? L('測試期間全部 ' + ALL_KINDS.length + ' 座塔已經開放，可在「出戰塔」自由選擇 4 座。', 'While testing, all ' + ALL_KINDS.length + ' towers are open: pick any 4 under Towers.') : L('累計答對越多，解鎖越多新塔（首座在 10 題）。', 'More right answers unlock more towers (the first at 10).')) +
-        '</ol><div class="lb-keys">' + [['1–4', L('建塔', 'build')], ['U', L('升級', 'upgrade')], ['R', L('修理', 'repair')], ['X', L('出售', 'sell')], [L('空白鍵', 'Space'), L('提早召喚', 'call early')], ['Q', L('面板', 'panel')], ['P', L('暫停', 'pause')], ['Tab', L('加速', 'speed')], ['M', L('靜音', 'mute')]].map(([k, v]) => '<span><kbd>' + esc(k) + '</kbd>' + esc(v) + '</span>').join('') + '</div>' +
+        li(L('新塔', 'New towers'), OPEN_ALL ? L('測試期間全部 ' + ALL_KINDS.length + ' 座塔已經開放，可在「出戰塔」或畫面下方的快捷列自由選擇 6 座。', 'While testing, all ' + ALL_KINDS.length + ' towers are open: pick any 6 under Towers or on the quick bar.') : L('累計答對越多，解鎖越多新塔（首座在 10 題）。', 'More right answers unlock more towers (the first at 10).')) +
+        '</ol><div class="lb-keys">' + [['1–6', L('建塔', 'build')], ['U', L('升級／絕技', 'upgrade/ultimate')], ['B', L('首領弱點', 'boss weak point')], ['R', L('修理', 'repair')], ['T', L('目標', 'target')], ['X', L('出售', 'sell')], [L('空白鍵', 'Space'), L('提早召喚', 'call early')], ['Q', L('面板', 'panel')], ['P', L('暫停', 'pause')], ['Tab', L('加速', 'speed')], ['M', L('靜音', 'mute')]].map(([k, v]) => '<span><kbd>' + esc(k) + '</kbd>' + esc(v) + '</span>').join('') + '</div>' +
         '<p class="lb-note">' + L('老師：網址加上 <code>#topics=D,EC</code> 預設課題，<code>#unlock=all</code> 開放全部塔，<code>#lang=en</code> 轉英文。', 'Teachers: add <code>#topics=D,EC</code> to the address to set topics, <code>#unlock=all</code> to open every tower, <code>#lang=en</code> for English.') + '</p>';
     }
     const tog = (k, on, name, desc) => '<button type="button" class="lb-tog" data-act="set" data-k="' + k + '" aria-pressed="' + on + '"><span><b>' + esc(name) + '</b><small>' + esc(desc) + '</small></span><span class="lb-sw" aria-hidden="true"></span></button>';
@@ -676,6 +723,7 @@ const QZ = (() => {
     h += item('play', L('開始守城', 'Start defending'), L('由第 1 層 · ' + landName(b1) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor 1, ' + landName(b1) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' });
     h += item('review', L('錯題特訓', 'Review run'), due ? L('先出答錯過的題目', 'Missed questions first') : L('未有答錯的題目', 'No missed questions yet'), { dis: !due, badge: due || '' });
     h += item('tab', L('圖鑑', 'Codex'), L('已發現 ' + cxN + ' / ' + cxAll, cxN + ' of ' + cxAll + ' found'), { tab: 'codex' });
+    { const [ga, gb] = ACH.count(); h += item('tab', L('成就', 'Achievements'), L('已獲得 ' + ga + ' / ' + gb, ga + ' of ' + gb + ' earned'), { tab: 'ach' }); }
     h += item('tab', L('出戰塔', 'Towers'), QZ_loadNames(), { tab: 'towers' });
     h += item('tab', L('排行榜', 'Leaderboard'), LB.online === false ? L('未連上伺服器', 'Server offline') : LB.player ? L('以「' + LB.player.name + '」上榜', 'Playing as ' + LB.player.name) : L('登記名字就可上榜', 'Register a name to join'), { tab: 'board' });
     h += item('tab', L('課題', 'Topics'), L('已選 ' + S.topics.length + ' / ' + TOPICS.length, S.topics.length + ' of ' + TOPICS.length + ' chosen'), { tab: 'topics' });
@@ -692,7 +740,7 @@ const QZ = (() => {
     const big = el.querySelector('.lb-big'), small = el.querySelector('.lb-small');
     if (en) { pixelLatin(big, 'CINDERWATCH', '#ffd27a'); pixelTitle(small, '燼守'); } else { pixelTitle(big, '燼守'); pixelLatin(small, 'CINDERWATCH', '#e8b04a'); }
     const sc = el.querySelector('.lb-scene'); landScene(sc, fk); if (!fopen) fogScene(sc);
-    for (const cv of el.querySelectorAll('canvas[data-icon]')) { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 26, 26); PX.icon(c, cv.dataset.icon, 0, 0, 2); }
+    for (const cv of el.querySelectorAll('canvas[data-icon]')) { const c = cv.getContext('2d'), [iw, ih] = PX.iconSize(cv.dataset.icon); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 26, 26); PX.icon(c, cv.dataset.icon, Math.max(0, Math.round((26 - iw * 2) / 2)), Math.max(0, Math.round((26 - ih * 2) / 2)), 2); }
     const nb = el.querySelector('.lb-dbody'); if (nb) nb.scrollTop = keep; el.scrollTop = first ? 0 : outer;
     document.documentElement.lang = en ? 'en' : 'zh-Hant-HK'; el.classList.toggle('en', en); lobbyTick();
     if (first) { const f = el.querySelector('[autofocus]'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
@@ -710,11 +758,13 @@ const QZ = (() => {
   }
 
   return {
-    init, ask, update, blocking, openPanel: () => show('panel'), openLobby: () => show('lobby'), landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
+    init, ask, update, blocking, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
     get on() { return Q.on; }, get run() { return Q.run; }, size: BANK.length,
     tower: (kind, i) => TNAME[kind] ? TNAME[kind][i] : kind,
     // Language helpers for the canvas HUD and banners (the DOM cards use L directly).
     get lang() { return S.lang; }, L,
+    stats: () => ({ right: S.right, total: S.total, bestStreak: S.bestStreak, bestFloor: S.bestFloor }),
+    topicRight: () => TOPICS.map(t => [t[0], BANK.filter(q => q.t === t[0] && S.stats[q.id] && S.stats[q.id].c).length]),
     tname: k => S.lang === 'en' ? (TOWER[k] ? TOWER[k].name : k) : (TNAME[k] ? TNAME[k][0] : k),
     tdesc: k => S.lang === 'en' || !TMENU[k] ? TOWER[k].desc : TMENU[k],
     mname: k => S.lang === 'en' || !MZH[k] ? (MON[k] ? MON[k].name : k) : MZH[k][0],

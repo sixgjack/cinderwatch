@@ -91,10 +91,12 @@ const UI = (() => {
       if (PAN[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) { U.keys.add(e.code); e.preventDefault(); }
       if (e.repeat) return; audioGesture(); U.keepAwake(); U.touch = false;
       const k = e.key;
-      if (k >= '1' && k <= '4') { pickKind(QZ.loadout()[+k - 1]); e.preventDefault(); }
+      if (k >= '1' && k <= '6') { const kd = QZ.loadout()[+k - 1]; if (kd) { if (U.swap) { U.swap.slot = +k - 1; } else pickKind(kd); } e.preventDefault(); }
       else if (k === ' ' || k === 'Enter') { callWave(); e.preventDefault(); }
-      else if (k === 'Escape') { U.closeMenu(); }
-      else if (k === 'u' || k === 'U') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); doUpgrade(t); } }
+      else if (k === 'Escape') { if (U.swap) U.swap = null; else U.closeMenu(); }
+      else if (k === 'u' || k === 'U') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); if (t.lvl >= TOWER_MAX) doUlt(t); else doUpgrade(t); } }
+      else if (k === 'b' || k === 'B') { touchInput(); doWeak(); }
+      else if (k === 't' || k === 'T') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); cycleTarget(t); } }
       else if (k === 'r' || k === 'R') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); doRepair(t); } }
       else if (k === 'x' || k === 'X' || k === 'Delete' || k === 'Backspace') { const t = U.menu && U.menu.tower; if (t) { touchInput(); if (U.menu.sellArm) doSell(t); else { U.menu.sellArm = true; sfx('uiHover', t.x, t.z, .8); } } }
       else if (k === 'p' || k === 'P') { togglePause(); }
@@ -126,6 +128,7 @@ const UI = (() => {
     if (kind === 'sapper') return d.mines[l] + ' mines · ' + D + d.dmg[l];
     if (kind === 'meteor') return R + ' · ' + D + d.dmg[l] + ' · blast ' + d.radius[l];
     if (kind === 'alchemy') return '+' + d.gold[l] + ' gold every ' + d.rate[l].toFixed(1) + 's';
+    if (kind === 'lantern') return (low ? 'light ' : 'Light ') + d.range[l].toFixed(1) + ' · lit +' + Math.round(d.lit[l] * 100) + '% damage';
     return R + ' · ' + D + d.dmg[l];
   }
   function towerStatZh(kind, l) {
@@ -145,6 +148,7 @@ const UI = (() => {
     if (kind === 'sapper') return '地雷 ' + d.mines[l] + ' 顆 · ' + D;
     if (kind === 'meteor') return R + ' · ' + D + ' · 爆炸範圍 ' + d.radius[l];
     if (kind === 'alchemy') return '每 ' + d.rate[l].toFixed(1) + ' 秒 +' + d.gold[l] + ' 金幣';
+    if (kind === 'lantern') return '照明 ' + d.range[l].toFixed(1) + ' · 照到傷害 +' + Math.round(d.lit[l] * 100) + '%';
     return R + ' · ' + D;
   }
   function togglePause() { G.paused = !G.paused; sfx('uiClick', CAM.x, CAM.z, .6); }
@@ -207,6 +211,18 @@ const UI = (() => {
     U.menu = null; const refund = Math.round(t.spent * .6);
     return QZ.ask({ zh: '出售' + QZ.tower(t.kind, 0) + '（退回 ' + refund + ' 金幣）', en: 'Sell the ' + QZ.tower(t.kind, 1) + ' (+' + refund + ' gold)', pref: 1, at: { x: t.x, y: t.y, z: t.z } }, go);
   }
+  const TM_NAME = { first: ['最前面', 'First'], strong: ['最強', 'Strongest'], weak: ['最弱', 'Weakest'], near: ['最近', 'Nearest'] };
+  function tmodeName(m) { const n = TM_NAME[m || 'first']; return tr(n[0], n[1]); }
+  function cycleTarget(t) { if (!t || !TARGETABLE.has(t.kind)) return; t.tmode = TARGET_MODES[(TARGET_MODES.indexOf(t.tmode || 'first') + 1) % TARGET_MODES.length]; sfx('uiClick', t.x, t.z, .7); UI.floatText(t.x, t.y + ((t.mounts && t.mounts.top) || 3) + .6, t.z, tmodeName(t.tmode), '#ffd9a8', 0, 0); }
+  function doUlt(t) {
+    touchInput(); const go = () => { if (fireUlt(t)) { buzz([20, 30, 40]); U.menu = null; return true; } deny(); return false; };
+    if (!QZ.on) return go();
+    const k = ultKey(t); if (!ultReady(t) || G.phase !== 'play' || (ULT_NEEDS_FOES[k] && !ultTargets(t, 1.3).length)) { deny(); return false; }
+    U.menu = null;
+    return QZ.ask({ zh: '發動絕技：' + ULT[k].zh, en: 'Ultimate: ' + ULT[k].en, pref: 2, at: t }, go);
+  }
+  function doWeak() { if (!weakAvailable()) { deny(); return false; } sfx('uiClick', CAM.x, CAM.z, .8); return tryWeak(); }
+  U.doWeak = doWeak;
   function doRepair(t) {
     const go = () => { if (repairTower(t)) { U.goldShown = Math.min(U.goldShown, G.gold); buzz(12); U.menu = null; return true; } deny(); return false; };
     if (!QZ.on) return go();
@@ -357,6 +373,7 @@ const UI = (() => {
     const hotC = over(xc, yc, cW, hW); U.cmdRect = { id: 'cmd', x: xc, y: yc, w: cW, h: hW, hot: hotC, fn: toggleCommand, hud: true }; U.hud.push(U.cmdRect); if (hotC) U.hudHot = true;
     plate(xc, yc, cW, hW, hotC ? { bd: COLR.bdHi, bg: COLR.bg2 } : you ? { bd: COLR.bdHi } : {});
     PX.icon(c, ic, xc + pad, yc + pad - s, s); text(ct, xc + pad + icw + 3 * s, yc + pad, you ? COLR.amber : COLR.tx); text(cs, xc + pad, yc + pad + LH + s, COLR.dim);
+    { const wl = wxLabel(), ww = tw(wl) + pad * 2, hh = LH + pad * 2 - s, wy = y0 + hS + g3; if (wl && x0 + ww < W - 10 * s && (yw >= wy + hh + g3 || xw >= x0 + ww + g3) && (yc >= wy + hh + g3 || xc >= x0 + ww + g3)) { plate(x0, wy, ww, hh, { bd: '#3a4a66' }); text(wl, x0 + pad, wy + pad - s, '#b8d4ff'); } }
     const dpr = R.dpr || 1, hB = LH + pad * 2 - s, zb = tch ? Math.max(22 * s, Math.round(40 * dpr)) : hB, yB = Hb - zb - 5 * s; let tipB = null;
     const sq = (id, x, w, fn, tip, icon, on) => {
       const r = { id, x, y: yB, w, h: zb, fn, hud: true }, hot = over(x, yB, w, zb), down = U.press === id, dy = down ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipB = { x: x + w / 2, tip }; }
@@ -378,7 +395,49 @@ const UI = (() => {
     if (nR === 3) { sq('full', xr, zb, toggleFull, tr('全螢幕', 'Full screen'), corners, false); xr -= zb + g3; }
     sq('zin', xr, zb, () => camZoomBy(1.5), tr('放大 (+)', 'Zoom in (+)'), glyph('+', cur < 2.99 ? COLR.tx : '#5a5448'), false); xr -= zb + g3;
     sq('zout', xr, zb, () => camZoomBy(1 / 1.5), tr('縮小 (-)', 'Zoom out (-)'), glyph('-', cur > camZoomMin() + .01 ? COLR.tx : '#5a5448'), false);
-    let yUp = yB - g3;
+    let yUp = yB - g3, tipQ = null;
+    // Quick bar: the six loadout towers (click to arm or build, keys 1-6), a swap button, and the boss
+    // weak-point button while a boss is on the road. On narrow screens it sits one row up.
+    const qNarrow = (() => { const nq = QZ.loadout().length + 2, qw = Math.max(zb, 22 * s); return xr - xl - 2 * g3 < nq * qw + (nq + 1) * g3; })();
+    if (G.phase === 'play' && G.B && !(qNarrow && U.menu)) {
+      const ld = QZ.loadout(), nq = ld.length, qw = Math.max(zb, 22 * s), qh = Math.max(zb, 26 * s), wk = weakAvailable(), nb = nq + 1 + (wk ? 1 : 0), wq = nb * qw + (nb - 1) * g3 + (wk ? 2 * g3 : 0);
+      const fit = xr - g3 - xl - g3 >= wq, xq0 = fit ? Math.round(clamp((W - wq) / 2, xl + g3, xr - g3 - wq)) : Math.round(clamp((W - wq) / 2, 4 * s + iL, Wr - wq - 4 * s)), yq = fit ? yB + zb - qh : yB - g3 - qh;
+      const qb = (id, x, w, fn, tip, on, draw, bd) => { const r = { id, x, y: yq, w, h: qh, fn, hud: true }, hot = over(x, yq, w, qh), dn = U.press === id, dy = dn ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipQ = { x: x + w / 2, tip }; } plate(x, yq + dy, w, qh, hot || dn ? { bd: COLR.bdHi, bg: COLR.bg2 } : on ? { bd: '#e8b04a', bg: '#2a2418' } : bd ? { bd } : {}); draw(x, yq + dy, hot); };
+      const sw = U.swap;
+      ld.forEach((k, i) => {
+        const x = xq0 + i * (qw + g3), cost = tcost(k, 0), can = G.gold >= cost, d = TOWER[k];
+        qb('q' + i, x, qw, () => { if (U.swap) { U.swap.slot = i; sfx('uiHover', CAM.x, CAM.z, .7); } else pickKind(k); }, QZ.tname(k) + ' · ' + cost + (tch ? '' : ' [' + (i + 1) + ']'), U.armed === k || (sw && sw.slot === i), (x2, y2) => {
+          const [iw, ih] = PX.iconSize(d.icon); PX.icon(c, d.icon, x2 + Math.round((qw - iw * s) / 2), y2 + 2 * s, s, can ? 1 : .4);
+          text('' + cost, x2 + qw / 2, y2 + qh - LH - s, can ? COLR.amber : COLR.red, { align: 'c' });
+          if (!tch) text('' + (i + 1), x2 + 2 * s, y2 + s, COLR.dim);
+        });
+      });
+      const xs = xq0 + nq * (qw + g3);
+      qb('qswap', xs, qw, () => { U.swap = U.swap ? null : { slot: 0 }; U.armed = null; sfx('uiClick', CAM.x, CAM.z, .7); }, sw ? tr('關閉', 'Close') : tr('換塔', 'Swap towers'), !!sw, (x2, y2) => {
+        const u = Math.max(1, Math.round(qw / 14)), cx = x2 + Math.round(qw / 2), cy = y2 + Math.round(qh / 2); c.fillStyle = sw ? COLR.amber : COLR.tx;
+        c.fillRect(cx - 4 * u, cy - 3 * u, 8 * u, u); c.fillRect(cx + 2 * u, cy - 5 * u, u, 5 * u); c.fillRect(cx + 3 * u, cy - 4 * u, u, 3 * u);
+        c.fillRect(cx - 4 * u, cy + 2 * u, 8 * u, u); c.fillRect(cx - 3 * u, cy, u, 5 * u); c.fillRect(cx - 4 * u, cy + u, u, 3 * u);
+      });
+      if (wk) {
+        const xw2 = xs + qw + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6);
+        qb('weak', xw2, qw, () => U.doWeak(), tr('弱點 [B]', 'Weak point [B]'), false, (x2, y2) => { c.globalAlpha = .25 + .35 * pulse; c.fillStyle = '#ff5040'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, qh - 2 * s); c.globalAlpha = 1; const [iw, ih] = PX.iconSize('skull'), k2 = Math.max(s, Math.floor(qw / (iw + 4))); PX.icon(c, 'skull', x2 + Math.round((qw - iw * k2) / 2), y2 + Math.round((qh - ih * k2) / 2), k2, 1); }, '#ff6050');
+      }
+      yUp = Math.min(yUp, yq - g3);
+      if (sw) {
+        const all = ALL_KINDS.filter(k => QZ.unlocked(k)), cols = Math.max(1, Math.min(all.length, Math.floor((Wr - iL - 12 * s) / (qw + g3)))), rows = Math.ceil(all.length / cols), pw = cols * (qw + g3) - g3 + 2 * pad, ph = rows * (qh + g3) - g3 + 2 * pad + LH + s;
+        const px2 = Math.round(clamp((W - pw) / 2, 4 * s + iL, Wr - pw - 4 * s)), py2 = yUp - ph; plate(px2, py2, pw, ph, { bd: COLR.bdHi });
+        text(tr('第 ' + (sw.slot + 1) + ' 格 → ?', 'Slot ' + (sw.slot + 1) + ' → ?'), px2 + pad, py2 + pad - s, COLR.amber);
+        all.forEach((k, j) => {
+          const x = px2 + pad + (j % cols) * (qw + g3), y = py2 + pad + LH + s + Math.floor(j / cols) * (qh + g3), d = TOWER[k], inL = ld.indexOf(k), hot = over(x, y, qw, qh);
+          U.hud.push({ id: 'pk' + k, x, y, w: qw, h: qh, hud: true, fn: () => { QZ.setSlot(sw.slot, k); sw.slot = Math.min(nq - 1, sw.slot + 1); sfx('uiClick', CAM.x, CAM.z, .8); } }); if (hot) { U.hudHot = true; tipQ = { x: x + qw / 2, tip: QZ.tname(k) + ' · ' + QZ.tdesc(k).join(' '), y: py2 }; }
+          plate(x, y, qw, qh, hot ? { bd: COLR.bdHi, bg: COLR.bg2 } : inL === sw.slot ? { bd: '#e8b04a' } : {});
+          const [iw] = PX.iconSize(d.icon); PX.icon(c, d.icon, x + Math.round((qw - iw * s) / 2), y + 2 * s, s, inL >= 0 ? .55 : 1);
+          if (inL >= 0) text('' + (inL + 1), x + qw / 2, y + qh - LH - s, inL === sw.slot ? COLR.amber : COLR.dim, { align: 'c' });
+        });
+        yUp = py2 - g3;
+      }
+    } else if (!(qNarrow && U.menu)) U.swap = null;
+    if (tipQ && !tch) { const w = tw(tipQ.tip) + pad * 2, x = clamp(Math.round(tipQ.x - w / 2), 4 * s + iL, Wr - w - 4 * s), y = (tipQ.y || yUp + g3) - g3 - hB; plate(x, y, w, hB, { bd: COLR.bdHi }); text(tipQ.tip, x + pad, y + pad - s, COLR.tx); }
     if (CAM.man && play) {
       const lbl = tr('跟隨戰況', 'Follow the fight'), w = tw(lbl) + pad * 2, fits = xr - g3 - w >= xl, xf2 = fits ? xr - g3 - w : Wr - w - 5 * s, yf = fits ? yB + Math.round((zb - hB) / 2) : yB - g3 - hB, hotF = over(xf2, yf, w, hB);
       plate(xf2, yf, w, hB, hotF ? { bd: COLR.bdHi, bg: COLR.bg2 } : { bd: '#8a6a3a' }); text(lbl, xf2 + pad, yf + pad - s, COLR.tx);
@@ -395,7 +454,7 @@ const UI = (() => {
     } else {
       const first = U.titleT < 16, a = tch ? sat(Math.min(U.titleT - 7.2, first ? 1 : 3 - U.moved, U.manual && !first ? 0 : 1, 62 - U.titleT)) : sat(Math.min(U.titleT - 7.2, 3 - Math.min(U.moved, U.idle > 20 ? U.moved : 0) + (U.titleT < 18 ? 8 : 0)));
       if (a > .02 && !U.menu && !G.paused && !QZ.blocking()) {
-        const parts = QZ.lang !== 'en' ? (tch ? ['點擊塔位建塔', '拖曳移動視角', '雙指或雙擊縮放'] : ['點擊塔位建塔', '1-4 選塔', '空白鍵召喚下一波', '滾輪縮放，拖曳移動視角']) : tch ? ['Tap a pad to build', 'Drag to look around', 'Pinch or double-tap to zoom'] : ['Click a pad to build', '1-4 pick a tower', 'Space calls the next wave', 'Wheel zooms, drag moves the view'];
+        const parts = QZ.lang !== 'en' ? (tch ? ['點擊塔位建塔', '拖曳移動視角', '雙指或雙擊縮放'] : ['點擊塔位建塔', '1-6 選塔', '空白鍵召喚下一波', '滾輪縮放，拖曳移動視角']) : tch ? ['Tap a pad to build', 'Drag to look around', 'Pinch or double-tap to zoom'] : ['Click a pad to build', '1-6 pick a tower', 'Space calls the next wave', 'Wheel zooms, drag moves the view'];
         let lines = [parts.join(' · ')]; if (tw(lines[0]) + pad * 2 > boxW) { lines = parts.length > 3 ? [parts.slice(0, 2).join(' · '), parts.slice(2).join(' · ')] : parts; if (lines.some(l => tw(l) + pad * 2 > boxW)) lines = parts; }
         let w = 0; for (const l of lines) w = Math.max(w, tw(l)); w += pad * 2; const h = LH * lines.length + pad * 2 - s, hx = Math.round((iL + Wr - w) / 2), hy = yUp - h;
         if (w <= boxW) { c.globalAlpha = a; plate(hx, hy, w, h); lines.forEach((l, k) => text(l, hx + w / 2, hy + pad - s + k * LH, COLR.dim, { align: 'c' })); c.globalAlpha = 1; }
@@ -428,16 +487,16 @@ const UI = (() => {
       const place = (wP, hP) => { const below = p.y - hP - 7 * s < y0 + topH + 2 * s && p.y + 26 * s + hP < Hb - 4 * s; return [clamp(Math.round(p.x - wP / 2), 4 * s + iL, Wr - wP - 4 * s), below ? Math.round(p.y + 26 * s) : clamp(Math.round(p.y - hP - 7 * s), Math.min(y0 + topH + 4 * s, Hb - hP - 4 * s), Hb - hP - 4 * s)]; };
       c.globalAlpha = a;
       if (!m.tower) {
-        const bwid = 31 * s, bh = 35 * s, gapb = 3 * s, rowW = 4 * bwid + 3 * gapb;
-        let lit = null; const fk = U.gp.active ? QZ.loadout()[m.focus % 4] : null;
-        const lines = k => k ? [QZ.tname(k)].concat(QZ.tdesc(k)) : QZ.lang !== 'en' ? (tch ? ['選擇一座塔', '點一下看介紹，', '再點一下就建造。'] : ['選擇一座塔', '移到塔上或按 1-4', '查看介紹。']) : tch ? ['Choose a tower', 'Tap one to see what it does,', 'then tap it again to build.'] : ['Choose a tower', 'Hover or press 1 to 4', 'to see what each does.'];
-        let textW = tw(tr('再點一下建造', 'Tap again to build')); for (const k of [null].concat(QZ.loadout())) for (const l of lines(k)) textW = Math.max(textW, tw(l));
+        const LD = QZ.loadout(), nL = LD.length, bwid = 31 * s, bh0 = 35 * s, gapb = 3 * s, perRow = nL * bwid + (nL - 1) * gapb + 12 * s <= Wr - iL - 8 * s ? nL : Math.ceil(nL / 2), nRow = Math.ceil(nL / perRow), rowW = perRow * bwid + (perRow - 1) * gapb, bh = nRow * bh0 + (nRow - 1) * gapb;
+        let lit = null; const fk = U.gp.active ? LD[m.focus % nL] : null;
+        const lines = k => k ? [QZ.tname(k)].concat(QZ.tdesc(k)) : QZ.lang !== 'en' ? (tch ? ['選擇一座塔', '點一下看介紹，', '再點一下就建造。'] : ['選擇一座塔', '移到塔上或按 1-6', '查看介紹。']) : tch ? ['Choose a tower', 'Tap one to see what it does,', 'then tap it again to build.'] : ['Choose a tower', 'Hover or press 1 to 6', 'to see what each does.'];
+        let textW = tw(tr('再點一下建造', 'Tap again to build')); { const zl = zoneLabel(m.pad.x, m.pad.z); if (zl) textW = Math.max(textW, tw(tr('在此建塔', 'Build here')) + tw(zl[0]) + 8 * s); } for (const k of [null].concat(QZ.loadout())) for (const l of lines(k)) textW = Math.max(textW, tw(l));
         const wP = Math.max(rowW, textW) + mp * 2, hP = mp * 2 + LH + 3 * s + bh + 4 * s + LH * 3 + 2 * s + (tch ? LH + s : 0), [px, py] = place(wP, hP);
         U.menuRect = { x: px, y: py, w: wP, h: hP };
-        plate(px, py, wP, hP); text(tr('在此建塔', 'Build here'), px + mp, py + mp - s, COLR.amber);
-        const bx0 = px + Math.round((wP - rowW) / 2), by = py + mp + LH + 3 * s;
-        QZ.loadout().forEach((kind, i) => {
-          const d = TOWER[kind], cost = tcost(kind, 0), can = G.gold >= cost, bx = bx0 + i * (bwid + gapb);
+        plate(px, py, wP, hP); text(tr('在此建塔', 'Build here'), px + mp, py + mp - s, COLR.amber); { const zl = zoneLabel(m.pad.x, m.pad.z); if (zl) text(zl[0], px + wP - mp, py + mp - s, zl[1], { align: 'r' }); }
+        const bx0 = px + Math.round((wP - rowW) / 2), by1 = py + mp + LH + 3 * s, by = by1;
+        LD.forEach((kind, i) => {
+          const d = TOWER[kind], cost = tcost(kind, 0), can = G.gold >= cost, bx = bx0 + (i % perRow) * (bwid + gapb), by = by1 + Math.floor(i / perRow) * (bh0 + gapb), bh = bh0;
           const r = button(bx, by, bwid, bh, 'b' + kind, can, () => { if (U.touch && m.sel !== kind) { m.sel = kind; sfx('uiHover', m.pad.x, m.pad.z, .8); } else doBuild(m.pad, kind); }, kind, m.sel === kind);
           const [iw, ih] = PX.iconSize(d.icon); PX.icon(c, d.icon, bx + Math.round((bwid - iw * s) / 2), by + 6 * s + r.dy, s, can ? 1 : .45);
           if (!tch) text('' + (i + 1), bx + 3 * s, by + 2 * s + r.dy, COLR.dim);
@@ -449,24 +508,28 @@ const UI = (() => {
         text(ls[0], px + mp, ty, lit || fk ? COLR.tx : COLR.dim); text(ls[1], px + mp, ty + LH + s, COLR.dim); if (ls[2]) text(ls[2], px + mp, ty + LH * 2 + s, COLR.dim);
         if (tch && m.sel) { const can = G.gold >= tcost(m.sel, 0); text(can ? tr('再點一下建造', 'Tap again to build') : tr('金幣不足', 'Not enough gold yet'), px + mp, ty + LH * 3 + 2 * s, can ? COLR.amber : COLR.red); }
       } else {
-        const t = m.tower, d = t.def, maxed = t.lvl >= TOWER_MAX, upc = maxed ? 0 : tcost(t.kind, t.lvl + 1), can = !maxed && G.gold >= upc && t.state === 'active', refund = Math.round(t.spent * .6), L1 = t.lvl + 1;
-        const ul = maxed ? tr('已達最高級', 'Max level') : tr('升級 ', 'Upgrade ') + upc, sl = m.sellArm ? tr('確定 +', 'Confirm +') + refund : tr('出售 +', 'Sell +') + refund, iw9 = 9 * s, bw3 = Math.max(tw(ul), tw(sl), tw(tr('確定 +', 'Confirm +') + refund)) + iw9 + 11 * s, bh = (tch ? 24 : 15) * s, by0 = Math.round((bh - LH) / 2);
+        const t = m.tower, d = t.def, maxed = t.lvl >= TOWER_MAX, upc = maxed ? 0 : tcost(t.kind, t.lvl + 1), hasU = maxed && !!ULT[ultKey(t)], uRdy = hasU && ultReady(t), can = maxed ? uRdy : G.gold >= upc && t.state === 'active', refund = Math.round(t.spent * .6), L1 = t.lvl + 1;
+        const ul = maxed ? (hasU ? (t.ultT > 0 ? ultName(t) + ' ' + Math.ceil(t.ultT) + tr('秒', 's') : ultName(t) + ' (U)') : tr('已達最高級', 'Max level')) : tr('升級 ', 'Upgrade ') + upc, sl = m.sellArm ? tr('確定 +', 'Confirm +') + refund : tr('出售 +', 'Sell +') + refund, iw9 = 9 * s, bw3 = Math.max(tw(ul), tw(sl), tw(tr('確定 +', 'Confirm +') + refund)) + iw9 + 11 * s, bh = (tch ? 24 : 15) * s, by0 = Math.round((bh - LH) / 2);
         const st = towerStat(t.kind, t.lvl, false);
-        const nx = maxed ? (t.kind === 'banner' || t.kind === 'alchemy' ? tr('已達最高級', 'Fully upgraded') : tr('擊殺 ' + t.kills, t.kills + ' kills')) : tr('下一級：', 'Next: ') + towerStat(t.kind, L1, true);
+        const nx = maxed ? (t.kind === 'banner' || t.kind === 'alchemy' || t.kind === 'lantern' ? tr('已達最高級', 'Fully upgraded') : tr('擊殺 ' + t.kills, t.kills + ' kills')) : tr('下一級：', 'Next: ') + towerStat(t.kind, L1, true);
         const mxh = towerMaxHp(t), hl = t.down > 0 ? tr('失效中 · ' + Math.ceil(t.down) + ' 秒後恢復', 'Knocked out · back in ' + Math.ceil(t.down) + 's') : tr('生命 ', 'Health ') + Math.ceil(t.hp) + '/' + mxh;
-        const rep = needsRepair(t), rc = rep ? repairCost(t) : 0, canR = rep && G.gold >= rc, rl = tr('修理 ', 'Repair ') + rc;
-        const wP = Math.max(bw3 * 2 + 3 * s, tw(QZ.tname(t.kind)) + 40 * s, tw(st), tw(nx), tw(hl)) + mp * 2, hP = mp * 2 + LH * 4 + 8 * s + bh + (rep ? bh + 3 * s : 0), [px, py] = place(wP, hP);
+        const rep = needsRepair(t), rc = rep ? repairCost(t) : 0, canR = rep && G.gold >= rc, rl = tr('修理 ', 'Repair ') + rc, tg = TARGETABLE.has(t.kind), tgl = tr('目標：', 'Target: ') + tmodeName(t.tmode);
+        const wP = Math.max(bw3 * 2 + 3 * s, tw(QZ.tname(t.kind)) + 40 * s, tw(st), tw(nx), tw(hl), tg ? tw(tgl) + 20 * s : 0) + mp * 2, hP = mp * 2 + LH * 4 + 8 * s + bh + (rep ? bh + 3 * s : 0) + (tg ? bh + 3 * s : 0), [px, py] = place(wP, hP);
         U.menuRect = { x: px, y: py, w: wP, h: hP };
         plate(px, py, wP, hP); text(QZ.tname(t.kind), px + mp, py + mp - s, COLR.amber);
         for (let i = 0; i <= TOWER_MAX; i++) PX.icon(c, i <= t.lvl ? 'star' : 'starEmpty', px + wP - mp - (TOWER_MAX + 1 - i) * 6 * s, py + mp, s);
         text(st, px + mp, py + mp + LH + s, COLR.tx); text(nx, px + mp, py + mp + LH * 2 + 2 * s, maxed ? COLR.dim : COLR.ok);
         text(hl, px + mp, py + mp + LH * 3 + 3 * s, t.down > 0 ? COLR.red : t.hp < mxh * .5 ? COLR.amber : COLR.dim);
         const by = py + mp + LH * 4 + 8 * s, bwf = Math.floor((wP - mp * 2 - 3 * s) / 2);
-        let r = button(px + mp, by, bwf, bh, 'up', can, () => doUpgrade(t), null, false);
-        PX.icon(c, 'upgrade', px + mp + 4 * s, by + by0 + r.dy, s, can ? 1 : .4); text(ul, px + mp + 4 * s + iw9 + 3 * s, by + by0 + r.dy, can ? COLR.tx : (maxed ? COLR.dim : COLR.red));
+        let r = button(px + mp, by, bwf, bh, 'up', can, () => (maxed ? doUlt(t) : doUpgrade(t)), null, uRdy);
+        if (uRdy) { c.globalAlpha = .25 + .2 * Math.sin(G.t * 6); c.fillStyle = '#ffd75a'; c.fillRect(px + mp, by + r.dy, bwf, bh); c.globalAlpha = 1; }
+        if (hasU && t.ultT > 0) { c.fillStyle = 'rgba(255,215,90,.35)'; c.fillRect(px + mp, by + bh - 2 * s, Math.round(bwf * (1 - t.ultT / ULT_CD)), 2 * s); }
+        PX.icon(c, hasU ? 'star' : 'upgrade', px + mp + 4 * s, by + by0 + r.dy, s, can ? 1 : .4); text(ul, px + mp + 4 * s + iw9 + 3 * s, by + by0 + r.dy, uRdy ? '#ffe68a' : can ? COLR.tx : (maxed ? COLR.dim : COLR.red));
+        if (hasU && (over(px + mp, by, bwf, bh) || tch)) { const u = ULT[ultKey(t)], dl = tr(u.dz, u.de), dw = tw(dl) + mp * 2, dx = clamp(px + Math.round((wP - dw) / 2), 4 * s + iL, Wr - dw - 4 * s), dyy = py + hP + 2 * s; plate(dx, dyy, dw, LH + mp, { bd: '#8a6a3a' }); text(dl, dx + mp, dyy + Math.round(mp / 2), '#ffe68a'); }
         r = button(px + mp + bwf + 3 * s, by, bwf, bh, 'sell', true, () => { if (!m.sellArm) { m.sellArm = true; sfx('uiHover', t.x, t.z, .8); } else { buzz(16); doSell(t); } }, null, m.sellArm);
         PX.icon(c, 'sell', px + mp + bwf + 7 * s, by + by0 + r.dy, s); text(sl, px + mp + bwf + 7 * s + iw9 + 3 * s, by + by0 + r.dy, m.sellArm ? COLR.ember : COLR.tx);
-        if (rep) { const ry = by + bh + 3 * s; r = button(px + mp, ry, wP - mp * 2, bh, 'repair', canR, () => doRepair(t), null, false); PX.icon(c, 'upgrade', px + mp + 4 * s, ry + by0 + r.dy, s, canR ? 1 : .4); text(rl, px + mp + 4 * s + iw9 + 3 * s, ry + by0 + r.dy, canR ? '#9fe8b0' : COLR.red); }
+        if (tg) { const ty2 = by + bh + 3 * s; r = button(px + mp, ty2, wP - mp * 2, bh, 'target', true, () => cycleTarget(t), null, false); PX.icon(c, 'skull', px + mp + 4 * s, ty2 + by0 + r.dy, s, .8); text(tgl, px + mp + 4 * s + iw9 + 3 * s, ty2 + by0 + r.dy, COLR.tx); }
+        if (rep) { const ry = by + bh + 3 * s + (tg ? bh + 3 * s : 0); r = button(px + mp, ry, wP - mp * 2, bh, 'repair', canR, () => doRepair(t), null, false); PX.icon(c, 'upgrade', px + mp + 4 * s, ry + by0 + r.dy, s, canR ? 1 : .4); text(rl, px + mp + 4 * s + iw9 + 3 * s, ry + by0 + r.dy, canR ? '#9fe8b0' : COLR.red); }
       }
       c.globalAlpha = 1;
     }

@@ -75,6 +75,7 @@ function recalcMods() {
 }
 function runNewBoard() {
   RUN.land = G.B.bio.key; RUN.draftDue = null; RUN.stormT = rr(6, 10);
+  landsNewBoard(); realmsNewBoard();
   const pool = OMENS.slice(), out = [];
   while (out.length < 2 && pool.length) { const i = Math.floor(Math.random() * pool.length), o = pool.splice(i, 1)[0]; if (out.some(x => OMEN_BY[x].g === o.g)) continue; out.push(o.id); }
   RUN.omens = out; recalcMods();
@@ -104,13 +105,13 @@ function draftWeights(ok, d, boss) {
   return w;
 }
 function tcost(kind, lvl) { return Math.round(TOWER[kind].cost[lvl] * MOD.cost); }
-function cdMul(t) { return MOD.rate * (t && t.hexT > 0 ? 1 + t.hexF : 1) / (1 + (t && t.aura || 0)); }
+function cdMul(t) { return MOD.rate * wxRate() * (t && t.surgeT > 0 ? .5 : 1) * (t && t.hexT > 0 ? 1 + t.hexF : 1) / (1 + (t && t.aura || 0)); }
 // War banners: every other tower within a banner's range gets its aura (strongest one counts).
 function updateAuras() {
   for (const t of G.towers) t.aura = 0;
   for (const b of G.towers) { if (b.kind !== 'banner' || !b.alive || b.state !== 'active' || b.down > 0) continue; const r = b.range, a = b.def.aura[b.lvl]; for (const t of G.towers) if (t !== b && t.kind !== 'banner' && t.alive && dist2(t.x, t.z, b.x, b.z) < r * r) t.aura = Math.max(t.aura, a); }
 }
-function towerRange(kind, lvl) { return TOWER[kind].range[lvl] * MOD.range * (kind === 'archer' ? MOD.archerRange || 1 : 1); }
+function towerRange(kind, lvl) { return TOWER[kind].range[lvl] * MOD.range * wxRange() * (kind === 'archer' ? MOD.archerRange || 1 : 1); }
 
 // Elite monsters: from wave 4, a growing share of ordinary monsters carry one affix.
 function rollElite(m, o) {
@@ -128,10 +129,16 @@ function makeElite(m, k) {
 // Damage modifiers on a hit, before armour. Returns the new damage.
 function modHit(m, dmg, kind, tower) {
   if (tower) {
-    dmg *= MOD.dmg * (MOD.kdmg[tower.kind] || 1) * (1 + (tower.aura || 0));
+    dmg *= MOD.dmg * (MOD.kdmg[tower.kind] || 1) * (1 + (tower.aura || 0)) * wxMul(tower.kind);
     if (MOD.crit && kind !== 'burn' && rnd() < MOD.crit) { dmg *= 2; fxSparks(m.x, m.y + m.hitH + .2, m.z, 8, 4, 3.2, 2.4, .6, { size: .07, grav: 5 }); fxTimed(2, m.x, m.y + m.hitH + .2, m.z, 1.6, 1.6, 3, 2, .6, .9, .14); }
   }
   if (m.sunT > 0) dmg *= 1 + m.sunF;
+  if (GUARDS.length) dmg *= guardMul(m);
+  if (m.weakT > 0) dmg *= weakMul(m);
+  if (m.litU > G.t) dmg *= 1 + (m.litF || 0);
+  if (m.dark) dmg *= .65;
+  if (tower && G.B.bio.split) dmg *= zoneMul(tower);
+  if (tower) dmg *= react(m, dmg, kind, tower);
   return dmg;
 }
 function afterHit(m, kind, tower) {
@@ -222,6 +229,7 @@ function tickTowerStatus(t, dt) {
 }
 // The Stormcrag land: lightning strikes a random monster now and then.
 function landTick(dt) {
+  landsTick(dt); comboTick(dt); realmsTick(dt);
   if (!G.B || G.phase !== 'play' || G.B.bio.key !== 'storm') return;
   RUN.stormT -= dt; if (RUN.stormT > 0) return; RUN.stormT = rr(5, 9);
   const live = G.mons.filter(m => !m.dead && m.hp > 0 && m.vis && !m.def.boss);

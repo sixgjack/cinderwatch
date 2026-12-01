@@ -59,6 +59,8 @@ button.qz-opt:hover{border-color:#e8b04a;background:#1f2230}
 .qz-opt.right{border-color:#6fae5c;background:#15241a}.qz-opt.right>b{background:#6fae5c;color:#0b130d}
 .qz-opt.wrong{border-color:#c4493a;background:#2a1513}.qz-opt.wrong>b{background:#c4493a;color:#fff}
 .qz-opt.dim{opacity:.55;cursor:default}
+.qz-opts.yn{grid-template-columns:1fr 1fr}.qz-opts.yn .qz-opt{flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:78px;font-size:22px;font-weight:700}
+.qz-opts.yn .qz-opt>b{font-size:12px;width:20px;height:20px}.qz-opts.yn .qz-opt.yes{border-color:#4f7a46}.qz-opts.yn .qz-opt.no{border-color:#7a463f}
 .qz-fill{display:flex;gap:8px;flex-wrap:wrap}
 .qz-fill input{flex:1 1 200px;font:16px ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;min-height:44px;box-sizing:border-box;background:#07080d;color:#efe4cd;border:2px solid #5d4c35;border-radius:4px;user-select:text;-webkit-user-select:text}
 .qz-verdict{margin:12px 0 8px;padding:10px 12px;border-radius:4px;font-weight:600}
@@ -129,6 +131,13 @@ button.qz-opt:hover{border-color:#e8b04a;background:#1f2230}
 .lb-board .lb-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#efe4cd;font-weight:700}
 .lb-v{text-align:right;line-height:1.2}.lb-v b{color:#ffe2a0}.lb-v small{display:block;color:#8f8676;font-size:12px}
 .lb-mine{border-top:2px dashed #2e2a24;padding-top:8px}
+.lb-ach{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lb-ach li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;background:#11131c;box-shadow:inset 0 0 0 2px #22201c}
+.lb-ach li canvas{position:static;width:26px;height:26px;image-rendering:pixelated;filter:grayscale(1) brightness(.55)}
+.lb-ach li.got{background:#211a10;box-shadow:inset 0 0 0 2px #8a6a3a}.lb-ach li.got canvas{filter:none}
+.lb-ach b{display:block;color:#8f8676}.lb-ach li.got b{color:#ffe2a0}
+.lb-ach small{display:block;color:#a79e8a;font-size:12.5px}.lb-ach em{display:block;font-style:normal;color:#8f8676;font-size:12px;margin-top:2px}.lb-ach li.got em{color:#d8a840}
+.lb-ach .lb-meter{display:block;margin-top:5px;max-width:200px}
 .lb-xp{height:10px;margin:10px 0 3px;background:#05060a;box-shadow:0 0 0 2px #2e2a24}.lb-xp i{display:block;height:100%;background:repeating-linear-gradient(90deg,#e8b04a 0 8px,#b06a24 8px 10px);box-shadow:inset 0 2px 0 #ffe2a0}
 .lb-xpl{margin:0;color:#a79e8a;font-size:12.5px}
 .lb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 2px}

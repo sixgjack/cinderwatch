@@ -141,17 +141,19 @@ function buildBoard(seed, index) {
     const fx = clamp((x + BH) / CELL, 0, NV - 1.001), fz = clamp((z + BH) / CELL, 0, NV - 1.001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, o = j * NV + i;
     return (HG[o] * (1 - u) + HG[o + 1] * u) * (1 - v) + (HG[o + NV] * (1 - u) + HG[o + NV + 1] * u) * v;
   };
+  const COL2 = bio.split && bio.col2 ? Object.fromEntries(Object.entries(bio.col2).map(([k, v]) => [k, C(v)])) : null;
   const tcol = (x, z, ny, cl) => {
+    const P = COL2 ? splitPal(COL, Object.assign({}, COL, COL2), x) : COL;
     const n1 = fbm(x * .3 + sd, z * .3, 3, 2), n2 = h2(Math.floor(x * 2 + 99), Math.floor(z * 2 + 99), sd + 2);
     if (cl > .5 || ny < .8) {
-      let c = mixC(COL.stoneD, COL.stone, n1 * .9 + .1); if (ny > .93 && n1 > .5) c = mixC(c, COL.grassD, .4);
+      let c = mixC(P.stoneD, P.stone, n1 * .9 + .1); if (ny > .93 && n1 > .5) c = mixC(c, P.grassD, .4);
       return [mulC(c, .82 + .32 * n2), L_ROCK, .96];
     }
     let ds = dfAt(dStr, x, z); for (const q of ponds) ds = Math.min(ds, Math.max(0, pondD(q, x, z) - q.r) + .55);
     const glow = bio.bankGlow ? smooth(3.0, 1.1, ds) : 0;
-    if (ds < 1.25) return [mixC(mulC(mixC(COL.mud, COL.earthD, n1), .6 + .25 * n2), [.42, .09, .02], glow * .16), L_DIRT, glow ? .9 : .5, glow * .012];
-    let c = mixC(COL.earth, COL.grass, smooth(.4, .62, n1));
-    c = mixC(c, COL.earthD, smooth(2.4, .5, dfAt(dRoad, x, z) - ROAD_HALF) * .55);
+    if (ds < 1.25) return [mixC(mulC(mixC(P.mud, P.earthD, n1), .6 + .25 * n2), [.42, .09, .02], glow * .16), L_DIRT, glow ? .9 : .5, glow * .012];
+    let c = mixC(P.earth, P.grass, smooth(.4, .62, n1));
+    c = mixC(c, P.earthD, smooth(2.4, .5, dfAt(dRoad, x, z) - ROAD_HALF) * .55);
     return [mixC(mulC(c, .84 + .3 * n2), [.42, .09, .02], glow * .1), L_DIRT, .97, glow * .007];
   };
   const vtx = o => [VX[o], VY[o], VZ[o]];

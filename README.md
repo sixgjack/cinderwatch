@@ -63,6 +63,54 @@ These come from earlier tower defense design notes (3-pick-1 buffs, land effects
 | 隕星觀星台 Star observatory | Huge range, long cooldown: marks the thickest crowd, then a meteor falls on it. |
 | 煉金工坊 Alchemy works | No attack. Brews gold while monsters are on the road. |
 
+## Siege monsters, targeting and achievements
+
+- **破城巨漢 Wallbreaker:** a red-skinned brute with a huge club. It slows to a crawl to smash towers, reaches as far as a boss, and hits towers almost twice as hard as a troll.
+- **搗蛋小鬼 Saboteur imp:** a small purple flyer that perches on the nearest tower and jams it for 6 seconds, unless another tower shoots it down first.
+- **Targeting:** towers that shoot one monster at a time (archer, bombard, spire, ballista, altar, cauldron, prism, repeater, glaive) can aim at the first, strongest, weakest or nearest monster. Use the tower menu or T.
+- **成就 Achievements (`src/76-achieve.js`):** 20 badges for learning milestones (right answers, streaks, a flawless run, every topic), dungeon depth, bosses, imps, a level-6 tower, repairs, building every tower, the codex, a five-kill meteor and alchemy gold. They are earned only in learning runs, kept on the device, and shown in the lobby with progress bars.
+
+## Weather, hazards, destroyable towers and more monsters
+
+**Questions.** 406 in all. `tools/extra_questions.py` writes `data/questions-extra.json`, which `tools/build.py` merges over the imported bank: the same id replaces an imported question, a new id is added. That adds 131 original DSE-style questions across every topic. It also rewrites the one question that leaned on "the previous question" and turns yes/no and TRUE/FALSE questions into two big buttons (`yn: true`; keys 1/2, Y/N or T/F).
+
+**Destroyable towers.** A knocked-out tower that keeps taking damage (60% of its health) or is struck by a boss or a wallbreaker collapses. It leaves an empty pad and a quarter of its cost as salvage.
+
+**Weather (`src/68-lands.js`).** Each land cycles through its own weather, which shows on the HUD. Towers have elements (`ELEM`). Rain and thunderstorms boost shock towers and weaken fire; snow and blizzards help ice; heat and ash help fire; fog and sandstorms cut range; crystal glow boosts light and shock.
+
+**Hazards.** One per land, announced a few seconds ahead:
+
+| Land | Hazard |
+|---|---|
+| 灰燼山口 Ashen Pass | Rockslide: a boulder crushes a tower |
+| 霜落之地 Frostfall | Avalanche: a tower is buried for 14 s, monsters slowed |
+| 迷霧沼澤 Mirefen | Sinkhole: the bog swallows a tower |
+| 焦土裂谷 Emberscar | Lava eruption: blast plus burning ground |
+| 暮色台地 Duskmesa | Shifting sands: a tower is buried for 12 s |
+| 晶光深淵 Glimmerdeep | Crystal surge: two towers fire twice as fast for 10 s |
+| 雷鳴峭壁 Stormcrag | Thunderstrike: the tallest tower is hit |
+| 荊棘遺林 Thornwild | Falling tree: a tree crushes a tower |
+
+Towers of level 4 or more are reinforced and are only knocked out.
+
+**More monsters and bosses (`src/69-bestiary2.js`):**
+- 腐爆屍 Blight bloater: bursts on death, damaging towers and footmen.
+- 骨巫 Bone shaman: heals and shields monsters around it.
+- 盾衛 Shieldbearer: nearby monsters take a third less damage.
+- 掘地蟲 Burrower: dives underground, where nothing can hit it.
+- 骸骨巫王 Bone Lich: a new boss on floor 3 that raises skeletons and drains a tower to knock it out.
+
+Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo burst, lava eruption, a golden pillar, crystal rays, a lightning storm, a petal burst that heals towers, a soul vortex.
+
+## Reactions, ultimates, dark lands and the quick bar
+
+- **Elemental reactions** (`src/77-combo.js`): a second element on a marked monster sets off a reaction: shock in rain = conduct, ice then fire = melt, fire then ice = steam burst, ice then steel = shatter, fire then wind = firestorm, poison then fire = toxic blast, shock then light = overload, ice then shock = superconduct.
+- **Ultimates**: at level 6 the upgrade button becomes the tower's ultimate (U), on a 50 s cooldown, for example Inferno, Thunderfall, Deep freeze, Barrage, Judgement, Rally, War cry and Midas touch. In learning mode it needs a right answer.
+- **Boss weak point**: while a boss is on the road a red skull button (B) appears. Answer a hard question to expose it: +50% damage for 20 s.
+- **Three new lands** (`src/78-realms.js`): Gloomwood (dark forest), Hollow Deep (underground mine with timber frames, lamps and cave-ins) and Frostfire Rift (half scorched, half frozen; ice +30% on the frozen half, fire +30% on the scorched half). The dungeon is now 11 floors.
+- **Darkness and the lantern tower**: in dark lands, unseen monsters show only their eyes, take 35% less damage, and are shot last. The new lantern tower lights a wide circle, makes lit monsters take extra damage, and strips wraiths of their ghost form.
+- **Quick bar**: six loadout slots along the bottom (click or 1-6), a swap button that opens every tower to drop into a slot, and the weak-point button.
+
 ## Leaderboard and player names
 
 Players can register a public nickname (2–12 characters) with a 4–6 digit PIN, then sign in with the same pair on another device. Every learning run then counts on three boards: deepest floor, total right answers and best streak. Scores go up during a run (at most every 15 seconds) and as soon as it ends. Runs played while the server is unreachable are queued in the browser and sent later.

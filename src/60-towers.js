@@ -252,16 +252,18 @@ function scaffoldGeo(w, h) {
   return S.build();
 }
 
-let TOWER_STUN = false;
+let TOWER_STUN = false, TGT_MODE = 'first';
+// Towers that pick a single target can be told which one: the furthest along, the toughest, the weakest or the nearest.
+const TARGET_MODES = ['first', 'strong', 'weak', 'near'], TARGETABLE = new Set(['archer', 'bombard', 'spire', 'ballista', 'altar', 'cauldron', 'prism', 'repeater', 'glaive']);
 function findTarget(x, z, range, air, ground, minRange = 0) {
   if (G.phase !== 'play' || TOWER_STUN) return null;
-  let best = null, bp = -1; const r2 = range * range, m2 = minRange * minRange;
+  let best = null, bp = -Infinity, blind = null, bb = -Infinity; const r2 = range * range, m2 = minRange * minRange;
   for (const m of G.mons) {
-    if (m.dead || m.hp <= 0 || !m.vis) continue; if (m.fly ? !air : !ground) continue;
+    if (m.dead || m.hp <= 0 || !m.vis || m.under) continue; if (m.fly ? !air : !ground) continue;
     const d = dist2(x, z, m.x, m.z); if (d > r2 || d < m2) continue;
-    const sc = m.prog + (m.fly ? 2 : 0) + (m.def.boss ? -.0 : 0); if (sc > bp) { bp = sc; best = m; }
+    const sc = TGT_MODE === 'strong' ? m.hp + (m.def.boss ? 1e5 : 0) : TGT_MODE === 'weak' ? -m.hp : TGT_MODE === 'near' ? -d : m.prog + (m.fly ? 2 : 0); if (m.dark) { if (sc > bb) { bb = sc; blind = m; } } else if (sc > bp) { bp = sc; best = m; }
   }
-  return best;
+  return best || blind;
 }
 function aimPoint(m, dt, out) {
   if (m.fly) { out.x = m.x + m.vx * dt; out.y = m.y; out.z = m.z + m.vz * dt; return out; }
@@ -379,7 +381,7 @@ class Tower {
     for (let k = 0; k < n; k++) { const a = k / n * TAU, cs = Math.cos(a), sn = Math.sin(a); S.seg([0, 0, 0], [cs * .75, 0, sn * .75], .025, .02, COL.woodD, { l: L_WOOD, n: 3 }); S.box(.42, .02, .2, cs * .55, 0, sn * .55, k & 1 ? COL.clothB : COL.snow, { l: L_CLOTH, r: [.5, -a, 0], ro: 'YXZ' }); }
     this.rotor = new THREE.Mesh(S.build(), MAT.world); this.rotor.castShadow = true; this.rotor.position.set(mt.rotor[0], mt.rotor[1], mt.rotor[2]); this.group.add(this.rotor); this.spinV = 1;
   }
-  upgrade() { if (this.lvl >= TOWER_MAX || this.state !== 'active') return false; this.lvl++; this.hp = towerMaxHp(this); this.down = 0; this.spent += tcost(this.kind, this.lvl); for (const m of this.men) m.lvlUp = true; this.begin(); return true; }
+  upgrade() { if (this.lvl >= TOWER_MAX || this.state !== 'active') return false; this.lvl++; this.hp = towerMaxHp(this); this.down = 0; if (this.lvl >= TOWER_MAX) ACH.add('max'); this.spent += tcost(this.kind, this.lvl); for (const m of this.men) m.lvlUp = true; this.begin(); return true; }
   sell() {
     if (this.sell2) this.sell2();
     this.alive = false; this.em.alive = false; this.em.on = 0; LT.emitters[this.idx] = null; this.pad.tower = null;
@@ -412,6 +414,7 @@ class Tower {
     this.em.on = damp(this.em.on, TOWER_STUN ? .12 : 1, TOWER_STUN ? 8 : 3, dt);
     if (this.flame) this.flame.on = this.em.on; if (this.flame2) this.flame2.on = this.em.on;
     this.cool -= dt;
+    TGT_MODE = this.tmode || 'first';
     if (this.upd2 && this.upd2(dt, d, lvl)) {}
     else if (this.kind === 'archer') this.updArcher(dt, d, lvl);
     else if (this.kind === 'bombard') this.updBombard(dt, d, lvl);
@@ -426,7 +429,7 @@ class Tower {
     else if (this.kind === 'prism') this.updPrism(dt, d, lvl);
     else if (this.kind === 'gale') this.updGale(dt, d, lvl);
     else this.updGuard(dt, d, lvl);
-    TOWER_STUN = false;
+    TOWER_STUN = false; TGT_MODE = 'first';
   }
   updArcher(dt, d, lvl) {
     const tgt = findTarget(this.x, this.z, this.range, true, true);
