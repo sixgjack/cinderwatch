@@ -1,0 +1,24 @@
+# Cinderwatch on tower.sixgjack.com: server/app.py serves the game and the leaderboard API,
+# cloudflared carries it out through a Cloudflare Tunnel. No ports are opened on the host.
+# Setup: see README.md in this folder. The tunnel token lives in .env (never commit it).
+services:
+  web:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: python3 -I /app/server/app.py
+    environment:
+      - CW_ROOT=/app
+      - CW_DB=/data/leaderboard.sqlite
+      - CW_PORT=80
+    volumes:
+      - ../index.html:/app/index.html:ro
+      - ../server:/app/server:ro
+      - ./data:/data
+  tunnel:
+    image: cloudflare/cloudflared:2024.12.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:?put the tunnel token in deploy/.env}
+    depends_on:
+      - web

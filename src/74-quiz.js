@@ -153,9 +153,10 @@ const QZ = (() => {
     for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'wheel', 'dblclick', 'contextmenu', 'gesturestart', 'gesturechange', 'gestureend']) lr.addEventListener(ev, e => e.stopPropagation(), { passive: true });
     lr.addEventListener('click', onClick); lr.addEventListener('change', onChange);
     lr.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('.lb-item,.lb-arr'); if (b && b !== Q.hoverEl && !b.disabled) { Q.hoverEl = b; sfx('uiHover', CAM.x, CAM.z, .35); } });
-    lr.addEventListener('input', e => { if (e.target.dataset.act === 'name') { S.name = e.target.value.slice(0, 16); save(); } });
+    lr.addEventListener('submit', onSubmit);
     applySettings();
     if (!HASH.demo && BANK.length) show('lobby');
+    LB.ping().then(() => { syncName(); if (Q.view === 'lobby') renderLobby(); });
   }
 
   const blocking = () => !!Q.view && Q.view !== 'lobby';
@@ -221,6 +222,7 @@ const QZ = (() => {
       h += '</div>' + (RUN.boons.length ? '<p class="qz-stat">' + L('已有祝福：', 'Boons so far: ') + RUN.boons.map(b => esc(L(BOON_BY[b.id].zh, BOON_BY[b.id].en))).join(L('、', ', ')) + '</p>' : '');
     } else if (v === 'summary') {
       h += '<h1 id="qz-title">' + L('烽火熄滅了', 'The beacon is out') + (S.name ? '<span>' + esc(L(S.name + '，辛苦了！', 'Good effort, ' + S.name + '!')) + '</span>' : '') + '</h1><p class="qz-run">' + L('今局答對 ', 'This run: ') + r.right + ' / ' + r.asked + L('，最長連對 ', ' right, best streak ') + r.bestStreak + L('，止步第 ', ', stopped on floor ') + (G.level + 1) + L(' 層（第 ', ' (wave ') + Math.max(1, waveNumber()) + L(' 波）。最深紀錄：第 ', '). Deepest ever: floor ') + S.bestFloor + L(' 層。', '.') + '</p><p class="qz-lead">' + L('地城要由第 1 層重新開始。祝福已經消失，但答對的題目和圖鑑紀錄都會保留。', 'The dungeon starts again from floor 1. Your boons are gone, but your right answers and codex entries stay.') + '</p>';
+      h += '<p class="qz-stat">' + (LB.player ? esc(L('今局成績已記錄到排行榜（' + LB.player.name + '）。', 'This run is on the leaderboard as ' + LB.player.name + '.')) : LB.online ? L('在大廳登記名字，下一局的成績就會上排行榜。', 'Register a name in the lobby and your next run goes on the leaderboard.') : '') + '</p>';
       h += mistakesHTML(r.wrong, 12) || '<p class="qz-lead">' + L('今局沒有答錯，做得好！', 'No mistakes this run. Well done!') + '</p>';
       h += '<div class="qz-row"><button type="button" class="qz-go" data-act="again" autofocus>' + L('由第 1 層重新出發', 'Start again from floor 1') + '</button><button type="button" class="qz-alt" data-act="lobby">' + L('返回大廳', 'Back to the lobby') + '</button></div>';
     }
@@ -247,8 +249,8 @@ const QZ = (() => {
     else if (a === 'play') startGame('normal');
     else if (a === 'review') startGame('review');
     else if (a === 'demo') { Q.on = false; UI.setManual(false); hide(); }
-    else if (a === 'lobby') { Q.on = false; Q.cur = null; UI.setManual(false); show('lobby'); }
-    else if (a === 'tab') { const t = el.dataset.tab; Q.drawer = Q.drawer === t ? null : t; Q.resetArm = false; refocus('.lb-item[data-tab="' + t + '"]'); sfx('uiClick', CAM.x, CAM.z, .6); }
+    else if (a === 'lobby') { if (Q.on) reportRun(true); Q.on = false; Q.cur = null; UI.setManual(false); show('lobby'); }
+    else if (a === 'tab') { const t = el.dataset.tab; Q.drawer = Q.drawer === t ? null : t; Q.resetArm = false; Q.perr = null; Q.outArm = false; if (Q.drawer === 'board') loadBoard(); refocus('.lb-item[data-tab="' + t + '"]'); sfx('uiClick', CAM.x, CAM.z, .6); }
     else if (a === 'close') { const t = Q.drawer; Q.drawer = null; refocus('.lb-item[data-tab="' + t + '"]'); }
     else if (a === 'landprev' || a === 'landnext') { stepFloor(a === 'landprev' ? -1 : 1); refocus('[data-act=' + a + ']'); }
     else if (a === 'floor') { Q.floorSel = +el.dataset.i; sfx('uiClick', CAM.x, CAM.z, .6); refocus('[data-act=floor][data-i="' + Q.floorSel + '"]'); }
@@ -256,11 +258,15 @@ const QZ = (() => {
     else if (a === 'cx') { Q.cxSel = el.dataset.k; sfx('uiClick', CAM.x, CAM.z, .5); refocus('[data-act=cx][data-k="' + Q.cxSel + '"]'); const b = Q.lroot.querySelector('.lb-dbody'); if (b) b.scrollTop = 0; }
     else if (a === 'set') { const k = el.dataset.k; if (k === 'sound') { AU.setMuted(!AU.muted); try { localStorage.setItem('cinderwatch.muted', AU.muted ? '1' : '0'); } catch (e) {} } else { S.set[k] = !S.set[k]; save(); applySettings(); } refocus('[data-act=set][data-k="' + k + '"]'); sfx('uiClick', CAM.x, CAM.z, .6); }
     else if (a === 'reset') { if (!Q.resetArm) { Q.resetArm = true; refocus('[data-act=reset]'); } else resetProgress(); }
+    else if (a === 'lbby') { Q.lbBy = el.dataset.by; loadBoard(); sfx('uiClick', CAM.x, CAM.z, .6); refocus('[data-act=lbby][data-by="' + Q.lbBy + '"]'); }
+    else if (a === 'pmode') { Q.pmode = el.dataset.m; Q.perr = null; refocus('[data-act=pmode][data-m="' + Q.pmode + '"]'); }
+    else if (a === 'pgo') { Q.drawer = 'player'; Q.pmode = 'reg'; Q.perr = null; refocus('.lb-item[data-tab="player"]'); }
+    else if (a === 'signout') { if (!Q.outArm) { Q.outArm = true; refocus('[data-act=signout]'); } else { Q.outArm = false; LB.signOut(); syncName(); Q.lbData = {}; renderLobby(); } }
     else if (a === 'resume') hide();
     else if (a === 'opt') answer(+el.dataset.i);
     else if (a === 'cancel') { Q.cur = null; hide(); sfx('uiHover', CAM.x, CAM.z, .6); }
     else if (a === 'next') finish();
-    else if (a === 'again') { Q.run = newRun(); hide(); }
+    else if (a === 'again') { Q.run = newRun(); LB.newRun(); hide(); }
     else if (a === 'boon') pickBoon(+el.dataset.i);
     else if (a === 'tw') toggleTower(el.dataset.k);
   }
@@ -319,10 +325,11 @@ const QZ = (() => {
     lobbyTick();
     if (Q.on && G.phase === 'play' && G.k > 0 && waveNumber() > S.bestWave) { S.bestWave = waveNumber(); save(); }
     if (Q.on && G.phase === 'play' && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
+    if (Q.on && G.phase !== 'rise') reportRun(G.phase === 'defeat');
     codexToast();
     if (RUN.draftDue && !Q.view && (G.phase === 'play' || G.phase === 'clear')) {
       const boss = RUN.draftDue === 'boss'; RUN.draftDue = null;
-      if (!Q.on) { const c = rollBoons(3, draftWeights(true, 2, boss)), p = c[Math.floor(Math.random() * c.length)]; takeBoon(p.id, p.r); UI.banner('Boon: ' + BOON_BY[p.id].en, 2.6); }
+      if (!Q.on) { const c = rollBoons(3, draftWeights(true, 2, boss)), p = c[Math.floor(Math.random() * c.length)]; takeBoon(p.id, p.r); UI.banner(L('祝福：' + BOON_BY[p.id].zh, 'Boon: ' + BOON_BY[p.id].en), 2.6); }
       else startDraft(boss);
     }
     if (!Q.on) return;
@@ -401,7 +408,7 @@ const QZ = (() => {
   function startGame(mode) {
     if (mode === 'review' && !dueCount()) return;
     const key = DUNGEON[0];
-    Q.on = true; Q.mode = mode; Q.run = newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
+    Q.on = true; Q.mode = mode; Q.run = newRun(); LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
     UI.setManual(true); UI.titleT = 0; hide(); sfx('horn', CAM.x, CAM.z, .8);
     if (G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) freshBattle();
     else { Q.want = landIdx(key); if (newCampaign(Q.want)) Q.want = null; }
@@ -416,7 +423,7 @@ const QZ = (() => {
     Q.toast = '<b>' + esc(L('圖鑑新增 ' + names.length + ' 項', names.length + ' new codex entr' + (names.length > 1 ? 'ies' : 'y'))) + '</b><span>' + esc(names.join(L('、', ', '))) + '</span><span>' + esc(L('在大廳打開「圖鑑」查看。', 'Open the codex in the lobby to read about them.')) + '</span>';
   }
   function resetProgress() {
-    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = ''; CODEX.reset(); Q.cxSel = null; Q.floorSel = 0;
+    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); Q.cxSel = null; Q.floorSel = 0;
     Q.recent.length = 0; Q.resetArm = false; save(); renderLobby();
   }
   function rankOf(n) { let i = 0; while (i + 1 < RANKS.length && n >= RANKS[i + 1][0]) i++; return i; }
@@ -539,7 +546,7 @@ const QZ = (() => {
     const Qm = [' #### ', '##  ##', '    ##', '   ## ', '  ##  ', '  ##  ', '      ', '  ##  '];
     Qm.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { c.fillStyle = y === 0 || Qm[y - 1][x] !== '#' ? '#b8a8c0' : '#7a6a84'; c.fillRect(21 + x, 7 + y * 1.5 | 0, 1, 2); } }));
   }
-  const DRAWER = { codex: ['圖鑑', 'Codex'], towers: ['出戰塔', 'Towers'], topics: ['課題', 'Topics'], how: ['玩法', 'How to play'], set: ['設定', 'Settings'] };
+  const DRAWER = { codex: ['圖鑑', 'Codex'], towers: ['出戰塔', 'Towers'], topics: ['課題', 'Topics'], how: ['玩法', 'How to play'], set: ['設定', 'Settings'], board: ['排行榜', 'Leaderboard'], player: ['玩家名字', 'Player name'] };
   function drawerBody(t) {
     if (t === 'topics') {
       let h = '<p class="lb-note">' + L('只會出已勾選課題的題目（至少選一個）。橫條是你在該課題答對過的比例。', 'Questions come only from the ticked topics (at least one). Each bar is how much of that topic you have got right.') + '</p><div class="lb-topics">';
@@ -550,6 +557,8 @@ const QZ = (() => {
       return h + '</div>';
     }
     if (t === 'towers') return loadoutHTML();
+    if (t === 'board') return boardHTML();
+    if (t === 'player') return playerHTML();
     if (t === 'codex') return codexHTML();
     if (t === 'how') {
       const li = (a, b) => '<li><b>' + esc(a) + '</b><span>' + esc(b) + '</span></li>';
@@ -560,6 +569,7 @@ const QZ = (() => {
         li(L('地形與預兆', 'Lands and omens'), L('每個戰場有地形效果，開戰時再抽兩個預兆，可能幫你，也可能幫怪物。', 'Every land has an effect, plus two omens that can help you or the monsters.')) +
         li(L('精英怪', 'Elites'), L('彩色外框的怪物有特殊能力：護盾、迅捷、再生、抗性或復仇（死時令附近的塔暈眩）。', 'A coloured frame means a trait: shield, swift, regenerating, warded or vengeful (stuns nearby towers when it dies).')) +
         li(L('地城征途', 'The dungeon'), L('地城有 ' + DUNGEON.length + ' 層，每層 5 波，第 5 波是首領。打倒首領就下到下一層，祝福會一直保留；烽火熄滅就要由第 1 層重新開始。', 'The dungeon has ' + DUNGEON.length + ' floors of 5 waves; the fifth is a boss. Beat it to go down a floor, keeping your boons. If the beacon goes out, you start again from floor 1.')) +
+        li(L('排行榜', 'Leaderboard'), L('登記一個暱稱和 PIN，每局的最深層數、答對題數和最長連對就會上排行榜。換電腦時用同一名字和 PIN 登入。', 'Register a nickname and PIN and each run counts on the leaderboard: deepest floor, right answers and best streak. Sign in with the same name and PIN on another computer.')) +
         li(L('圖鑑', 'Codex'), L('遇見的怪物和建造過的塔會記入圖鑑，未遇見的會一直鎖著。', 'Monsters you meet and towers you build go into the codex. The rest stay locked.')) +
         li(L('新塔', 'New towers'), OPEN_ALL ? L('測試期間全部 ' + ALL_KINDS.length + ' 座塔已經開放，可在「出戰塔」自由選擇 4 座。', 'While testing, all ' + ALL_KINDS.length + ' towers are open: pick any 4 under Towers.') : L('累計答對越多，解鎖越多新塔（首座在 10 題）。', 'More right answers unlock more towers (the first at 10).')) +
         '</ol><div class="lb-keys">' + [['1–4', L('建塔', 'build')], ['U', L('升級', 'upgrade')], ['X', L('出售', 'sell')], [L('空白鍵', 'Space'), L('提早召喚', 'call early')], ['Q', L('面板', 'panel')], ['P', L('暫停', 'pause')], ['Tab', L('加速', 'speed')], ['M', L('靜音', 'mute')]].map(([k, v]) => '<span><kbd>' + esc(k) + '</kbd>' + esc(v) + '</span>').join('') + '</div>' +
@@ -571,8 +581,74 @@ const QZ = (() => {
       tog('lite', S.set.lite, L('精簡特效', 'Lighter effects'), L('減少粒子，較舊的電腦更流暢', 'Fewer particles, smoother on older computers')) + '</div>' +
       '<div class="lb-danger"><p>' + L('進度只保存在這部電腦的瀏覽器內。共用電腦用完可以清除。', 'Progress is kept only in this browser on this computer. Clear it when you finish on a shared computer.') + '</p><button type="button" class="lb-btn' + (Q.resetArm ? ' warn' : '') + '" data-act="reset">' + (Q.resetArm ? L('再按一次確認清除', 'Press again to clear') : L('清除本機進度', 'Clear progress on this computer')) + '</button></div>';
   }
+  // ---- Player names and the leaderboard (network side in 73-board.js) ----
+  function syncName() { const n = LB.player ? LB.player.name : ''; if (S.name !== n) { S.name = n; save(); } }
+  function reportRun(now) {
+    if (!LB.player || !Q.run) return;
+    LB.report({ floor: G.level + 1, wave: Math.max(1, waveNumber()), right: Q.run.right, asked: Q.run.asked, streak: Q.run.bestStreak }, now);
+  }
+  function loadBoard() {
+    const by = Q.lbBy = Q.lbBy || 'floor'; Q.lbData = Q.lbData || {}; Q.lbLoad = by;
+    LB.board(by).then(d => { Q.lbData[by] = d; }).catch(e => { Q.lbData[by] = { error: e.code || 'offline' }; })
+      .finally(() => { if (Q.lbLoad === by) Q.lbLoad = null; if (Q.view === 'lobby' && Q.drawer === 'board') renderLobby(); });
+  }
+  const PERR = {
+    name_taken: ['這個名字已有人用，換一個吧。', 'That name is taken. Try another.'],
+    name_bad: ['名字要 2–12 個字，只可用中英文字、數字、空格、- 或 _。', 'Names are 2-12 characters: letters, Chinese characters, digits, spaces, - or _.'],
+    name_rude: ['這個名字不適合，請換一個。', 'Please pick a different name.'],
+    pin_bad: ['PIN 要 4 至 6 位數字。', 'The PIN must be 4 to 6 digits.'],
+    login_bad: ['名字或 PIN 不正確。', 'That name and PIN do not match.'],
+    locked: ['錯太多次了，請 15 分鐘後再試。', 'Too many tries. Wait 15 minutes and try again.'],
+    slow: ['太頻密了，請稍後再試。', 'Too many requests. Try again in a moment.'],
+    offline: ['連不上遊戲伺服器。', 'Cannot reach the game server.'],
+  };
+  async function onSubmit(e) {
+    const f = e.target; if (!f.dataset || f.dataset.act !== 'pform') return; e.preventDefault();
+    if (Q.pbusy) return;
+    const name = (f.elements.pname.value || '').trim(), pin = f.elements.ppin.value || '';
+    if (Q.pmode === 'reg' && pin !== (f.elements.ppin2 ? f.elements.ppin2.value : pin)) { Q.perr = L('兩次輸入的 PIN 不一樣。', 'The two PINs do not match.'); renderLobby(); refocus('[name=ppin2]'); return; }
+    Q.pbusy = true; Q.perr = null; renderLobby();
+    try { await (Q.pmode === 'reg' ? LB.register(name, pin) : LB.login(name, pin)); syncName(); Q.lbData = {}; Q.formClear = true; sfx('coin', CAM.x, CAM.z, .9, 1); Q.toast = '<b>' + esc(L('歡迎，' + LB.player.name + '！', 'Welcome, ' + LB.player.name + '!')) + '</b><span>' + esc(L('之後每局的成績都會上排行榜。', 'Your runs now count on the leaderboard.')) + '</span>'; }
+    catch (err) { const m = PERR[err.code]; Q.perr = m ? L(m[0], m[1]) : L('出錯了（' + err.code + '），請再試。', 'Something went wrong (' + err.code + '). Try again.'); sfx('uiDeny', CAM.x, CAM.z, .6); }
+    Q.pbusy = false; renderLobby(); if (Q.perr) refocus('[name=pname]');
+  }
+  function playerHTML() {
+    const p = LB.player;
+    if (p) return '<p class="lb-note">' + L('你已登記為', 'You are signed in as') + '</p><p class="lb-me-name">' + esc(p.name) + '</p>' +
+      '<p class="lb-note">' + L('在其他電腦或手機，用同一個名字和 PIN 登入，成績就會合併計算。忘記 PIN 可以請老師重設。', 'On another computer or phone, sign in with the same name and PIN and your runs add up. If you forget your PIN, ask your teacher to reset it.') + '</p>' +
+      '<button type="button" class="lb-btn' + (Q.outArm ? ' warn' : '') + '" data-act="signout">' + (Q.outArm ? L('再按一次確定登出', 'Press again to sign out') : L('在這部電腦登出', 'Sign out on this computer')) + '</button>';
+    if (LB.online === false) return '<p class="lb-note">' + L('連不上遊戲伺服器，暫時不能登記名字。遊戲照樣可以玩，進度會保存在這部電腦。', 'The game server cannot be reached, so names cannot be registered right now. You can still play; progress stays on this computer.') + '</p>';
+    const reg = Q.pmode !== 'login', fv = k => esc((Q.form && Q.form[k]) || '');
+    let h = '<div class="lb-seg" role="group">' + [['reg', L('登記新名字', 'New name')], ['login', L('已有名字', 'I have a name')]].map(([m, n]) => '<button type="button" class="lb-btn sm" data-act="pmode" data-m="' + m + '" aria-pressed="' + ((m === 'reg') === reg) + '">' + n + '</button>').join('') + '</div>';
+    h += '<form class="lb-form" data-act="pform" autocomplete="off">';
+    h += '<label><span>' + L('名字（2–12 個字）', 'Name (2-12 characters)') + '</span><input name="pname" data-keep="pname" maxlength="12" value="' + fv('pname') + '" required spellcheck="false" autocapitalize="off"></label>';
+    h += '<label><span>' + L('PIN（4–6 位數字）', 'PIN (4-6 digits)') + '</span><input name="ppin" data-keep="ppin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" value="' + fv('ppin') + '" required></label>';
+    if (reg) h += '<label><span>' + L('再輸入一次 PIN', 'PIN again') + '</span><input name="ppin2" data-keep="ppin2" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" value="' + fv('ppin2') + '" required></label>';
+    if (Q.perr) h += '<p class="lb-err" role="alert">' + esc(Q.perr) + '</p>';
+    h += '<button type="submit" class="lb-btn"' + (Q.pbusy ? ' disabled' : '') + '>' + (Q.pbusy ? L('請稍候…', 'One moment…') : reg ? L('登記', 'Register') : L('登入', 'Sign in')) + '</button></form>';
+    h += '<p class="lb-note">' + (reg ? L('請用暱稱，不要用真實姓名：排行榜上所有人都看得到這個名字。記住你的 PIN，換電腦時要用。', 'Use a nickname, not your real name: everyone can see it on the leaderboard. Remember your PIN; you need it on another computer.')
+      : L('輸入登記時的名字和 PIN。', 'Enter the name and PIN you registered with.')) + '</p>';
+    return h;
+  }
+  function boardHTML() {
+    const by = Q.lbBy || 'floor', d = Q.lbData && Q.lbData[by];
+    const TABS = [['floor', L('最深層數', 'Deepest')], ['right', L('累計答對', 'Right answers')], ['streak', L('最長連對', 'Best streak')]];
+    let h = '<div class="lb-seg" role="group" aria-label="' + L('排名方式', 'Rank by') + '">' + TABS.map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lbby" data-by="' + k + '" aria-pressed="' + (k === by) + '">' + n + '</button>').join('') + '</div>';
+    if (!LB.player && LB.online !== false) h += '<p class="lb-note lb-cta">' + L('未登記名字，成績不會上榜。', 'Your runs are not on the board until you register a name.') + ' <button type="button" class="lb-btn sm" data-act="pgo">' + L('登記名字', 'Register a name') + '</button></p>';
+    if (!d) return h + '<p class="lb-note">' + L('載入中…', 'Loading…') + '</p>';
+    if (d.error) return h + '<p class="lb-note">' + (d.error === 'offline' ? L('連不上遊戲伺服器，排行榜暫時看不到。', 'The game server cannot be reached, so the leaderboard is not available.') : L('排行榜載入失敗，請再試。', 'The leaderboard did not load. Try again.')) + '</p>';
+    const val = r => by === 'floor' ? L('第 ' + r.value + ' 層', 'Floor ' + r.value) : by === 'right' ? r.value + L(' 題', '') : r.value + L(' 連', '');
+    const sub = r => by === 'floor' ? L('第 ' + r.wave + ' 波', 'wave ' + r.wave) : by === 'right' ? L('正確率 ', '') + r.acc + '%' + L('', ' right') : '';
+    const row = (r, me) => '<li class="' + (me ? 'me' : '') + (r.rank <= 3 ? ' top' + r.rank : '') + '"><span class="lb-rk">' + r.rank + '</span><span class="lb-nm">' + esc(r.name) + '</span><span class="lb-v"><b>' + esc(val(r)) + '</b>' + (sub(r) ? '<small>' + esc(sub(r)) + '</small>' : '') + '</span></li>';
+    if (!d.rows.length) return h + '<p class="lb-note">' + L('暫時未有人上榜。完成一局就會成為第一個！', 'Nobody is on the board yet. Finish a run to be the first!') + '</p>';
+    h += '<ol class="lb-board">' + d.rows.map(r => row(r, r.me)).join('') + '</ol>';
+    if (d.me && !d.rows.some(r => r.me)) h += '<ol class="lb-board lb-mine">' + row(d.me, true) + '</ol>';
+    else if (LB.player && !d.me) h += '<p class="lb-note">' + L('你未有成績。開始守城，答對題目就會上榜。', 'You have no score here yet. Start a run and answer some questions.') + '</p>';
+    return h + '<p class="lb-note">' + L('共 ' + d.players + ' 位玩家。成績在遊戲中途及每局結束時更新。', d.players + ' player' + (d.players === 1 ? '' : 's') + '. Scores update during a run and when it ends.') + '</p>';
+  }
   function renderLobby(first) {
     const el = Q.lroot; if (!el) return;
+    if (Q.formClear) { Q.form = {}; Q.formClear = false; } else { Q.form = Q.form || {}; for (const i of el.querySelectorAll('[data-keep]')) Q.form[i.dataset.keep] = i.value; }
     const ob = el.querySelector('.lb-dbody'), keep = ob ? ob.scrollTop : 0, outer = el.scrollTop;
     const ri = rankOf(S.right), rk = RANKS[ri], nx = RANKS[ri + 1], acc = S.total ? Math.round(S.right / S.total * 100) : 0, due = dueCount();
     const xp = nx ? Math.round((S.right - rk[0]) / (nx[0] - rk[0]) * 100) : 100;
@@ -584,7 +660,7 @@ const QZ = (() => {
     h += '<div class="lb-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'EN']].map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
     h += '<div class="lb-col"><header class="lb-logo"><h1 class="lb-h1"><span class="sr">' + L('燼守 Cinderwatch', 'Cinderwatch 燼守') + '</span><canvas class="lb-big" aria-hidden="true"></canvas><canvas class="lb-small" aria-hidden="true"></canvas></h1><p class="lb-tag">' + L('HKDSE ICT 問答守城 · 答對一題，守住一座塔', 'HKDSE ICT quiz defence: one right answer, one more tower') + '</p>';
     h += '</header>';
-    let ph = '<section class="lb-prof px"' + (Q.drawer ? ' data-hide' : '') + ' aria-label="' + L('守城者', 'Profile') + '"><div class="lb-ph"><span class="lb-hex" aria-hidden="true"><b>' + (ri + 1) + '</b></span><div class="lb-who"><small>' + L('稱號', 'Rank') + ' ' + (ri + 1) + '/' + RANKS.length + '</small><b>' + esc(L(rk[1], rk[2])) + '</b></div><input type="text" data-act="name" maxlength="16" value="' + esc(S.name) + '" placeholder="' + L('暱稱', 'Nickname') + '" aria-label="' + L('暱稱（只存在本機）', 'Nickname (stays on this device)') + '" autocomplete="off" spellcheck="false"></div>';
+    let ph = '<section class="lb-prof px"' + (Q.drawer ? ' data-hide' : '') + ' aria-label="' + L('守城者', 'Profile') + '"><div class="lb-ph"><span class="lb-hex" aria-hidden="true"><b>' + (ri + 1) + '</b></span><div class="lb-who"><small>' + L('稱號', 'Rank') + ' ' + (ri + 1) + '/' + RANKS.length + '</small><b>' + esc(L(rk[1], rk[2])) + '</b></div><button type="button" class="lb-nmb' + (LB.player ? ' on' : '') + '" data-act="tab" data-tab="player" aria-expanded="' + (Q.drawer === 'player') + '">' + (LB.player ? esc(LB.player.name) : L('登記名字', 'Register')) + '</button></div>';
     ph += '<div class="lb-xp" role="progressbar" aria-label="' + L('稱號進度', 'Rank progress') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + xp + '"><i style="width:' + xp + '%"></i></div><p class="lb-xpl">' + esc(nx ? L('再答對 ' + (nx[0] - S.right) + ' 題升為「' + nx[1] + '」', (nx[0] - S.right) + ' more right answers to ' + nx[2]) : L('已達最高稱號', 'Top rank reached')) + '</p>';
     ph += '<dl class="lb-stats">' + [[L('答對', 'Right'), S.right], [L('正確率', 'Accuracy'), S.total ? acc + '%' : '–'], [L('最長連對', 'Best streak'), S.bestStreak], [L('最深層數', 'Deepest'), S.bestFloor ? L('第 ' + S.bestFloor + ' 層', 'F' + S.bestFloor) : '–']].map(([a, b]) => '<div><dd>' + b + '</dd><dt>' + a + '</dt></div>').join('') + '</dl>';
     if (nextT) ph += '<p class="lb-next"><canvas data-icon="' + TOWER[nextT].icon + '" width="26" height="26" aria-hidden="true"></canvas><span>' + esc(L('下一座新塔：' + TNAME[nextT][0], 'Next tower: ' + TOWER[nextT].name)) + '</span><b>' + esc(L('還差 ' + (UNLOCK[nextT] - S.right) + ' 題', (UNLOCK[nextT] - S.right) + ' to go')) + '</b></p>';
@@ -593,6 +669,7 @@ const QZ = (() => {
     h += item('review', L('錯題特訓', 'Review run'), due ? L('先出答錯過的題目', 'Missed questions first') : L('未有答錯的題目', 'No missed questions yet'), { dis: !due, badge: due || '' });
     h += item('tab', L('圖鑑', 'Codex'), L('已發現 ' + cxN + ' / ' + cxAll, cxN + ' of ' + cxAll + ' found'), { tab: 'codex' });
     h += item('tab', L('出戰塔', 'Towers'), QZ_loadNames(), { tab: 'towers' });
+    h += item('tab', L('排行榜', 'Leaderboard'), LB.online === false ? L('未連上伺服器', 'Server offline') : LB.player ? L('以「' + LB.player.name + '」上榜', 'Playing as ' + LB.player.name) : L('登記名字就可上榜', 'Register a name to join'), { tab: 'board' });
     h += item('tab', L('課題', 'Topics'), L('已選 ' + S.topics.length + ' / ' + TOPICS.length, S.topics.length + ' of ' + TOPICS.length + ' chosen'), { tab: 'topics' });
     h += item('tab', L('玩法', 'How to play'), '', { tab: 'how' });
     h += item('tab', L('設定', 'Settings'), '', { tab: 'set' });

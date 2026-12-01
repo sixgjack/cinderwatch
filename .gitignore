@@ -3,3 +3,6 @@ tools/shots/
 *.video.mp4
 *.wav
 clips/
+deploy/.env
+deploy/data/
+var/

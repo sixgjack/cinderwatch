@@ -47,6 +47,12 @@ These come from earlier tower defense design notes (3-pick-1 buffs, land effects
 - **Bosses that hit towers.** The Brood Queen webs and the Buried King curses nearby towers so they reload slower. New bosses: the Prism Warden puts crystal shields on monsters around it, the Storm Herald calls lightning down on towers, and the Thornmother's vines slow towers while she heals.
 - **Three new lands:** **Glimmerdeep** (violet crystal caverns), **Stormcrag** (rain and lightning that sometimes strikes monsters on the road) and **Thornwild** (overgrown ruins, mushrooms and fireflies), for eight lands in all. `#biome=crystal`, `#biome=storm` or `#biome=verdant` starts in one.
 
+## Leaderboard and player names
+
+Players can register a public nickname (2–12 characters) with a 4–6 digit PIN, then sign in with the same pair on another device. Every learning run then counts on three boards: deepest floor, total right answers and best streak. Scores go up during a run (at most every 15 seconds) and as soon as it ends. Runs played while the server is unreachable are queued in the browser and sent later.
+
+This needs `server/app.py`, a Python standard-library server that serves `index.html` and a small JSON API backed by SQLite. On a plain static host the game still works; the lobby just says the leaderboard is offline. PINs are stored only as PBKDF2 hashes and sign-in tokens only as SHA-256 hashes. Rude or misleading names are refused, and `app.py --list / --hide / --rename / --reset-pin / --delete` covers moderation (see `deploy/README.md`).
+
 ## More towers, a loadout and unlocks
 
 - **Four new towers** next to the archer tower, bombard, storm spire and guard post. Each has three levels with its own model:
@@ -138,6 +144,8 @@ Touch was tested with Chrome's phone emulation, not on real phones. Gamepad inpu
 ## Run it
 
 Open `index.html`. It works from `file://` with no server, no build step and no network.
+
+With the leaderboard: `python3 server/app.py` (port 8080; `CW_PORT`, `CW_DB` and `CW_ROOT` change it). `deploy/` runs the same server behind a Cloudflare Tunnel with Docker Compose.
 
 ## Build it
 
