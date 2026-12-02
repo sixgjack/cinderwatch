@@ -76,6 +76,7 @@ function machineReady(q) {
   return false;
 }
 function runMachine(q) {
+  QUEST.add('mach');
   const top = q.y + q.top;
   if (q.kind === 'lamp') { q.lit = LAMP_T; fxPillar(q.wx, q.y, q.wz, [2.6, 2, .8], 6, .7, .8); fxRing(q.wx, q.y + .05, q.wz, LAMP_R, [2.6, 2, .8], .8, .5); sfx('ignite', q.wx, q.wz, .8, .7); ACH.add('lamp'); }
   else if (q.kind === 'pump') { const was = q.flood > 0 || q.warn > 0; q.flood = 0; q.warn = 0; q.dry = 60; q.spin = 3; sfx('splash', q.wx, q.wz, 1, .3); if (was) UI.banner(QZ.L('洪水排走了', 'The flood drains away'), 2, false); ACH.add('pump'); }
