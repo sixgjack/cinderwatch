@@ -32,6 +32,7 @@ const ACH = (() => {
     ['ult', 'star', '絕技', 'Ultimate', '發動第 6 級塔的絕技。', 'Fire a level-6 ultimate.', () => cnt('ult') >= 1, null],
     ['weak', 'skull', '一針見血', 'Weak spot', '暴露首領的弱點。', "Expose a boss's weak point.", () => cnt('weak') >= 1, null],
     ['thief', 'coin', '捉賊', 'Thief catcher', '抓住一隻金鼠。', 'Catch a gold thief.', () => cnt('thief') >= 1, null],
+    ['engineer', 'upgrade', '機關師', 'Engineer', '開動地圖機關 10 次（烽燈、抽水機、閘門）。', 'Work map machines 10 times (lamps, pumps, gates).', () => cnt('lamp') + cnt('pump') + cnt('gate') >= 10, () => [cnt('lamp') + cnt('pump') + cnt('gate'), 10]],
     ['rich', 'coin', '富甲一方', 'Treasury', '手上同時有 1500 金幣。', 'Hold 1500 gold at once.', () => QZ.on && G.gold >= 1500, null],
   ];
   const fresh = [];

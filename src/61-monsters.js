@@ -60,7 +60,7 @@ function removeMonster(m) { m.dead = true; m.alive = false; if (m.flame) { remov
 
 function slowMonster(m, f, t) { if (m.elite === 'warded') return; if (m.def.boss) { f *= .4; t *= .6; } if (m.def.slowRes) f *= 1 - m.def.slowRes; m.slowF = Math.max(m.slowF, f); m.slowT = Math.max(m.slowT, t); }
 function hitMonster(m, dmg, kind, dx, dz, tower) {
-  if (m.under) return false;
+  if (m.under || m.tun || (m.dark && kind !== 'burn' && kind !== 'poison')) return false;
   if (m.dead || m.hp <= 0) return false;
   if (m.eth && !(m.litU > G.t)) { if (kind === 'arrow' || kind === 'sword') { if (rnd() < .5) fxTimed(0, m.x + rr(-.2, .2), m.y + m.hitH + rr(-.2, .3), m.z + rr(-.2, .2), .5, .5, .5, .9, 1.8, .7, .18); return false; } dmg *= .5; }
   dmg = modHit(m, dmg, kind, tower);
@@ -118,12 +118,13 @@ function killMonster(m, kind, dx, dz, tower) {
   if (def.split && G.mons.length < 90) { const [ty, n] = def.split; for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0; spawnMonster(ty, { s: Math.max(.5, m.s - .15 - .1 * Math.abs(u)), lat: clamp(m.lat + u * .34, -.95, .95), hpMul: m.maxHp / def.hp, pop: 1 }).kl = u * 2.2; } }
   if (m.torch && m.flame) fxEmbers(m.flame.x, m.flame.y, m.flame.z, 8, .15);
   dropCoins(m.x, m.y + m.hitH * .6, m.z, Math.round(def.bounty * G.bountyMul * MOD.gold * (m.elite ? 2 : 1)), clamp(Math.round(def.bounty / 3), 1, 6));
-  eliteDeath(m);
+  eliteDeath(m); matDrops(m);
   removeMonster(m);
   if (def.explode) blastAround(m, def.explode);
   if (def.burst) burstAt(m, def.burst);
 }
 function finishBoss(m) {
+  matDrops(m);
   G.slain++; G.waveKills++; CODEX.slew(m.type);
   shatter(e => rigMonster(e), m, [0, 2.5, 0], { spread: 3.4, up: 1.5, life: 1.5, hold: .25 });
   fxDust(m.x, m.y + .2, m.z, 26, 2.4, { speed: 4.5, life: 1.6 }); fxExplosion(m.x, m.y + 1, m.z, .9); FX.shake = 1.2;
@@ -164,7 +165,7 @@ const EYES = {
   spider: BUG_EYE, scarab: BUG_EYE, brood: [.05, .055, .19, .022], queen: [.05, .055, .19, .016], wolf: [.05, .27, .63, .04], wraith: [.045, 1.04, .17, .055], toad: [.125, .345, .285, .035], gargoyle: [.045, .15, .28, .045], wisp: null,
 };
 function drawMonster(m, t) {
-  if (m.under) return;
+  if (m.under || m.tun) return;
   if (m.dark) { drawDarkEyes(m); return; }
   const M = rigMonster(m), ey = EYES[m.type], c = m.def.eye, sc = m.scale, tw = .8 + .2 * Math.sin(t * 9 + m.lseed * 7), ty = m.type;
   if (ey) {
@@ -308,7 +309,7 @@ function updateUnits(dt) {
         for (const tw of G.towers) if (tw.alive && tw.state === 'active' && dist2(tw.x, tw.z, m.x, m.z) < sp.r * sp.r) { tw.stun = sp.stun; hitTower(tw, 30 * G.dmgMul, true); fxTimed(5, tw.x, tw.y + 2, tw.z, 3, 3, .6, 1.2, 2.4, .9, .3); }
       }
     }
-    let want = def.spd * m.spdMul * MOD.mSpd * (1 - m.slowF) * (1 + m.haste), hopMul = 1;
+    let want = def.spd * m.spdMul * MOD.mSpd * (1 - m.slowF) * (1 + m.haste) * (m.roadMul || 1), hopMul = 1;
     if (m.stunT > 0) { m.stunT -= dt; want = 0; }
     if (def.frenzy) want *= 1 + def.frenzy * (1 - m.hp / m.maxHp);
     if (def.enrage && m.hp < m.maxHp * def.enrage[0]) { want *= def.enrage[1]; if (!m.rage) { m.rage = true; sfx('roar', m.x, m.z, 1, .9); fxEmbers(m.x, m.y + 2, m.z, 40, 1.2); FX.shake = Math.min(1.2, FX.shake + .6); } }

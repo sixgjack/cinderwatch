@@ -81,7 +81,7 @@ function runNewBoard() {
   RUN.omens = out; recalcMods();
   if (typeof QZ !== 'undefined') QZ.landToast();
 }
-function runReset() { RUN.boons.length = 0; RUN.drafts = 0; G.maxLives = 20; recalcMods(); }
+function runReset() { RUN.boons.length = 0; RUN.drafts = 0; G.maxLives = 20 + BEACON.lives(); matsReset(); recalcMods(); }
 function takeBoon(id, r) {
   const d = BOON_BY[id]; if (!d) return;
   if (d.once) d.take(d.v[r]);
@@ -105,7 +105,7 @@ function draftWeights(ok, d, boss) {
   return w;
 }
 function tcost(kind, lvl) { return Math.round(TOWER[kind].cost[lvl] * MOD.cost); }
-function cdMul(t) { return MOD.rate * wxRate() * (t && t.surgeT > 0 ? .5 : 1) * (t && t.hexT > 0 ? 1 + t.hexF : 1) / (1 + (t && t.aura || 0)); }
+function cdMul(t) { return MOD.rate * wxRate() * (t && t.wetU > G.t ? 1.3 : 1) * (t && t.lampU > G.t ? .9 : 1) * (t && runeOf(t) === 'haste' ? .87 : 1) * (t && t.surgeT > 0 ? .5 : 1) * (t && t.hexT > 0 ? 1 + t.hexF : 1) / (1 + (t && t.aura || 0)); }
 // War banners: every other tower within a banner's range gets its aura (strongest one counts).
 function updateAuras() {
   for (const t of G.towers) t.aura = 0;
@@ -136,8 +136,10 @@ function modHit(m, dmg, kind, tower) {
   if (GUARDS.length) dmg *= guardMul(m);
   if (m.weakT > 0) dmg *= weakMul(m);
   if (m.litU > G.t) dmg *= 1 + (m.litF || 0);
-  if (m.dark) dmg *= .65;
   if (tower && G.B.bio.split) dmg *= zoneMul(tower);
+  if (tower && runeOf(tower) === 'power') dmg *= 1.2;
+  if (tower) dmg *= BEACON.aura();
+  if (tower && tower.wetU > G.t) { const e = ELEM[tower.kind]; dmg *= e === 'fire' ? .5 : e === 'shock' ? 1.25 : 1; }
   if (tower) dmg *= react(m, dmg, kind, tower);
   return dmg;
 }
@@ -229,7 +231,7 @@ function tickTowerStatus(t, dt) {
 }
 // The Stormcrag land: lightning strikes a random monster now and then.
 function landTick(dt) {
-  landsTick(dt); comboTick(dt); realmsTick(dt); extrasTick(dt);
+  landsTick(dt); comboTick(dt); realmsTick(dt); extrasTick(dt); worldTick(dt); beaconTick(dt); machinesTick(dt); machinesAI(dt); matsTick(dt);
   if (!G.B || G.phase !== 'play' || G.B.bio.key !== 'storm') return;
   RUN.stormT -= dt; if (RUN.stormT > 0) return; RUN.stormT = rr(5, 9);
   const live = G.mons.filter(m => !m.dead && m.hp > 0 && m.vis && !m.def.boss);

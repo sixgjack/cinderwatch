@@ -32,9 +32,9 @@ def qbank():
     if not os.path.exists(path):
         return 'const QBANK = { questions: [] };\n'
     data = json.load(open(path, encoding='utf-8'))
-    # data/questions-extra.json (tools/extra_questions.py): same id replaces an imported question, new ids are added.
-    extra = os.path.join(ROOT, 'data', 'questions-extra.json')
-    if os.path.exists(extra):
+    # data/questions-extra*.json (tools/extra_questions.py, tools/workbook_questions.py): the same id replaces
+    # an imported question, new ids are added.
+    for extra in sorted(glob.glob(os.path.join(ROOT, 'data', 'questions-extra*.json'))):
         add = json.load(open(extra, encoding='utf-8'))['questions']
         by = {q['id']: i for i, q in enumerate(data['questions'])}
         for q in add:

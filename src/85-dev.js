@@ -32,7 +32,7 @@ function devInit() {
     '<h4>Spawn</h4><select id="dv-mon">' + opt(bosses.concat(mons)) + '</select><input id="dv-n" type="number" min="1" max="40" value="3" style="width:42px">' + b('spawn', 'Spawn') + '<br>' + b('thief', 'Gold thief') + b('elite', 'Elite') +
     '<h4>Weather / hazard</h4><select id="dv-wx">' + opt(wx) + '</select>' + b('wx', 'Set') + b('hazard', 'Hazard now') +
     '<h4>Towers</h4>' + b('buildall', 'Build every kind') + b('max', 'Max all') + b('ult', 'Ultimates ready') + b('repair', 'Repair all') + b('sellall', 'Sell all') +
-    '<h4>Boss / misc</h4>' + b('expose', 'Expose boss') + b('react', 'Reaction test') + b('tut', 'Replay tutorial') + b('lobby', 'Lobby') +
+    '<h4>Boss / misc</h4>' + b('expose', 'Expose boss') + b('react', 'Reaction test') + b('tut', 'Replay tutorial') + b('lobby', 'Lobby') + b('ember', '+100 ember') + b('mats', '+3 materials') + b('intro', 'Replay intro cards') + b('nova', 'Nova ready') +
     '</div>';
   document.body.appendChild(el);
   for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'dblclick', 'contextmenu', 'keydown']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
@@ -79,5 +79,40 @@ function devAct(d) {
   else if (d === 'react') { if (play) { setLandWeather('rain', true); for (let i = 0; i < 6; i++) spawnMonster('skel', { hpMul: lv * 3, s: .7 + i * .3 }); } }
   else if (d === 'tut') TUT.reset();
   else if (d === 'lobby') QZ.openLobby();
+  else if (d === 'ember') BEACON.give(100);
+  else if (d === 'mats') { for (const k of MAT_KEYS) G.mats[k] += 3; }
+  else if (d === 'intro') INTRO.reset();
+  else if (d === 'nova') NOVA.cd = 0;
 }
 window.addEventListener('load', () => setTimeout(devInit, 300));
+
+// Dev-only clip recorder (used to make the lobby montage, media/montage.webm). Renders frame by frame
+// at 30 fps, draws a caption, and encodes VP8 with WebCodecs; returns the chunks as base64 records
+// [u32 ms][u8 key][u32 len][data] for tools/mux_montage.py to pack into a WebM.
+if (DEV.on) window.__rec = async (o) => {
+  const c = window.__cw, w = ms => new Promise(r => setTimeout(r, ms)), dp = document.getElementById('devp'); if (dp) dp.style.display = 'none';
+  for (let i = 0; i < (o.pre || 0); i++) c.tick(1 / 20, false);
+  if (o.setup) o.setup(c);
+  G.paused = true; CAM.man = true; CAM.mzoom = o.zoom || 1.6;
+  const focus = () => { if (o.focus === 'beacon') return [G.B.beacon.x, G.B.beacon.z]; const ms = G.mons.filter(m => !m.dead && m.vis && !m.tun); if (o.focus === 'boss') { const b = ms.find(m => m.def.boss); if (b) return [b.x, b.z]; } if (!ms.length) return [G.B.beacon.x * .5, G.B.beacon.z * .5]; let x = 0, z = 0; for (const m of ms) { x += m.x; z += m.z; } return [x / ms.length, z / ms.length]; };
+  { const f = focus(); CAM.mx = f[0]; CAM.mz = f[1]; }
+  const W = 960, H = 540, cv = new OffscreenCanvas(W, H), x = cv.getContext('2d'), chunks = [], N = o.frames || 120;
+  const enc = new VideoEncoder({ output: ch => { const b = new Uint8Array(ch.byteLength); ch.copyTo(b); chunks.push([Math.round(ch.timestamp / 1000), ch.type === 'key' ? 1 : 0, b]); }, error: e => console.error(e) });
+  enc.configure({ codec: 'vp8', width: W, height: H, bitrate: o.bitrate || 1400000, framerate: 30 });
+  for (let i = 0; i < N; i++) {
+    if (o.at && o.at[i]) o.at[i](c);
+    const f = focus(); CAM.mx = clamp(lerp(CAM.mx, f[0], .04), -17, 17); CAM.mz = clamp(lerp(CAM.mz, f[1], .04), -17, 17);
+    c.tick(1 / 30, true); x.drawImage(R.canvas, 0, 0, W, H);
+    const g = x.createLinearGradient(0, H - 110, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.75)'); x.fillStyle = g; x.fillRect(0, H - 110, W, 110);
+    x.globalAlpha = Math.max(0, Math.min(1, (i - 6) / 10, (N - 4 - i) / 8)); x.fillStyle = '#ffd27a'; x.font = '700 30px "Noto Sans CJK TC","Noto Sans TC",sans-serif'; x.fillText(o.cap[0], 36, H - 52); x.fillStyle = '#e8dcc0'; x.font = '500 18px sans-serif'; x.fillText(o.cap[1], 38, H - 24); x.globalAlpha = 1;
+    const a = Math.min(1, i / 8, (N - 1 - i) / 8); if (a < 1) { x.fillStyle = 'rgba(0,0,0,' + (1 - Math.max(0, a)) + ')'; x.fillRect(0, 0, W, H); }
+    const vf = new VideoFrame(cv, { timestamp: i * 33333 }); enc.encode(vf, { keyFrame: i % 60 === 0 }); vf.close();
+    while (enc.encodeQueueSize > 6) await w(4);
+  }
+  await enc.flush(); G.paused = false; CAM.man = false;
+  let total = 0; for (const ch of chunks) total += 9 + ch[2].length;
+  const out = new Uint8Array(total), dv = new DataView(out.buffer); let p = 0;
+  for (const [ts, k, b] of chunks) { dv.setUint32(p, ts); dv.setUint8(p + 4, k); dv.setUint32(p + 5, b.length); out.set(b, p + 9); p += 9 + b.length; }
+  let s = ''; for (let i = 0; i < out.length; i += 0x8000) s += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
+  return btoa(s);
+};

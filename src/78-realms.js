@@ -31,7 +31,7 @@
     trees: [], stumps: 0, rocks: 110, tufts: 20, webs: 0,
   }));
   BIOMES.push(Object.assign({}, base('ember'), {
-    key: 'rift', name: 'Frostfire Rift', split: 1,
+    key: 'rift', name: 'Frostfire Rift', split: { a: 'ember', b: 'frost' },
     col2: Object.assign({}, base('frost').col, { grass: 0x9aa8b8, grassD: 0x7a8696, earth: 0x6a7280, earthD: 0x4a525e }),
     hemi: [0x6a6a98, 0x241a1c, 1.12], moon: [0xc8c8ff, 1.3], fill: [0xa05a40, .22],
     clear: [.006, .005, .01], mistAmb: [.07, .06, .09], sky: [.016, .014, .03],
@@ -45,14 +45,18 @@
 // The rift's two halves. `splitK` is used while the board is built (before any mirroring); `zoneAt`
 // works on world positions during play.
 function splitK(x) { return smooth(-2.5, 2.5, x); }
-function zoneAt(x, z) { const B = G.B; if (!B || !B.bio.split) return null; return splitK(B.mirrored ? z : x) > .5 ? 'frost' : 'ember'; }
-const ZONE = { frost: { zh: '冰原', en: 'Frozen half', mul: { ice: 1.3, fire: .8 }, col: '#bfe4ff' }, ember: { zh: '熔岩', en: 'Scorched half', mul: { fire: 1.3, ice: .8 }, col: '#ffa070' } };
+function zoneAt(x, z) { const B = G.B; if (!B || !B.bio.split) return null; const gx = B.mirrored ? z : x, gz = B.mirrored ? x : z; return (B.chD ? B.chD(gx, gz) > 0 : splitK(gx) > .5) ? B.bio.split.b : B.bio.split.a; }
+const ZONE = {
+  frost: { zh: '冰原', en: 'Frozen half', mul: { ice: 1.3, fire: .8 }, col: '#bfe4ff', hz: 'frost' }, ember: { zh: '熔岩', en: 'Scorched half', mul: { fire: 1.3, ice: .8 }, col: '#ffa070', hz: 'ember' },
+  sand: { zh: '沙海', en: 'Sand half', mul: { wind: 1.3, poison: .8 }, col: '#ffd890', hz: 'dunes' }, marsh: { zh: '綠洲', en: 'Oasis half', mul: { poison: 1.3, wind: .8 }, col: '#9fe0a0', hz: 'fen' },
+  spring: { zh: '春林', en: 'Spring half', mul: { light: 1.3, ice: .8 }, col: '#c8f08a', hz: 'verdant' }, winter: { zh: '冬雪', en: 'Winter half', mul: { ice: 1.3, light: .8 }, col: '#d8ecff', hz: 'frost' },
+};
 const zoneMul = t => { const z = zoneAt(t.x, t.z); return z ? ZONE[z].mul[ELEM[t.kind]] || 1 : 1; };
 function zoneLabel(x, z) { const k = zoneAt(x, z); if (!k) return null; const Z = ZONE[k], e = Object.keys(Z.mul)[0]; return [QZ.L(Z.zh + ' ' + ELEM_NAME[e][0] + '+30%', Z.en + ': ' + ELEM_NAME[e][1] + ' +30%'), Z.col]; }
-function splitPal(P1, P2, x) { const k = splitK(x); if (k <= 0) return P1; const o = {}; for (const key of ['stone', 'stoneD', 'grass', 'grassD', 'earth', 'earthD', 'mud']) o[key] = k >= 1 ? P2[key] : mixC(P1[key], P2[key], k); return o; }
+function splitPal(P1, P2, k) { if (k <= 0) return P1; const o = {}; for (const key of ['stone', 'stoneD', 'grass', 'grassD', 'earth', 'earthD', 'mud']) o[key] = k >= 1 ? P2[key] : mixC(P1[key], P2[key], k); return o; }
 
 Object.assign(LAND, {
-  gloom: { zh: '夜幕', en: 'Nightfall', dz: '看不見的怪物傷害 -35%；照明 +15%', de: 'Unseen monsters take 35% less damage; light +15%', ap: M => { M.litR = 1.15; } },
+  gloom: { zh: '夜幕', en: 'Nightfall', dz: '黑暗：塔只打得到燈光下的怪物；地圖上有 6 盞烽燈', de: 'Dark: towers can only hit lit monsters; 6 lamp posts on the map', ap: () => {} },
   deep: { zh: '礦脈', en: 'Ore veins', dz: '擊殺金幣 +20%；射程 -5%', de: '+20% gold from kills; range -5%', ap: M => { M.gold *= 1.2; M.range *= .95; } },
   rift: { zh: '冰火兩極', en: 'Two poles', dz: '冰原一側冰系 +30%，熔岩一側火系 +30%', de: 'Ice +30% on the frozen half, fire +30% on the scorched half', ap: () => {} },
 });
@@ -68,7 +72,7 @@ const lanternLit = t => G.towers.some(o => o.alive && o.kind === 'lantern' && o.
 Object.assign(HZ_FN, {
   gloom(w) {
     const t = w.tower;
-    if (lanternLit(t)) { fxRing(t.x, t.y + .05, t.z, 2.4, [2.6, 2.2, 1], .7, .9); UI.floatText(t.x, t.y + towerTop(t) + 1.2, t.z, QZ.L('燈光驅散了黑暗', 'The light holds'), '#ffe68a', 0, 1); sfx('charge', t.x, t.z, .7, .6); return; }
+    if (lampLit(t.x, t.z)) { fxRing(t.x, t.y + .05, t.z, 2.4, [2.6, 2.2, 1], .7, .9); UI.floatText(t.x, t.y + towerTop(t) + 1.2, t.z, QZ.L('燈光驅散了黑暗', 'The light holds'), '#ffe68a', 0, 1); sfx('charge', t.x, t.z, .7, .6); return; }
     for (let i = 0; i < 26; i++) { const a = rnd() * TAU, d = rr(1.5, 3); fxSmoke(t.x + Math.cos(a) * d, t.y + rr(.2, 2.5), t.z + Math.sin(a) * d, -Math.cos(a) * 1.5, rr(0, .6), -Math.sin(a) * 1.5, rr(1.2, 2), rr(.6, 1), .8, .05, .04, .08, .8, { drag: 1 }); }
     fxRing(t.x, t.y + .05, t.z, 2.2, [.4, .2, .8], .9, .9); sfx('roar', t.x, t.z, .5, .1); knockOut(t, 10);
     UI.banner(QZ.L('黑暗吞噬了一座塔！', 'The dark swallowed a tower!'), 2.4, true);
@@ -87,8 +91,7 @@ Object.assign(HZ_FN, {
   },
   rift(w) {
     const t = w.tower;
-    if (zoneAt(t.x, t.z) === 'frost') { HZ_FN.frost(w); return; }
-    w.r = 2.6; HZ_FN.ember(w);
+    const zk = ZONE[zoneAt(t.x, t.z)].hz; if (zk === 'ember') w.r = 2.6; HZ_FN[zk](w);
   },
 });
 
@@ -101,16 +104,14 @@ const litRadius = t => towerRange('lantern', t.lvl) * (MOD.litR || 1);
 function visionTick(dt) {
   VIS.t -= dt; if (VIS.t > 0) return; VIS.t = .12;
   const B = G.B; if (!B) return;
-  const lamps = G.towers.filter(t => t.alive && t.kind === 'lantern' && t.state === 'active' && !(t.down > 0)), dark = !!B.bio.dark;
-  const others = dark ? G.towers.filter(t => t.alive && t.kind !== 'lantern' && t.state === 'active') : [];
+  const lamps = (B.machines || []).filter(q => q.kind === 'lamp' && q.lit > 0), dark = isDarkNow();
   for (const m of G.mons) {
     if (m.dead) continue;
-    let lit = null;
-    for (const t of lamps) { const r = litRadius(t); if (dist2(t.x, t.z, m.x, m.z) < r * r) { lit = t; break; } }
-    if (lit) { m.litU = G.t + .25; m.litF = TOWER.lantern.lit[lit.lvl] || .1; }
+    let lit = false;
+    for (const q of lamps) if (dist2(q.wx, q.wz, m.x, m.z) < LAMP_R * LAMP_R) { lit = true; break; }
+    if (lit) { m.litU = G.t + .25; m.litF = .12; } else m.litF = 0;
     if (!dark) { m.dark = false; continue; }
-    let seen = !!lit || m.def.boss || m.burnT > 0 || m.weakT > 0 || m.dying > 0 || dist2(B.beacon.x, B.beacon.z, m.x, m.z) < 64;
-    if (!seen) for (const t of others) if (dist2(t.x, t.z, m.x, m.z) < 20) { seen = true; break; }
+    let seen = lit || m.def.boss || m.burnT > 0 || m.weakT > 0 || m.dying > 0 || dist2(B.beacon.x, B.beacon.z, m.x, m.z) < BEACON.sight() ** 2;
     if (!seen) for (const e of B.env) if (dist2(e.x, e.z, m.x, m.z) < 12) { seen = true; break; }
     m.dark = !seen;
   }
@@ -123,20 +124,23 @@ function drawDarkEyes(m) {
 }
 // A lantern's lit circle is shown on the ground in dark lands, so students can see what is covered.
 function lanternRings() {
-  if (!G.B || !G.B.bio.dark) return;
+  if (!G.B || !isDarkNow()) return;
   for (const t of G.towers) if (t.alive && t.kind === 'lantern' && t.state === 'active' && !(t.down > 0)) { const r = litRadius(t); FX.add.push(t.x, t.y + .07, t.z, r * 2, r * 2, 0, 0, 1.4, 1.1, .5, .16 + .04 * Math.sin(G.t * 2 + t.idx), 4, 0, .52, 1); }
 }
-function realmsTick(dt) { visionTick(dt); lanternRings(); }
+function realmsTick(dt) { visionTick(dt); }
 // On a dark land, make sure the lantern is on the quick bar, and say why.
 function realmsNewBoard() {
   const B = G.B; if (!B) return;
   for (const m of G.mons) m.dark = false;
-  if (B.bio.dark) { if (!QZ.loadout().includes('lantern')) QZ.setSlot(QZ.loadout().length - 1, 'lantern'); setTimeout(() => G.B === B && UI.banner(QZ.L('黑暗：看不見的怪物傷害 -35% → 明燈塔', 'Dark: unseen monsters take 35% less damage → lantern'), 3.6, false), 4200); }
-  if (B.bio.split) setTimeout(() => G.B === B && UI.banner(QZ.L('冰原：冰系 +30% · 熔岩：火系 +30%', 'Frozen half: ice +30% · scorched half: fire +30%'), 3.6, false), 4200);
+  ECLIPSE.t = 0;
+  machinesNewBoard(); introBoard(); for (const p of G.pickups) R.scene.remove(p.mesh); G.pickups.length = 0;
+  if (B.bio.dark) setTimeout(() => G.B === B && UI.banner(QZ.L('黑暗：塔只打得到燈光下的怪物 → 點亮烽燈', 'Dark: towers can only hit lit monsters → light the lamps'), 3.6, false), 4200);
+  if (B.bio.split) { const za = ZONE[B.bio.split.a], zb = ZONE[B.bio.split.b], ea = Object.keys(za.mul)[0], eb = Object.keys(zb.mul)[0]; setTimeout(() => G.B === B && UI.banner(QZ.L(za.zh + '：' + ELEM_NAME[ea][0] + ' +30% · ' + zb.zh + '：' + ELEM_NAME[eb][0] + ' +30%', za.en + ': ' + ELEM_NAME[ea][1] + ' +30% · ' + zb.en + ': ' + ELEM_NAME[eb][1] + ' +30%'), 3.6, false), 4200); }
 }
 // The AI commander builds lanterns in the dark.
 function aiExtraOpts(opts, towers, empty, N) {
-  if (!G.B.bio.dark) return;
+  return; // lanterns were replaced by lamp posts on the map (89-machines.js)
+  if (!isDarkNow()) return;
   const nl = towers.filter(t => t.kind === 'lantern').length; if (nl >= 1 + Math.floor(N / 5)) return;
   for (const pad of empty) { let cover = 0, near = 0; for (const t of towers) { const d2 = dist2(t.x, t.z, pad.x, pad.z); if (t.kind === 'lantern' && d2 < 64) cover++; else if (d2 < 49) near++; } opts.push({ sc: (nl === 0 && N >= 1 ? 3 : 1.4) * (.4 + padCoverage(pad, 7.5) / 15) * (1 + .3 * near) / (1 + cover), cost: tcost('lantern', 0), act: 'build', kind: 'lantern', pad }); }
 }
@@ -166,7 +170,7 @@ MAKE2.lantern = function () {
 };
 UPD2.lantern = function (dt, d, lvl) {
   const on = this.down > 0 ? .15 : 1, f = (.9 + .1 * Math.sin(G.t * 11 + this.idx) * Math.sin(G.t * 4.3)) * on;
-  this.em.I = d.light[lvl] * f * (G.B && G.B.bio.dark ? 1.25 : 1); this.em.range = 15 + lvl * 1.2; this.em.r = 1; this.em.g = .82; this.em.b = .5;
+  this.em.I = d.light[lvl] * f * (isDarkNow() ? 1.25 : 1); this.em.range = 15 + lvl * 1.2; this.em.r = 1; this.em.g = .82; this.em.b = .5;
   if (this.lamp) { this.lamp.scale.setScalar(f); this.lampHalo.scale.setScalar(1 + .15 * Math.sin(G.t * 3)); this.lampHalo.material.opacity = .25 * on; }
   if (on === 1 && rnd() < dt * 3) { this.w(this.mounts.lamp, _w2); fxPart(_w2.x + rr(-.2, .2), _w2.y, _w2.z + rr(-.2, .2), rr(-.2, .2), rr(.3, .7), rr(-.2, .2), rr(.6, 1), rr(.03, .05), 2.6, 2, .8, { drag: .5 }); }
 };
@@ -200,7 +204,7 @@ BIOME_DRESS.deep = function (X) {
 function S_post(T, x, y, z, h, col) { T.box(.22, h, .22, x, y + h / 2, z, col, { l: L_WOOD }); }
 BIOME_DRESS.rift = function (X) {
   const { B, rng, drop, find } = X, snow = BIOMES.find(b => b.key === 'frost').coverCol, cols = [COL.stoneD, COL.stone, C(0x5a2a22), COL.stoneD];
-  const onSide = (want, r, o) => { for (let k = 0; k < 14; k++) { const p = find(r, o); if (p && (splitK(p[0]) > .5) === want) return p; } return null; };
+  const onSide = (want, r, o) => { for (let k = 0; k < 14; k++) { const p = find(r, o); if (p && (B.chD ? B.chD(p[0], p[1]) > 0 : splitK(p[0]) > .5) === want) return p; } return null; };
   const put = (want, build, r, o = {}) => { const p = onSide(want, r, o); if (p) drop(build, r, Object.assign({}, o, { at: p })); return p; };
   for (let k = 0; k < 10; k++) { const h = rng.range(2.8, 5); put(true, T => PROP.pine(T, rng, h), .8, { far: 1.0 }); }
   for (let k = 0; k < 18; k++) { const r = rng.range(.5, 1.2); put(true, T => PROP.drift(T, rng, r, snow), r * .35, { roadMin: .5, ao: null, steep: true }); }

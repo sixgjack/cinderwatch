@@ -108,7 +108,7 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 - **Ultimates**: at level 6 the upgrade button becomes the tower's ultimate (U), on a 50 s cooldown, for example Inferno, Thunderfall, Deep freeze, Barrage, Judgement, Rally, War cry and Midas touch. In learning mode it needs a right answer.
 - **Boss weak point**: while a boss is on the road a red skull button (B) appears. Answer a hard question to expose it: +50% damage for 20 s.
 - **Three new lands** (`src/78-realms.js`): Gloomwood (dark forest), Hollow Deep (underground mine with timber frames, lamps and cave-ins) and Frostfire Rift (half scorched, half frozen; ice +30% on the frozen half, fire +30% on the scorched half). The dungeon is now 11 floors.
-- **Darkness and the lantern tower**: in dark lands, unseen monsters show only their eyes, take 35% less damage, and are shot last. The new lantern tower lights a wide circle, makes lit monsters take extra damage, and strips wraiths of their ghost form.
+- **Darkness**: in dark lands, unseen monsters show only their eyes, take 35% less damage, and are shot last. (The lantern tower from this round was later replaced by lamp posts on the map.)
 - **Quick bar**: six loadout slots along the bottom (click or 1-6), a swap button that opens every tower to drop into a slot, and the weak-point button.
 
 ## Wave preview, gold thief and first-run tutorial
@@ -116,6 +116,32 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 - **Wave preview** (`src/79-extras.js`): between waves, chips under the wave counter show what is coming (codex portrait once seen, otherwise the name, plus a count; red border = boss, blue = flyer, grey = armoured). Hover for its trait.
 - **Gold thief**: from wave 2, now and then a golden rat dashes down the road. Catch it for a pile of gold; if it escapes it steals some gold (never a life).
 - **Tutorial**: in learning mode, an arrow points once at each control as it becomes useful: a pad, the quick bar, the wave call, upgrading, the boss weak point and an ultimate. Resetting progress replays it.
+
+## Features revealed floor by floor, intro cards and materials
+
+- **One new thing per floor** (`FEAT` in `src/89m-materials.js`): floors 1-2 are plain; 3 two lands, the bridge gate and rune pads; 4 floods (pump) and mud; 5 nests; 6 tunnels; 7 ice; 8 darkness with lamp posts (Gloomwood); 9 and later, night can fall on other lands. Dev mode shows everything everywhere.
+- **Intro cards**: the first time a student meets a feature, a short card explains it (the game pauses until "Got it").
+- **Darkness is strict**: towers can't hit monsters that no light reaches. Lit lamp posts give nearby towers +10% attack speed.
+- **Floods weaken instead of stopping**: towers in water attack 30% slower, fire towers do half damage and shock towers 25% more.
+- **Materials (素材)**: bosses (core + crystal), elites and heavy monsters drop iron ore, arcane crystal and boss cores; click the bubble to pick one up. Level 5 needs iron ore (strong towers also a crystal), level 6 needs a crystal and a boss core, and strong towers (observatory, hawk's nest, prism, glaive, ballista, sapper, alchemy) need iron ore for level 4. Materials last for the run.
+
+## Two-land maps and map machines
+
+- **Two lands, one bridge** (`src/31-terrain.js`): on two-land maps (Frostfire Rift, Oasis Verge, Winter's Edge) the board splits into the land nearer the first half of the road and the land nearer the second half. A deep gorge (lava, sea water or an icy river at the bottom) runs between them, and the road crosses it once on a long bridge. Each land has its own colours, dressing, element bonus and hazard.
+- **Map machines** (`src/89-machines.js`), switched on by answering a question (nothing to build):
+  - **Lamp posts (烽燈)**: light a wide circle for 90 s; in the dark, lit monsters can be seen and hit in full, lit monsters take +12% damage, and wraiths lose their ghost form. They replace the lantern tower.
+  - **Pump (抽水機)**: on some lands the low ground floods and the towers standing in it stop. Run the pump to drain it at once and keep it dry for a minute.
+  - **Bridge gate (閘門)**: on two-land maps, drop the gate to hold monsters at the bridge for 8 s (45 s cooldown).
+  - Each machine shows a small button over it on the map; the AI commander uses them in demo mode.
+
+## Changing world, beacon growth and the lobby montage
+
+- **Weather you can see** (`src/86-world.js`): each kind changes the light, colour and haze, and lasts 1.5-2.5 minutes. Night is a weather in several lands, and the Bone Lich, spider queen, warden and mummy king cast a 12-second eclipse; both make any land dark, so lanterns matter everywhere.
+- **Terrain**: tunnels (monsters can't be seen or hit under the rock), mud (slower) and ice (faster) stretches of road, a nest beside the road that releases monsters partway along, and three rune pads per map (+20% damage, +15% range, +15% attack speed for the tower built on them).
+- **Two more two-land maps** (`src/87-lands2.js`): Oasis Verge (sand / marsh) and Winter's Edge (spring / snow); every split map now shows its seam (a lava crack, a rock ridge, a snow line). The dungeon is 13 floors, always in the same order; students open floors by reaching them (dev mode opens all).
+- **Grow the beacon (烽火育成)** (`src/88-beacon.js`): the beacon fires at monsters near it. Embers come from right answers (+1), waves (+3) and floors (+10); the lobby's beacon drawer spends them on six skills (bolt, nova on N, lives, tower aura, starting gold, light).
+- **Gameplay montage**: `media/montage.webm` (37 s, VP8, 960x540). It was tried as the lobby background but looked too soft full screen, so the lobby shows the live battlefield (`LOBBY_REEL = false` in `src/74-quiz.js` turns it back on). It was recorded in dev mode with `window.__rec` (frame by frame with WebCodecs) and packed by `tools/mux_montage.py`. The server serves `/media/*` with byte ranges.
+- **Questions**: 226 more original questions written from the workbook chapter list (`tools/workbook_questions.py` → `data/questions-extra2.json`); the bank is now 632.
 
 ## Testing: all floors open and dev mode
 

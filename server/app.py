@@ -184,6 +184,40 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
+    # Lobby media (the gameplay montage): plain files from <root>/media, with byte ranges for <video>.
+    MEDIA = {'.webm': 'video/webm', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png'}
+
+    def media(self, name):
+        ext = os.path.splitext(name)[1].lower()
+        if not re.fullmatch(r'[A-Za-z0-9_-]{1,40}\.[a-z0-9]{2,4}', name) or ext not in self.MEDIA:
+            return self.err(404, 'not_found')
+        path = os.path.join(ROOT, 'media', name)
+        try:
+            size = os.path.getsize(path)
+            f = open(path, 'rb')
+        except OSError:
+            return self.err(404, 'not_found')
+        with f:
+            start, end, code = 0, size - 1, 200
+            m = re.fullmatch(r'bytes=(\d*)-(\d*)', self.headers.get('Range') or '')
+            if m and (m.group(1) or m.group(2)):
+                if m.group(1):
+                    start = int(m.group(1)); end = min(size - 1, int(m.group(2))) if m.group(2) else size - 1
+                else:
+                    start = max(0, size - int(m.group(2)))
+                if start > end or start >= size:
+                    self.send_response(416); self.send_header('Content-Range', 'bytes */%d' % size); self.end_headers(); return
+                code = 206
+            f.seek(start); body = f.read(end - start + 1)
+        self.send_response(code)
+        self.send_header('Content-Type', self.MEDIA[ext]); self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Length', str(len(body))); self.send_header('Cache-Control', 'public, max-age=3600')
+        if code == 206:
+            self.send_header('Content-Range', 'bytes %d-%d/%d' % (start, end, size))
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(body)
+
     def do_GET(self):
         u = urlparse(self.path)
         if u.path in ('/', '/index.html'):
@@ -192,6 +226,8 @@ class H(http.server.BaseHTTPRequestHandler):
                     return self.send(200, f.read(), 'text/html; charset=utf-8')
             except OSError:
                 return self.err(500, 'no_build')
+        if u.path.startswith('/media/'):
+            return self.media(u.path[7:])
         if not u.path.startswith('/api/'):
             return self.err(404, 'not_found')
         ep = u.path[5:]

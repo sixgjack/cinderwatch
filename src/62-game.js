@@ -46,6 +46,7 @@ function startWave() {
   UI.banner(QZ.L('第 ' + waveNumber() + ' 波', 'Wave ' + waveNumber()) + (G.bossWave ? ' · ' + QZ.mname(bossType()) : ''), G.bossWave ? 3.6 : 2.2, G.bossWave);
 }
 function endWave() {
+  BEACON.earn(3, G.B.beacon);
   const l = G.waveLeaks;
   if (l === 0) G.press *= 1.17; else if (l >= 6) G.press *= .8; else if (l >= 3) G.press *= .9;
   if (G.lives <= 6) G.press *= .9;
@@ -91,8 +92,8 @@ function buildTower(pad, kind, byPlayer) {
   const t = new Tower(pad, kind, G.B.pads.indexOf(pad)); G.towers.push(t); UI.ping(pad.x, pad.y, pad.z, byPlayer); if (byPlayer) CODEX.built(kind); return t;
 }
 function upgradeTower(t, byPlayer) {
-  if (!t || t.lvl >= TOWER_MAX || t.state !== 'active' || G.phase !== 'play') return false; const c = tcost(t.kind, t.lvl + 1); if (G.gold < c) return false;
-  G.gold -= c; UI.goldShown = Math.min(UI.goldShown, G.gold); t.upgrade(); UI.ping(t.x, t.y, t.z, byPlayer); return true;
+  if (!t || t.lvl >= TOWER_MAX || t.state !== 'active' || G.phase !== 'play') return false; const c = tcost(t.kind, t.lvl + 1), mn = matNeed(t.kind, t.lvl + 1); if (G.gold < c || !matOK(mn)) return false;
+  matPay(mn); G.gold -= c; UI.goldShown = Math.min(UI.goldShown, G.gold); t.upgrade(); UI.ping(t.x, t.y, t.z, byPlayer); return true;
 }
 function sellTower(t) {
   if (!t || !t.alive || G.phase !== 'play') return false; const refund = Math.round(t.spent * .6);
@@ -129,7 +130,7 @@ function aiThink(dt) {
   }
   aiExtraOpts(opts, towers, empty, N);
   for (const t of towers) {
-    if (t.state !== 'active' || t.lvl >= TOWER_MAX) continue;
+    if (t.state !== 'active' || t.lvl >= TOWER_MAX || !matOK(matNeed(t.kind, t.lvl + 1))) continue;
     const c = tcost(t.kind, t.lvl + 1), use = sat(t.recent / 60);
     let sc = (.5 + use * .9 + (t.lvl === 0 ? .12 : 0)) * (N >= 4 ? 1.25 : .7) * (empty.length === 0 ? 1.6 : 1) * (110 / c);
     if (t.kind === 'archer') sc *= 1 + air * .06; if (t.kind === 'spire') sc *= 1 + armor * .05;
@@ -150,7 +151,7 @@ function aiThink(dt) {
 
 function setPhase(p) {
   G.phase = p; G.phaseT = 0;
-  if (p === 'clear') { RUN.draftDue = 'boss'; G.advance = true; UI.banner(QZ.L('守住關口了！', 'The pass holds'), 3.2, false); UI.closeMenu(); }
+  if (p === 'clear') { BEACON.earn(10, G.B.beacon); RUN.draftDue = 'boss'; G.advance = true; UI.banner(QZ.L('守住關口了！', 'The pass holds'), 3.2, false); UI.closeMenu(); }
   if (p === 'defeat') { UI.banner(QZ.L('烽火熄滅了', 'The beacon is out'), 4.2, true); UI.closeMenu(); sfx('beaconOut', G.B.beacon.x, G.B.beacon.z, 1.2); fxEmbers(G.B.beacon.x, G.B.beacon.y, G.B.beacon.z, 60, .8); for (let i = 0; i < 14; i++) fxSmoke(G.B.beacon.x + rr(-.4, .4), G.B.beacon.y + rr(0, 1), G.B.beacon.z + rr(-.4, .4), rr(-.3, .3), rr(.8, 2), rr(-.3, .3), rr(2, 4), 1, 2, .2, .2, .22, .6, { drag: .5, rise: .2 }); }
   if (p === 'crumble') startCrumble();
   if (p === 'rise') startRise();
@@ -211,7 +212,7 @@ function activateBoard(B, lit) {
 function beginBattle(first) {
   const B = G.B;
   runNewBoard();
-  G.lives = G.maxLives; G.gold = 300 + 80 * G.level + (B.bio.dark ? 60 : 0); G.bountyMul = 1 + .18 * G.level; G.dmgMul = 1.55 + .2 * G.level; G.press = lerp(G.press, 1, .5); UI.goldShown = G.gold; G.k = 0; G.leaks = 0; G.leakTypes = {}; G.spawning = false; G.bossWave = false; G.nextIn = first ? .9 : 1.6; G.queue = []; AI.think = .15; AI.wait = 0;
+  G.lives = G.maxLives; G.gold = 300 + 80 * G.level + (B.bio.dark ? 60 : 0) + BEACON.gold(); G.bountyMul = 1 + .18 * G.level; G.dmgMul = 1.55 + .2 * G.level; G.press = lerp(G.press, 1, .5); UI.goldShown = G.gold; G.k = 0; G.leaks = 0; G.leakTypes = {}; G.spawning = false; G.bossWave = false; G.nextIn = first ? .9 : 1.6; G.queue = []; AI.think = .15; AI.wait = 0;
   const n = 4 + Math.min(3, G.level);
   for (let i = 0; i < n; i++) spawnMonster(i === n - 1 && G.level > 0 ? 'knight' : 'skel', { s: B.cave.s + 2.2 + i * 1.15, lat: rr(-.7, .7), hpMul: 1 + .22 * G.level });
   G.phase = 'play'; G.phaseT = 0;

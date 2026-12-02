@@ -40,6 +40,13 @@ void main(){
   });
 }
 
+// Two-land maps: the board splits into the land nearer the first half of the road and the land nearer
+// the second half. The border between them meets the road only once, where a bridge crosses the gorge.
+const CHW = 2.4, CHD = -6.5;
+function pickCross(n, ci0) {
+  for (const f of [.5, .46, .54, .42, .58, .38, .62]) { const i = Math.round(f * (n - 1)); if (Math.abs(i - ci0) * PATH_STEP >= 8) return i; }
+  return Math.round(.5 * (n - 1));
+}
 function buildBoard(seed, index) {
   let lay = null, ls = seed;
   while (!lay) { lay = genLayout(ls); ls += 101; }
@@ -70,10 +77,13 @@ function buildBoard(seed, index) {
   { const need = Math.max(.4, wlc + 1.0 - py[ci0]); for (let i = 0; i < n; i++) py[i] += need * smooth(3.6, .7, Math.abs(i - ci0) * PATH_STEP); }
   const keepY = py[n - 1];
 
-  const DN = 145, DS = .25, dRoad = new Float32Array(DN * DN), iRoad = new Uint16Array(DN * DN), dStr = new Float32Array(DN * DN), iStr = new Uint16Array(DN * DN);
+  const icC = bio.split ? pickCross(n, ci0) : -1;
+  const DN = 145, DS = .25, dRoad = new Float32Array(DN * DN), iRoad = new Uint16Array(DN * DN), dStr = new Float32Array(DN * DN), iStr = new Uint16Array(DN * DN), dCh = icC >= 0 ? new Float32Array(DN * DN) : null;
   for (let j = 0; j < DN; j++) for (let i = 0; i < DN; i++) {
     const x = -BH + i * DS, z = -BH + j * DS; let b = 1e9, bi = 0;
-    for (let k = 0; k < n; k++) { const dx = px[k] - x, dz = pz[k] - z, d = dx * dx + dz * dz; if (d < b) { b = d; bi = k; } }
+    let bA = 1e9, bB = 1e9;
+    for (let k = 0; k < n; k++) { const dx = px[k] - x, dz = pz[k] - z, d = dx * dx + dz * dz; if (d < b) { b = d; bi = k; } if (dCh) { if (k < icC) { if (d < bA) bA = d; } else if (d < bB) bB = d; } }
+    if (dCh) dCh[j * DN + i] = (Math.sqrt(bA) - Math.sqrt(bB)) / 2;
     dRoad[j * DN + i] = Math.sqrt(b); iRoad[j * DN + i] = bi; b = 1e9; bi = 0;
     for (let k = 0; k < sn; k++) { const dx = SP[k][0] - x, dz = SP[k][1] - z, d = dx * dx + dz * dz; if (d < b) { b = d; bi = k; } }
     dStr[j * DN + i] = Math.sqrt(b); iStr[j * DN + i] = bi;
@@ -86,6 +96,12 @@ function buildBoard(seed, index) {
 
   const pads = lay.pads.map(p => ({ x: p.x, z: p.z, s: p.s, cov: p.cov, y: 0 }));
   for (const p of pads) p.y0 = py[clamp(Math.round(p.s / PATH_STEP), 0, n - 1)] + .05;
+  // Two-land maps: a gorge splits the board into two lands, crossed by the road once on a bridge.
+  const CH = icC >= 0 ? { i: icC, ox: px[icC], oz: pz[icC], nx: tx[icC], nz: tz[icC] } : null;
+  const chD = CH ? (x, z) => dfAt(dCh, x, z) : null;
+  // How far the gorge may cut here: fully at the bridge, and elsewhere only where it keeps clear of the road.
+  const chCut = (x, z) => { let c = Math.hypot(x - CH.ox, z - CH.oz) < CHW + 2.6 ? 1 : smooth(ROAD_HALF + .5, ROAD_HALF + 1.7, dfAt(dRoad, x, z)); for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < 3) c *= smooth(1.9, 3, d); } return c; };
+  if (CH) for (let k = pads.length - 1; k >= 0; k--) if (Math.abs(chD(pads[k].x, pads[k].z)) < .8 && Math.hypot(pads[k].x - CH.ox, pads[k].z - CH.oz) < CHW + 4) pads.splice(k, 1);
 
   const ponds = [];
   for (let t = 0; t < 700 && ponds.length < bio.ponds; t++) {
@@ -120,6 +136,7 @@ function buildBoard(seed, index) {
     c = Math.max(c, c2) + 1.5 * smooth(11, 1, Math.hypot(x + BH, z + BH)) * smooth(7, 2.5, Math.min(x + BH, z + BH));
     if (c > .02) { const v = c / 1.2, f = Math.floor(v); c = (f + smooth(.45, .9, v - f)) * 1.2; }
     if (x < -12.2) c *= 1 - smooth(2.6, 1.6, Math.abs(z - zc)) * smooth(-12.2, -13.2, x);
+    if (CH) { const d = Math.abs(chD(x, z)); if (d < CHW + 1.3) { const k = smooth(CHW + 1.3, CHW - .2, d) * chCut(x, z); h = lerp(h + c, CHD, k); c = 0; if (k > .05) { _cl = 1; return h; } } }
     _cl = c; return h + c;
   };
 
@@ -143,7 +160,7 @@ function buildBoard(seed, index) {
   };
   const COL2 = bio.split && bio.col2 ? Object.fromEntries(Object.entries(bio.col2).map(([k, v]) => [k, C(v)])) : null;
   const tcol = (x, z, ny, cl) => {
-    const P = COL2 ? splitPal(COL, Object.assign({}, COL, COL2), x) : COL;
+    const P = COL2 ? splitPal(COL, Object.assign({}, COL, COL2), chD ? smooth(-1.5, 1.5, chD(x, z)) : splitK(x)) : COL;
     const n1 = fbm(x * .3 + sd, z * .3, 3, 2), n2 = h2(Math.floor(x * 2 + 99), Math.floor(z * 2 + 99), sd + 2);
     if (cl > .5 || ny < .8) {
       let c = mixC(P.stoneD, P.stone, n1 * .9 + .1); if (ny > .93 && n1 > .5) c = mixC(c, P.grassD, .4);
@@ -218,7 +235,7 @@ function buildBoard(seed, index) {
   const roadVert = (i, k, ext) => {
     const off = OFF[k], s = i * PATH_STEP, wj = Math.abs(off) > 1.3 ? 1 + (fbm(s * .5, k, sd + 20, 2) - .5) * .28 : 1;
     const ii = clamp(i, 0, n - 1), x = px[ii] + tx[ii] * ext - tz[ii] * off * wj, z = pz[ii] + tz[ii] * ext + tx[ii] * off * wj;
-    const onBridge = Math.abs(i - ci0) * PATH_STEP < 3.0;
+    const onBridge = Math.abs(i - ci0) * PATH_STEP < 3.0 || (CH && Math.abs(i - CH.i) * PATH_STEP < CHW + 1.8);
     let y = py[ii] + .035 * (1 - (off / 1.25) * (off / 1.25));
     const nz = fbm(x * .45, z * .45, sd + 21, 2);
     let c = mulC(COL.road, .78 + .42 * nz), rough = .6;
@@ -295,6 +312,7 @@ function buildBoard(seed, index) {
       sv.push([x, swl[u], z, -dz / l * w, dx / l * w, u * .5, w]);
     }
     for (let u = 0; u < sv.length - 1; u++) {
+      if (CH && (Math.abs(chD(sv[u][0], sv[u][2])) < CHW + .9 || Math.abs(chD(sv[u + 1][0], sv[u + 1][2])) < CHW + .9)) continue;
       const a = sv[u], b = sv[u + 1], S = chunkAt((a[0] + b[0]) / 2, (a[2] + b[2]) / 2).water;
       const q = [[a[0] - a[3], a[1], a[2] - a[4], -a[6], a[5]], [a[0] + a[3], a[1], a[2] + a[4], a[6], a[5]], [b[0] + b[3], b[1], b[2] + b[4], b[6], b[5]], [b[0] - b[3], b[1], b[2] - b[4], -b[6], b[5]]];
       for (const k of [0, 1, 2, 0, 2, 3]) waterV(S, q[k][0], q[k][1], q[k][2], q[k][3], q[k][4], 1.25, .24);
@@ -318,7 +336,7 @@ function buildBoard(seed, index) {
 
   const B = {
     seed, index, lay, L, n, px, pz, py, tx, tz, pads, kx, zc, keepY, heightAt, hAt, chunks, structs, fires, glows, chunkAt, rng, sd, bio, ponds, env: [],
-    dRoadAt: (x, z) => dfAt(dRoad, x, z), dStrAt: (x, z) => dfAt(dStr, x, z), cross: lay.cross, ci0, wlc, swl, SP, fallAt, mirrored: (index % 2) === 1,
+    chasm: CH, chD, chCut, inGorge: CH ? (x, z, m = 0) => Math.abs(chD(x, z)) < CHW + 1.3 + m && chCut(x, z) > .15 : () => false, dRoadAt: (x, z) => dfAt(dRoad, x, z), dStrAt: (x, z) => dfAt(dStr, x, z), cross: lay.cross, ci0, wlc, swl, SP, fallAt, mirrored: (index % 2) === 1,
     put(T, x, z, o = {}) { const y = o.y === undefined ? heightAt(x, z) + (o.dy || 0) : o.y; chunkAt(x, z).soup.merge(T, { p: [x, y, z], ry: o.ry || 0, r: o.r, s: o.s, tint: o.tint, ao: o.ao === undefined ? [0, .55, .6] : o.ao }); },
   };
   buildBridge(B); buildPads(B); buildKeep(B); buildCave(B); scatterProps(B);

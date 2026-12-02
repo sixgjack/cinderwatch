@@ -49,7 +49,7 @@ const QZ = (() => {
   const DEFAULT_LOAD = ['archer', 'bombard', 'spire', 'guard', 'frost', 'ballista'];
   const SLOTS = 6;
   const DIFF = { 1: ['易', 'Easy'], 2: ['中', 'Medium'], 3: ['難', 'Hard'] };
-  const LANDZH = { gloom: '幽影森林', deep: '地底礦坑', rift: '冰火裂谷', ashen: '灰燼山口', frost: '霜落之地', fen: '迷霧沼澤', ember: '焦土裂谷', dunes: '暮色台地', crystal: '晶光深淵', storm: '雷鳴峭壁', verdant: '荊棘遺林' };
+  const LANDZH = { oasis: '沙海綠洲', thaw: '冬春之境', gloom: '幽影森林', deep: '地底礦坑', rift: '冰火裂谷', ashen: '灰燼山口', frost: '霜落之地', fen: '迷霧沼澤', ember: '焦土裂谷', dunes: '暮色台地', crystal: '晶光深淵', storm: '雷鳴峭壁', verdant: '荊棘遺林' };
   // Codex text: [Chinese name, Chinese note, English note]. English names come from MON / ELITE.
   const MZH = {
     skel: ['骷髏兵', '最常見的雜兵，數量多，有些會拿著火把。', 'The common foot soldier. Many come, and some carry torches.'],
@@ -94,7 +94,7 @@ const QZ = (() => {
   const EZH = { shield: ['護盾', '先由護盾吸收頭幾下傷害。'], swift: ['迅捷', '比同類快得多。'], regen: ['再生', '沒有被攻擊時迅速回血。'], warded: ['抗性', '不會被減速，也不會被點燃。'], vengeful: ['復仇', '死時令附近的塔暈眩。'] };
   const KEY = 'cinderwatch.learn.v1';
   const RANKS = [[0, '見習哨兵', 'Recruit'], [10, '烽火守衛', 'Beacon guard'], [25, '城牆弓手', 'Wall archer'], [45, '守城隊長', 'Captain'], [70, '烽火統領', 'Commander'], [120, '燼守大師', 'Cinder master'], [200, '傳奇守護者', 'Legend']];
-  const SWATCH = { gloom: ['#0c1018', '#6a8acf'], deep: ['#1a1410', '#d8902a'], rift: ['#3a1a12', '#bfe4ff'], ashen: ['#5a3a2c', '#c9683a'], frost: ['#3b5670', '#cfe6f6'], fen: ['#2c4436', '#7fae86'], ember: ['#3a1a12', '#ff6a2a'], dunes: ['#5c4026', '#e8b46a'], crystal: ['#2e2450', '#b89cff'], storm: ['#262c3c', '#8fa6d0'], verdant: ['#22381c', '#86c55a'] };
+  const SWATCH = { oasis: ['#5c4026', '#7fae86'], thaw: ['#22381c', '#d8ecf8'], gloom: ['#0c1018', '#6a8acf'], deep: ['#1a1410', '#d8902a'], rift: ['#3a1a12', '#bfe4ff'], ashen: ['#5a3a2c', '#c9683a'], frost: ['#3b5670', '#cfe6f6'], fen: ['#2c4436', '#7fae86'], ember: ['#3a1a12', '#ff6a2a'], dunes: ['#5c4026', '#e8b46a'], crystal: ['#2e2450', '#b89cff'], storm: ['#262c3c', '#8fa6d0'], verdant: ['#22381c', '#86c55a'] };
   const S = { lang: 'zh', topics: TOPICS.map(t => t[0]), stats: {}, seq: 0, total: 0, right: 0, loadout: DEFAULT_LOAD.slice(), name: '', bestStreak: 0, bestWave: 0, bestFloor: 0, set: { shake: true, lite: false } };
   const Q = { on: false, mode: 'normal', want: null, drawer: null, floorSel: 0, cxTab: 'm', cxSel: null, freshT: 0, freshList: [], resetArm: false, lroot: null, view: null, cur: null, pending: null, recent: [], run: null, root: null, card: null, defeatShown: false, lockT: 0, choices: null, toast: null, toastEl: null, toastT: 0 };
   const newRun = () => ({ asked: 0, right: 0, streak: 0, bestStreak: 0, gold: 0, wrong: [] });
@@ -286,6 +286,7 @@ const QZ = (() => {
     else if (a === 'again') { Q.run = newRun(); LB.newRun(); hide(); }
     else if (a === 'boon') pickBoon(+el.dataset.i);
     else if (a === 'tw') toggleTower(el.dataset.k);
+    else if (a === 'bup') { if (BEACON.buy(el.dataset.k)) { sfx('coin', CAM.x, CAM.z, .9, 1); fxUnlock(); } else sfx('uiDeny', CAM.x, CAM.z, .5); renderLobby(); refocus('[data-act=bup][data-k="' + el.dataset.k + '"]'); }
   }
   function refocus(sel) { renderLobby(); const b = Q.lroot.querySelector(sel); if (b) b.focus({ preventScroll: true }); }
   function audioUnlock() { if (!AU.ready) AU.unlock(); }
@@ -323,7 +324,7 @@ const QZ = (() => {
     c.done = true; c.ok = ok; c.resp = resp; Q.pending = null; S.seq++;
     const st = S.stats[q.id] || (S.stats[q.id] = { a: 0, c: 0 }); st.a++; st.n = S.seq; if (ok) { st.c++; st.w = false; } else st.w = true;
     S.total++; r.asked++; Q.recent.push(q.id); if (Q.recent.length > 60) Q.recent.shift();
-    if (ok) { S.right++; if (!OPEN_ALL) for (const k in UNLOCK) if (UNLOCK[k] === S.right && Q.on) Q.toast = '<b>' + esc(L('新塔解鎖：' + TNAME[k][0] + '！', 'New tower unlocked: ' + TOWER[k].name + '!')) + '</b><span>' + esc(L('按 Q 把它加入出戰塔。', 'Press Q to add it to your loadout.')) + '</span>'; r.right++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); S.bestStreak = Math.max(S.bestStreak, r.streak); if (!OPEN_ALL && Object.values(UNLOCK).includes(S.right)) fxUnlock(); c.bonus = bonusFor(q, r.streak); sfx('coin', CAM.x, CAM.z, .9, 1); }
+    if (ok) { S.right++; BEACON.earn(1); if (!OPEN_ALL) for (const k in UNLOCK) if (UNLOCK[k] === S.right && Q.on) Q.toast = '<b>' + esc(L('新塔解鎖：' + TNAME[k][0] + '！', 'New tower unlocked: ' + TOWER[k].name + '!')) + '</b><span>' + esc(L('按 Q 把它加入出戰塔。', 'Press Q to add it to your loadout.')) + '</span>'; r.right++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); S.bestStreak = Math.max(S.bestStreak, r.streak); if (!OPEN_ALL && Object.values(UNLOCK).includes(S.right)) fxUnlock(); c.bonus = bonusFor(q, r.streak); sfx('coin', CAM.x, CAM.z, .9, 1); }
     else { r.streak = 0; r.wrong.push(q.id); sfx('uiDeny', CAM.x, CAM.z, .8); }
     save(); render();
   }
@@ -357,7 +358,7 @@ const QZ = (() => {
   const isUnlocked = k => OPEN_ALL || !!HASH.demo || HASH.unlock === 'all' || !UNLOCK[k] || S.right >= UNLOCK[k];
   // The six towers on the quick bar (keys 1-6), topped up with the defaults.
   function loadout() {
-    const out = S.loadout.filter(k => TOWER[k] && isUnlocked(k)).slice(0, SLOTS);
+    const out = S.loadout.filter(k => TOWER[k] && ALL_KINDS.includes(k) && isUnlocked(k)).slice(0, SLOTS);
     for (const k of DEFAULT_LOAD.concat(ALL_KINDS)) if (out.length < SLOTS && !out.includes(k) && isUnlocked(k)) out.push(k);
     return out;
   }
@@ -429,12 +430,13 @@ const QZ = (() => {
   const landIdx = key => Math.max(0, BIOMES.findIndex(b => b.key === key));
   // The lobby's route panel only previews floors; every run starts on floor 1.
   function stepFloor(d) { const n = DUNGEON.length; Q.floorSel = (Q.floorSel + d + n) % n; sfx('uiClick', CAM.x, CAM.z, .6); }
-  // Testing: every floor is open and a run can start from any of them (such runs skip the leaderboard).
-  const OPEN_LANDS = true;
-  const floorOpen = i => OPEN_LANDS || i < Math.max(1, S.bestFloor);
+  // Students unlock floors in order by reaching them. In dev mode (#dev=1) every floor is open and a
+  // run can start from any of them (such runs skip the leaderboard).
+  const openLands = () => DEV.on;
+  const floorOpen = i => openLands() || i < Math.max(1, S.bestFloor);
   function startGame(mode) {
     if (mode === 'review' && !dueCount()) return;
-    const f0 = OPEN_LANDS ? Q.floorSel : 0, key = DUNGEON[f0];
+    const f0 = openLands() ? Q.floorSel : 0, key = DUNGEON[f0];
     Q.on = true; Q.mode = mode; Q.run = newRun(); Q.run.start = f0; Q.wantLevel = f0; LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
     UI.setManual(true); UI.titleT = 0; hide(); sfx('horn', CAM.x, CAM.z, .8);
     if (f0 === 0 && G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) freshBattle();
@@ -469,7 +471,7 @@ const QZ = (() => {
     return h + '</ul>';
   }
   function resetProgress() {
-    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); ACH.reset(); TUT.reset(); Q.cxSel = null; Q.floorSel = 0;
+    S.stats = {}; S.seq = 0; S.total = 0; S.right = 0; S.bestStreak = 0; S.bestWave = 0; S.bestFloor = 0; S.loadout = DEFAULT_LOAD.slice(); S.name = LB.player ? LB.player.name : ''; CODEX.reset(); ACH.reset(); TUT.reset(); INTRO.reset(); Q.cxSel = null; Q.floorSel = 0;
     Q.recent.length = 0; Q.resetArm = false; save(); renderLobby();
   }
   function rankOf(n) { let i = 0; while (i + 1 < RANKS.length && n >= RANKS[i + 1][0]) i++; return i; }
@@ -501,6 +503,7 @@ const QZ = (() => {
   }
   // A tiny pixel landscape for each land: sky, ridges, ground, the beacon, and the land's own touch.
   const SCENE = {
+    oasis: ['#2a1828', '#c88a5a', '#8a5a3a', '#e8b46a', '#7fd090'], thaw: ['#0e1626', '#3b5670', '#2a4a22', '#4a7a34', '#ffffff'],
     gloom: ['#020306', '#0a1018', '#101820', '#16222a', '#9ab8ff'], deep: ['#000000', '#120e0a', '#2a2018', '#3a2e22', '#ffb050'], rift: ['#140c12', '#3a2a3a', '#4a3a4a', '#5a4040', '#bfe4ff'],
     ashen: ['#1a1016', '#4a2a24', '#3a2a26', '#6a4a3a', '#ff8a3c'], frost: ['#0e1626', '#3b5670', '#7a9ab8', '#d8ecf8', '#ffffff'],
     fen: ['#0c1612', '#2c4436', '#2a3a30', '#4a6a4e', '#a8d8b0'], ember: ['#140806', '#3a1a12', '#2a120c', '#4a1e12', '#ff6a2a'],
@@ -523,6 +526,8 @@ const QZ = (() => {
     if (key === 'fen') { c.globalAlpha = .35; c.fillRect(0, 17, W, 2); c.globalAlpha = 1; }
     if (key === 'gloom') { c.fillStyle = '#ff5040'; for (const [x, y] of [[8, 20], [10, 20], [38, 21], [40, 21]]) c.fillRect(x, y, 1, 1); c.fillStyle = '#05080a'; for (const x of [3, 14, 33, 44]) { c.fillRect(x, 10, 2, 11); c.fillRect(x - 3, 8, 8, 4); } }
     if (key === 'deep') { c.fillStyle = '#5a3a1c'; for (const x of [6, 36]) { c.fillRect(x, 11, 1, 10); c.fillRect(x + 7, 11, 1, 10); c.fillRect(x, 11, 8, 1); } c.fillStyle = P[4]; c.fillRect(9, 13, 2, 2); c.fillRect(39, 13, 2, 2); }
+    if (key === 'oasis') { c.fillStyle = '#3a8a4a'; for (let x = 28; x < W; x++) c.fillRect(x, 20 + Math.round(Math.sin(x * .2) * .8), 1, 1); c.fillStyle = '#2a6a3a'; for (const x of [34, 41]) { c.fillRect(x, 14, 1, 6); c.fillRect(x - 2, 13, 5, 2); } }
+    if (key === 'thaw') { c.fillStyle = '#ffffff'; for (let x = 26; x < W; x++) c.fillRect(x, 19 + Math.round(Math.sin(x * .13) * 1.2), 1, 1); c.fillStyle = '#5a9a3a'; for (const x of [6, 13]) { c.fillRect(x - 2, 14, 5, 4); c.fillRect(x, 18, 1, 3); } }
     if (key === 'rift') { c.fillStyle = '#d8ecf8'; for (let x = 26; x < W; x++) c.fillRect(x, 19 + Math.round(Math.sin(x * .13) * 1.2), 1, 1); c.fillStyle = '#ff6a2a'; for (let x = 0; x < 22; x++) c.fillRect(x, 22 + Math.round(Math.sin(x * .3) * .8), 1, 1); }
     if (key === 'frost' || key === 'ashen' || key === 'storm') for (let i = 0; i < 14; i++) { c.globalAlpha = key === 'storm' ? .5 : .85; c.fillRect(Math.floor(rnd2() * W), Math.floor(rnd2() * 18), 1, key === 'storm' ? 2 : 1); c.globalAlpha = 1; }
     c.fillStyle = '#14100c'; c.fillRect(21, 12, 6, 9); c.fillRect(20, 11, 8, 2); c.fillRect(20, 9, 2, 2); c.fillRect(26, 9, 2, 2);
@@ -596,8 +601,9 @@ const QZ = (() => {
     const Qm = [' #### ', '##  ##', '    ##', '   ## ', '  ##  ', '  ##  ', '      ', '  ##  '];
     Qm.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { c.fillStyle = y === 0 || Qm[y - 1][x] !== '#' ? '#b8a8c0' : '#7a6a84'; c.fillRect(21 + x, 7 + y * 1.5 | 0, 1, 2); } }));
   }
-  const DRAWER = { codex: ['圖鑑', 'Codex'], towers: ['出戰塔', 'Towers'], topics: ['課題', 'Topics'], how: ['玩法', 'How to play'], set: ['設定', 'Settings'], board: ['排行榜', 'Leaderboard'], player: ['玩家名字', 'Player name'], ach: ['成就', 'Achievements'] };
+  const DRAWER = { codex: ['圖鑑', 'Codex'], towers: ['出戰塔', 'Towers'], topics: ['課題', 'Topics'], how: ['玩法', 'How to play'], set: ['設定', 'Settings'], board: ['排行榜', 'Leaderboard'], player: ['玩家名字', 'Player name'], ach: ['成就', 'Achievements'], beacon: ['烽火育成', 'Grow the beacon'] };
   function drawerBody(t) {
+    if (t === 'beacon') return beaconHTML(L, esc);
     if (t === 'topics') {
       let h = '<p class="lb-note">' + L('只會出已勾選課題的題目（至少選一個）。橫條是你在該課題答對過的比例。', 'Questions come only from the ticked topics (at least one). Each bar is how much of that topic you have got right.') + '</p><div class="lb-topics">';
       for (const [k, code, zh, codeEn, en] of TOPICS) {
@@ -623,7 +629,10 @@ const QZ = (() => {
         li(L('天氣與災害', 'Weather and hazards'), L('每個地區有自己的天氣：下雨令電系塔（風暴尖塔、雷鳴鐘樓）更強、火系塔更弱；下雪幫冰系；熱浪幫火系；濃霧和沙暴令射程變短。每個地區還有自己的災害，例如山泥傾瀉、沼澤吞噬、古樹倒塌，會先發出警告；第 4 級或以上的塔只會失效，不會被摧毀。', 'Every land has its own weather: rain makes shock towers (storm spire, thunder bell) stronger and fire towers weaker; snow helps ice; heat helps fire; fog and sandstorms shorten range. Each land also has a hazard, such as a rockslide, a sinkhole or a falling tree, with a warning first. Towers of level 4 or more are only knocked out, not destroyed.')) +
         li(L('元素反應', 'Reactions'), L('兩種元素先後擊中同一怪物：雨中電＝導電、冰後火＝融化、火後冰＝蒸氣爆、冰後鋼＝碎冰、火後風＝火旋風、毒後火＝毒爆。', 'Two elements on one monster: rain+shock = conduct, ice then fire = melt, fire then ice = steam, ice then steel = shatter, fire then wind = firestorm, poison then fire = toxic blast.')) +
         li(L('絕技與弱點', 'Ultimates, weak points'), L('第 6 級塔：升級鍵變成絕技（U）。首領出現：按骷髏鍵（B）答題，暴露弱點。', 'Level-6 towers: the upgrade button becomes an ultimate (U). Bosses: press the skull (B) and answer to expose a weak point.')) +
-        li(L('黑暗與明燈', 'Dark lands'), L('幽影森林和地底礦坑很暗：看不見的怪物傷害 -35%，塔也會先打照亮了的。建明燈塔。', 'Gloomwood and Hollow Deep are dark: unseen monsters take 35% less damage and towers aim at lit ones first. Build lanterns.')) +
+        li(L('地圖機關', 'Map machines'), L('地圖機關從第 3 層起逐一出現，第一次遇到時會有說明。洪水令淹水的塔變弱：開動抽水機。橋上可以放下閘門。較深的樓層會有黑暗：塔只打得到燈光下的怪物，點擊烽燈並答題。', 'Map machines appear one by one from floor 3, with a card the first time. Floods weaken towers in water: run the pump. Drop the gate on the bridge. Deeper floors bring darkness: towers only hit lit monsters, so click a lamp post and answer.')) +
+        li(L('地形', 'Terrain'), L('地道：怪物在石頂下看不見也打不中。泥沼減速、冰面加速。巢穴會在路中段放出怪物。發光的符文塔位：傷害、射程或攻速提升。', 'Tunnels hide monsters under rock. Mud slows them and ice speeds them up. Nests release monsters partway along. Glowing rune pads boost damage, range or speed.')) +
+        li(L('素材', 'Materials'), L('首領、精英和重型怪物會掉素材（精鐵、魔晶、首領之核），點擊拾取。第 5、6 級和強力的塔升級要用素材。', 'Bosses, elites and heavy monsters drop materials (iron ore, arcane crystal, boss core); click to pick them up. Levels 5 and 6, and strong towers, need them.')) +
+        li(L('烽火育成', 'Grow the beacon'), L('答題、過波、過層賺烽火精華，在大廳升級烽火：火箭、新星（N）、生命、光環、金幣、照明。', 'Earn embers from answers, waves and floors; spend them in the lobby on the beacon: bolt, nova (N), lives, aura, gold and light.')) +
         li(L('塔的生命', 'Tower health'), L('首領和重型怪物會攻擊路邊的塔。生命歸零的塔會失效冒煙，幾秒後自行恢復；失效期間再受重創、或被首領和破城巨漢擊中，塔就會倒塌被摧毀，只退回四分之一造價。按「修理」（R 鍵）答對一題就立即修好。升級會補滿生命。', 'Bosses and heavy monsters attack towers beside the road. A tower at zero health is knocked out for a few seconds, then recovers. Hit hard while knocked out, or struck by a boss or wallbreaker, it collapses and only a quarter of its cost comes back. Repair (R) fixes it at once for one right answer. Upgrading also restores health.')) +
         li(L('六級升級', 'Six levels'), L('每座塔可升到第 6 級。每一級塔座都會換上新的裝飾：銅環、銀環和旗、金環和寶石、藍寶石符文，第 6 級頭頂還有光環。塔座前的光點就是等級。', 'Every tower goes up to level 6. Each level changes how its base looks: bronze, then silver with pennants, gold with gems, sapphire runes, and a halo at level 6. The glowing studs in front show the level.')) +
         li(L('目標與成就', 'Targets and achievements'), L('弓箭塔、炮台等單體攻擊的塔，可在塔的選單（或按 T）切換目標：最前面、最強、最弱或最近的怪物。大廳的「成就」記錄你的里程碑。', 'Towers that shoot one monster at a time can switch target in their menu (or with T): first, strongest, weakest or nearest. The lobby Achievements page records your milestones.')) +
@@ -714,7 +723,7 @@ const QZ = (() => {
     const fi = Q.floorSel, fk = DUNGEON[fi], fopen = floorOpen(fi), fb = BIOMES[landIdx(fk)], ld = LAND[fk], en = S.lang === 'en', b1 = BIOMES[landIdx(DUNGEON[0])];
     const deep = Math.max(1, S.bestFloor), boss = fb.boss[0], bossKnown = CODEX.has('m:' + boss), [cxN, cxAll] = CODEX.count();
     const item = (act, label, sub, o = {}) => '<button type="button" class="lb-item' + (o.cls || '') + '" data-act="' + act + '"' + (o.tab ? ' data-tab="' + o.tab + '" aria-expanded="' + (Q.drawer === o.tab) + '"' : '') + (o.dis ? ' disabled' : '') + (o.af ? ' autofocus' : '') + '><span class="lb-arrow" aria-hidden="true"></span><span class="lb-il"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (o.badge ? '<span class="lb-pill">' + o.badge + '</span>' : '') + '</button>';
-    let h = '<div class="lb-shade" aria-hidden="true"></div><div class="lb-embers" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>';
+    let h = (LOBBY_REEL ? '<div class="lb-bg" aria-hidden="true"><i class="lb-reel-slot"></i></div>' : '') + '<div class="lb-shade" aria-hidden="true"></div><div class="lb-embers" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>';
     h += '<div class="lb-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'EN']].map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
     h += '<div class="lb-col"><header class="lb-logo"><h1 class="lb-h1"><span class="sr">' + L('燼守 Cinderwatch', 'Cinderwatch 燼守') + '</span><canvas class="lb-big" aria-hidden="true"></canvas><canvas class="lb-small" aria-hidden="true"></canvas></h1><p class="lb-tag">' + L('HKDSE ICT 問答守城 · 答對一題，守住一座塔', 'HKDSE ICT quiz defence: one right answer, one more tower') + '</p>';
     h += '</header>';
@@ -723,7 +732,8 @@ const QZ = (() => {
     ph += '<dl class="lb-stats">' + [[L('答對', 'Right'), S.right], [L('正確率', 'Accuracy'), S.total ? acc + '%' : '–'], [L('最長連對', 'Best streak'), S.bestStreak], [L('最深層數', 'Deepest'), S.bestFloor ? L('第 ' + S.bestFloor + ' 層', 'F' + S.bestFloor) : '–']].map(([a, b]) => '<div><dd>' + b + '</dd><dt>' + a + '</dt></div>').join('') + '</dl>';
     if (nextT) ph += '<p class="lb-next"><canvas data-icon="' + TOWER[nextT].icon + '" width="26" height="26" aria-hidden="true"></canvas><span>' + esc(L('下一座新塔：' + TNAME[nextT][0], 'Next tower: ' + TOWER[nextT].name)) + '</span><b>' + esc(L('還差 ' + (UNLOCK[nextT] - S.right) + ' 題', (UNLOCK[nextT] - S.right) + ' to go')) + '</b></p>';
     ph += '</section>'; h += '<nav class="lb-menu" aria-label="' + L('主選單', 'Main menu') + '">';
-    { const f0 = OPEN_LANDS ? fi : 0, bf = OPEN_LANDS ? fb : b1; h += item('play', L('開始守城', 'Start defending'), L('由第 ' + (f0 + 1) + ' 層 · ' + landName(bf) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor ' + (f0 + 1) + ', ' + landName(bf) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' }); }
+    { const f0 = openLands() ? fi : 0, bf = openLands() ? fb : b1; h += item('play', L('開始守城', 'Start defending'), L('由第 ' + (f0 + 1) + ' 層 · ' + landName(bf) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor ' + (f0 + 1) + ', ' + landName(bf) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' }); }
+    h += item('tab', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember(), BEACON.ember() + ' embers'), { tab: 'beacon' });
     h += item('review', L('錯題特訓', 'Review run'), due ? L('先出答錯過的題目', 'Missed questions first') : L('未有答錯的題目', 'No missed questions yet'), { dis: !due, badge: due || '' });
     h += item('tab', L('圖鑑', 'Codex'), L('已發現 ' + cxN + ' / ' + cxAll, cxN + ' of ' + cxAll + ' found'), { tab: 'codex' });
     { const [ga, gb] = ACH.count(); h += item('tab', L('成就', 'Achievements'), L('已獲得 ' + ga + ' / ' + gb, ga + ' of ' + gb + ' earned'), { tab: 'ach' }); }
@@ -739,7 +749,9 @@ const QZ = (() => {
     h += '<div class="lb-dsel"><button type="button" class="lb-arr" data-act="landprev" aria-label="' + L('上一層', 'Previous floor') + '"><i></i></button><canvas class="lb-scene" aria-hidden="true"></canvas><div class="lb-lt"><small>' + L('第 ' + (fi + 1) + ' 層', 'Floor ' + (fi + 1)) + '</small><b>' + esc(fopen ? landName(fb) : '？？？') + '</b>' + (fopen ? (ld ? '<span><em>' + esc(L(ld.zh, ld.en)) + '</em>' + esc(L(ld.dz, ld.de)) + '</span>' : '') + '<span><em>' + L('首領', 'Boss') + '</em>' + esc(bossKnown ? cxName('m:' + boss) : '？？？') + '</span>' : '<span>' + esc(L('攻破第 ' + fi + ' 層後揭曉。', 'Revealed once you clear floor ' + fi + '.')) + '</span>') + '</div><button type="button" class="lb-arr r" data-act="landnext" aria-label="' + L('下一層', 'Next floor') + '"><i></i></button></div></section>';
     if (Q.drawer) h += '<aside class="lb-drawer px" aria-labelledby="lb-dt"><header><h2 id="lb-dt">' + esc(L(DRAWER[Q.drawer][0], DRAWER[Q.drawer][1])) + '</h2><button type="button" class="lb-btn sm" data-act="close" aria-label="' + L('關閉', 'Close') + '">✕</button></header><div class="lb-dbody">' + drawerBody(Q.drawer) + '</div></aside>';
     h += '<p class="lb-foot">' + esc(L('題目全部是原創 HKDSE ICT 風格練習題 · 共 ' + BANK.length + ' 題 · 中英對照', BANK.length + ' original HKDSE ICT-style questions · Chinese and English')) + '</p>';
+    const reel = LOBBY_REEL ? Q.reel || (Q.reel = lobbyReel()) : null;
     el.innerHTML = h;
+    if (reel) { const slot = el.querySelector('.lb-reel-slot'); if (slot) { if (reel.err) slot.parentNode.hidden = true; else { slot.replaceWith(reel.cv); reel.go(); } } }
     const big = el.querySelector('.lb-big'), small = el.querySelector('.lb-small');
     if (en) { pixelLatin(big, 'CINDERWATCH', '#ffd27a'); pixelTitle(small, '燼守'); } else { pixelTitle(big, '燼守'); pixelLatin(small, 'CINDERWATCH', '#e8b04a'); }
     const sc = el.querySelector('.lb-scene'); landScene(sc, fk); if (!fopen) fogScene(sc);
@@ -747,6 +759,25 @@ const QZ = (() => {
     const nb = el.querySelector('.lb-dbody'); if (nb) nb.scrollTop = keep; el.scrollTop = first ? 0 : outer;
     document.documentElement.lang = en ? 'en' : 'zh-Hant-HK'; el.classList.toggle('en', en); lobbyTick();
     if (first) { const f = el.querySelector('[autofocus]'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // The lobby's background is the gameplay montage (media/montage.webm), not the live game: while it plays
+  // the 3D battlefield is not stepped or drawn at all (see reelLive and frame() in 90-main.js). The video
+  // stays off the page and its frames go onto a canvas; the clip captions along the bottom are cropped off.
+  // If the video cannot load, the live battlefield shows instead.
+  // Off: the 960x540 montage looked too soft full screen, so the lobby shows the live battlefield again.
+  const LOBBY_REEL = false;
+  function lobbyReel() {
+    const v = document.createElement('video'), cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }), R = { cv, v, err: false, on: false };
+    cv.width = 960; cv.height = 425; cv.setAttribute('aria-hidden', 'true');
+    v.src = 'media/montage.webm'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.onerror = () => { R.err = true; const r = cv.closest('.lb-bg'); if (r) r.hidden = true; };
+    const loop = () => {
+      if (Q.view !== 'lobby' || !document.contains(cv)) { R.on = false; v.pause(); return; }
+      if (v.readyState >= 2) c.drawImage(v, 0, 0, 960, 425, 0, 0, 960, 425);
+      requestAnimationFrame(loop);
+    };
+    R.go = () => { if (R.err) return; if (v.paused) v.play().catch(() => {}); if (!R.on) { R.on = true; requestAnimationFrame(loop); } };
+    return R;
   }
   function QZ_loadNames() { return loadout().map(k => S.lang === 'en' ? TOWER[k].name : TNAME[k][0]).join(S.lang === 'en' ? ', ' : '、'); }
   function lobbyKey(e) {
@@ -761,7 +792,7 @@ const QZ = (() => {
   }
 
   return {
-    init, ask, update, blocking, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
+    init, ask, update, blocking, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), reelLive: () => Q.view === 'lobby' && !!Q.reel && Q.reel.on && !Q.reel.err && Q.reel.v.readyState >= 2, landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
     get on() { return Q.on; }, get run() { return Q.run; }, size: BANK.length,
     tower: (kind, i) => TNAME[kind] ? TNAME[kind][i] : kind,
     // Language helpers for the canvas HUD and banners (the DOM cards use L directly).

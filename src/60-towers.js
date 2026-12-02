@@ -259,11 +259,12 @@ function findTarget(x, z, range, air, ground, minRange = 0) {
   if (G.phase !== 'play' || TOWER_STUN) return null;
   let best = null, bp = -Infinity, blind = null, bb = -Infinity; const r2 = range * range, m2 = minRange * minRange;
   for (const m of G.mons) {
-    if (m.dead || m.hp <= 0 || !m.vis || m.under) continue; if (m.fly ? !air : !ground) continue;
+    if (m.dead || m.hp <= 0 || !m.vis || m.under || m.tun) continue; if (m.fly ? !air : !ground) continue;
     const d = dist2(x, z, m.x, m.z); if (d > r2 || d < m2) continue;
-    const sc = TGT_MODE === 'strong' ? m.hp + (m.def.boss ? 1e5 : 0) : TGT_MODE === 'weak' ? -m.hp : TGT_MODE === 'near' ? -d : m.prog + (m.fly ? 2 : 0); if (m.dark) { if (sc > bb) { bb = sc; blind = m; } } else if (sc > bp) { bp = sc; best = m; }
+    if (m.dark) continue;
+    const sc = TGT_MODE === 'strong' ? m.hp + (m.def.boss ? 1e5 : 0) : TGT_MODE === 'weak' ? -m.hp : TGT_MODE === 'near' ? -d : m.prog + (m.fly ? 2 : 0); if (sc > bp) { bp = sc; best = m; }
   }
-  return best || blind;
+  return best;
 }
 function aimPoint(m, dt, out) {
   if (m.fly) { out.x = m.x + m.vx * dt; out.y = m.y; out.z = m.z + m.vz * dt; return out; }
@@ -286,7 +287,7 @@ class Tower {
     this.hp = towerMaxHp(this); this.down = 0; this.hurtT = 9; this.flashT = 0;
     this.begin();
   }
-  get range() { return towerRange(this.kind, this.lvl); }
+  get range() { return towerRange(this.kind, this.lvl) * (this.pad && this.pad.rune === 'range' ? 1.15 : 1); }
   get form() { return FORM[this.lvl]; }
   w(l, out) { out.x = this.x + l[0] * this.cs + l[2] * this.sn; out.y = this.y + l[1]; out.z = this.z - l[0] * this.sn + l[2] * this.cs; return out; }
   begin() {

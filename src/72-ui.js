@@ -97,6 +97,7 @@ const UI = (() => {
       else if (k === 'Escape') { if (U.swap) U.swap = null; else U.closeMenu(); }
       else if (k === 'u' || k === 'U') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); if (t.lvl >= TOWER_MAX) doUlt(t); else doUpgrade(t); } }
       else if (k === 'b' || k === 'B') { touchInput(); doWeak(); }
+      else if (k === 'n' || k === 'N') { touchInput(); if (!fireNova()) deny(); }
       else if (k === 't' || k === 'T') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); cycleTarget(t); } }
       else if (k === 'r' || k === 'R') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); doRepair(t); } }
       else if (k === 'x' || k === 'X' || k === 'Delete' || k === 'Backspace') { const t = U.menu && U.menu.tower; if (t) { touchInput(); if (U.menu.sellArm) doSell(t); else { U.menu.sellArm = true; sfx('uiHover', t.x, t.z, .8); } } }
@@ -201,7 +202,7 @@ const UI = (() => {
   function doUpgrade(t) {
     const go = () => { if (upgradeTower(t, true)) { sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; } deny(); return false; };
     if (!QZ.on) return go();
-    if (!t || t.lvl >= TOWER_MAX || t.state !== 'active' || G.phase !== 'play' || G.gold < tcost(t.kind, t.lvl + 1)) { deny(); return false; }
+    if (!t || t.lvl >= TOWER_MAX || t.state !== 'active' || G.phase !== 'play' || G.gold < tcost(t.kind, t.lvl + 1) || !matOK(matNeed(t.kind, t.lvl + 1))) { deny(); if (t && t.lvl < TOWER_MAX && !matOK(matNeed(t.kind, t.lvl + 1))) UI.floatText(t.x, t.y + towerTop(t) + .8, t.z, tr('需要', 'Needs ') + matText(matNeed(t.kind, t.lvl + 1)), '#ff9a7a', 0, 0); return false; }
     U.menu = null;
     return QZ.ask({ zh: '升級' + QZ.tower(t.kind, 0) + '至第 ' + (t.lvl + 2) + ' 級（' + tcost(t.kind, t.lvl + 1) + ' 金幣）', en: 'Upgrade the ' + QZ.tower(t.kind, 1) + ' to level ' + (t.lvl + 2) + ' (' + tcost(t.kind, t.lvl + 1) + ' gold)', pref: t.lvl >= 2 ? 3 : 2, at: t }, go);
   }
@@ -399,7 +400,9 @@ const UI = (() => {
     const hotC = over(xc, yc, cW, hW); U.cmdRect = { id: 'cmd', x: xc, y: yc, w: cW, h: hW, hot: hotC, fn: toggleCommand, hud: true }; U.hud.push(U.cmdRect); if (hotC) U.hudHot = true;
     plate(xc, yc, cW, hW, hotC ? { bd: COLR.bdHi, bg: COLR.bg2 } : you ? { bd: COLR.bdHi } : {});
     PX.icon(c, ic, xc + pad, yc + pad - s, s); text(ct, xc + pad + icw + 3 * s, yc + pad, you ? COLR.amber : COLR.tx); text(cs, xc + pad, yc + pad + LH + s, COLR.dim);
-    { const wl = wxLabel(), ww = tw(wl) + pad * 2, hh = LH + pad * 2 - s, wy = y0 + hS + g3; if (wl && x0 + ww < W - 10 * s && (yw >= wy + hh + g3 || xw >= x0 + ww + g3) && (yc >= wy + hh + g3 || xc >= x0 + ww + g3)) { plate(x0, wy, ww, hh, { bd: '#3a4a66' }); text(wl, x0 + pad, wy + pad - s, '#b8d4ff'); } }
+    { const wl = wxLabel(), ww = tw(wl) + pad * 2, hh = LH + pad * 2 - s; let wy = y0 + hS + g3; if (wl && x0 + ww < W - 10 * s && (yw >= wy + hh + g3 || xw >= x0 + ww + g3) && (yc >= wy + hh + g3 || xc >= x0 + ww + g3)) { plate(x0, wy, ww, hh, { bd: '#3a4a66' }); text(wl, x0 + pad, wy + pad - s, '#b8d4ff'); wy += hh + g3; }
+      // Materials carried this run.
+      if (MAT_KEYS.some(k => G.mats[k] > 0)) { let mw = pad; for (const k of MAT_KEYS) mw += PX.iconSize(MATS[k].icon)[0] * s + 2 * s + tw('' + G.mats[k]) + 5 * s; mw += pad - 5 * s; if (x0 + mw < xw - g3 || wy >= yw + hW) { plate(x0, wy, mw, hh, { bd: '#4a5a7a' }); let mx = x0 + pad; for (const k of MAT_KEYS) { const [iw, ih] = PX.iconSize(MATS[k].icon); PX.icon(c, MATS[k].icon, mx, wy + Math.round((hh - ih * s) / 2), s, G.mats[k] ? 1 : .35); mx += iw * s + 2 * s; text('' + G.mats[k], mx, wy + pad - s, G.mats[k] ? COLR.tx : COLR.dim); mx += tw('' + G.mats[k]) + 5 * s; } } } }
     const dpr = R.dpr || 1, hB = LH + pad * 2 - s, zb = tch ? Math.max(22 * s, Math.round(40 * dpr)) : hB, yB = Hb - zb - 5 * s; let tipB = null;
     const sq = (id, x, w, fn, tip, icon, on) => {
       const r = { id, x, y: yB, w, h: zb, fn, hud: true }, hot = over(x, yB, w, zb), down = U.press === id, dy = down ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipB = { x: x + w / 2, tip }; }
@@ -427,7 +430,7 @@ const UI = (() => {
     U.qbarRect = null; U.weakRect = null;
     const qNarrow = (() => { const nq = QZ.loadout().length + 2, qw = Math.max(zb, 22 * s); return xr - xl - 2 * g3 < nq * qw + (nq + 1) * g3; })();
     if (G.phase === 'play' && G.B && !(qNarrow && U.menu)) {
-      const ld = QZ.loadout(), nq = ld.length, qw = Math.max(zb, 22 * s), qh = Math.max(zb, 26 * s), wk = weakAvailable(), nb = nq + 1 + (wk ? 1 : 0), wq = nb * qw + (nb - 1) * g3 + (wk ? 2 * g3 : 0);
+      const ld = QZ.loadout(), nq = ld.length, qw = Math.max(zb, 22 * s), qh = Math.max(zb, 26 * s), wk = weakAvailable(), nv = BEACON.lv('nova') >= 1, nb = nq + 1 + (wk ? 1 : 0) + (nv ? 1 : 0), wq = nb * qw + (nb - 1) * g3 + (wk ? 2 * g3 : 0);
       const fit = xr - g3 - xl - g3 >= wq, xq0 = fit ? Math.round(clamp((W - wq) / 2, xl + g3, xr - g3 - wq)) : Math.round(clamp((W - wq) / 2, 4 * s + iL, Wr - wq - 4 * s)), yq = fit ? yB + zb - qh : yB - g3 - qh;
       U.qbarRect = { x: xq0, y: yq, w: wq, h: qh };
       const qb = (id, x, w, fn, tip, on, draw, bd) => { const r = { id, x, y: yq, w, h: qh, fn, hud: true }, hot = over(x, yq, w, qh), dn = U.press === id, dy = dn ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipQ = { x: x + w / 2, tip }; } plate(x, yq + dy, w, qh, hot || dn ? { bd: COLR.bdHi, bg: COLR.bg2 } : on ? { bd: '#e8b04a', bg: '#2a2418' } : bd ? { bd } : {}); draw(x, yq + dy, hot); };
@@ -446,8 +449,12 @@ const UI = (() => {
         c.fillRect(cx - 4 * u, cy - 3 * u, 8 * u, u); c.fillRect(cx + 2 * u, cy - 5 * u, u, 5 * u); c.fillRect(cx + 3 * u, cy - 4 * u, u, 3 * u);
         c.fillRect(cx - 4 * u, cy + 2 * u, 8 * u, u); c.fillRect(cx - 3 * u, cy, u, 5 * u); c.fillRect(cx - 4 * u, cy + u, u, 3 * u);
       });
+      if (nv) {
+        const xn = xs + qw + g3, rdy = NOVA.cd <= 0;
+        qb('nova', xn, qw, () => { if (!fireNova()) deny(); }, tr('烽火新星 [N]', 'Beacon nova [N]'), false, (x2, y2) => { const [iw, ih] = PX.iconSize('meteor'); PX.icon(c, 'meteor', x2 + Math.round((qw - iw * s) / 2), y2 + Math.round((qh - ih * s) / 2) - 2 * s, s, rdy ? 1 : .35); if (!rdy) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, Math.round((qh - 2 * s) * NOVA.cd / novaCD())); text('' + Math.ceil(NOVA.cd), x2 + qw / 2, y2 + qh - LH - s, COLR.dim, { align: 'c' }); } else { c.globalAlpha = .2 + .15 * Math.sin(G.t * 5); c.fillStyle = '#ff9040'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, qh - 2 * s); c.globalAlpha = 1; } }, rdy ? '#ff9040' : null);
+      }
       if (wk) {
-        const xw2 = xs + qw + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6); U.weakRect = { x: xw2, y: yq, w: qw, h: qh };
+        const xw2 = xs + qw + (nv ? qw + g3 : 0) + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6); U.weakRect = { x: xw2, y: yq, w: qw, h: qh };
         qb('weak', xw2, qw, () => U.doWeak(), tr('弱點 [B]', 'Weak point [B]'), false, (x2, y2) => { c.globalAlpha = .25 + .35 * pulse; c.fillStyle = '#ff5040'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, qh - 2 * s); c.globalAlpha = 1; const [iw, ih] = PX.iconSize('skull'), k2 = Math.max(s, Math.floor(qw / (iw + 4))); PX.icon(c, 'skull', x2 + Math.round((qw - iw * k2) / 2), y2 + Math.round((qh - ih * k2) / 2), k2, 1); }, '#ff6050');
       }
       yUp = Math.min(yUp, yq - g3);
@@ -518,10 +525,10 @@ const UI = (() => {
         const LD = QZ.loadout(), nL = LD.length, bwid = 31 * s, bh0 = 35 * s, gapb = 3 * s, perRow = nL * bwid + (nL - 1) * gapb + 12 * s <= Wr - iL - 8 * s ? nL : Math.ceil(nL / 2), nRow = Math.ceil(nL / perRow), rowW = perRow * bwid + (perRow - 1) * gapb, bh = nRow * bh0 + (nRow - 1) * gapb;
         let lit = null; const fk = U.gp.active ? LD[m.focus % nL] : null;
         const lines = k => k ? [QZ.tname(k)].concat(QZ.tdesc(k)) : QZ.lang !== 'en' ? (tch ? ['選擇一座塔', '點一下看介紹，', '再點一下就建造。'] : ['選擇一座塔', '移到塔上或按 1-6', '查看介紹。']) : tch ? ['Choose a tower', 'Tap one to see what it does,', 'then tap it again to build.'] : ['Choose a tower', 'Hover or press 1 to 6', 'to see what each does.'];
-        let textW = tw(tr('再點一下建造', 'Tap again to build')); { const zl = zoneLabel(m.pad.x, m.pad.z); if (zl) textW = Math.max(textW, tw(tr('在此建塔', 'Build here')) + tw(zl[0]) + 8 * s); } for (const k of [null].concat(QZ.loadout())) for (const l of lines(k)) textW = Math.max(textW, tw(l));
+        let textW = tw(tr('再點一下建造', 'Tap again to build')); { const zl = padLabel(m.pad); if (zl) textW = Math.max(textW, tw(tr('在此建塔', 'Build here')) + tw(zl[0]) + 8 * s); } for (const k of [null].concat(QZ.loadout())) for (const l of lines(k)) textW = Math.max(textW, tw(l));
         const wP = Math.max(rowW, textW) + mp * 2, hP = mp * 2 + LH + 3 * s + bh + 4 * s + LH * 3 + 2 * s + (tch ? LH + s : 0), [px, py] = place(wP, hP);
         U.menuRect = { x: px, y: py, w: wP, h: hP };
-        plate(px, py, wP, hP); text(tr('在此建塔', 'Build here'), px + mp, py + mp - s, COLR.amber); { const zl = zoneLabel(m.pad.x, m.pad.z); if (zl) text(zl[0], px + wP - mp, py + mp - s, zl[1], { align: 'r' }); }
+        plate(px, py, wP, hP); text(tr('在此建塔', 'Build here'), px + mp, py + mp - s, COLR.amber); { const zl = padLabel(m.pad); if (zl) text(zl[0], px + wP - mp, py + mp - s, zl[1], { align: 'r' }); }
         const bx0 = px + Math.round((wP - rowW) / 2), by1 = py + mp + LH + 3 * s, by = by1;
         LD.forEach((kind, i) => {
           const d = TOWER[kind], cost = tcost(kind, 0), can = G.gold >= cost, bx = bx0 + (i % perRow) * (bwid + gapb), by = by1 + Math.floor(i / perRow) * (bh0 + gapb), bh = bh0;
@@ -536,17 +543,17 @@ const UI = (() => {
         text(ls[0], px + mp, ty, lit || fk ? COLR.tx : COLR.dim); text(ls[1], px + mp, ty + LH + s, COLR.dim); if (ls[2]) text(ls[2], px + mp, ty + LH * 2 + s, COLR.dim);
         if (tch && m.sel) { const can = G.gold >= tcost(m.sel, 0); text(can ? tr('再點一下建造', 'Tap again to build') : tr('金幣不足', 'Not enough gold yet'), px + mp, ty + LH * 3 + 2 * s, can ? COLR.amber : COLR.red); }
       } else {
-        const t = m.tower, d = t.def, maxed = t.lvl >= TOWER_MAX, upc = maxed ? 0 : tcost(t.kind, t.lvl + 1), hasU = maxed && !!ULT[ultKey(t)], uRdy = hasU && ultReady(t), can = maxed ? uRdy : G.gold >= upc && t.state === 'active', refund = Math.round(t.spent * .6), L1 = t.lvl + 1;
+        const t = m.tower, d = t.def, maxed = t.lvl >= TOWER_MAX, upc = maxed ? 0 : tcost(t.kind, t.lvl + 1), hasU = maxed && !!ULT[ultKey(t)], uRdy = hasU && ultReady(t), mn = maxed ? {} : matNeed(t.kind, t.lvl + 1), mOK = matOK(mn), mNeed = Object.keys(mn).length > 0, can = maxed ? uRdy : G.gold >= upc && mOK && t.state === 'active', refund = Math.round(t.spent * .6), L1 = t.lvl + 1;
         const ul = maxed ? (hasU ? (t.ultT > 0 ? ultName(t) + ' ' + Math.ceil(t.ultT) + tr('秒', 's') : ultName(t) + ' (U)') : tr('已達最高級', 'Max level')) : tr('升級 ', 'Upgrade ') + upc, sl = m.sellArm ? tr('確定 +', 'Confirm +') + refund : tr('出售 +', 'Sell +') + refund, iw9 = 9 * s, bw3 = Math.max(tw(ul), tw(sl), tw(tr('確定 +', 'Confirm +') + refund)) + iw9 + 11 * s, bh = (tch ? 24 : 15) * s, by0 = Math.round((bh - LH) / 2);
         const st = towerStat(t.kind, t.lvl, false);
-        const nx = maxed ? (t.kind === 'banner' || t.kind === 'alchemy' || t.kind === 'lantern' ? tr('已達最高級', 'Fully upgraded') : tr('擊殺 ' + t.kills, t.kills + ' kills')) : tr('下一級：', 'Next: ') + towerStat(t.kind, L1, true);
+        const nx = maxed ? (t.kind === 'banner' || t.kind === 'alchemy' || t.kind === 'lantern' ? tr('已達最高級', 'Fully upgraded') : tr('擊殺 ' + t.kills, t.kills + ' kills')) : mNeed ? tr('升級需要：', 'Upgrade needs: ') + matText(mn) : tr('下一級：', 'Next: ') + towerStat(t.kind, L1, true);
         const mxh = towerMaxHp(t), hl = t.down > 0 ? tr('失效中 · ' + Math.ceil(t.down) + ' 秒後恢復', 'Knocked out · back in ' + Math.ceil(t.down) + 's') : tr('生命 ', 'Health ') + Math.ceil(t.hp) + '/' + mxh;
         const rep = needsRepair(t), rc = rep ? repairCost(t) : 0, canR = rep && G.gold >= rc, rl = tr('修理 ', 'Repair ') + rc, tg = TARGETABLE.has(t.kind), tgl = tr('目標：', 'Target: ') + tmodeName(t.tmode);
         const wP = Math.max(bw3 * 2 + 3 * s, tw(QZ.tname(t.kind)) + 40 * s, tw(st), tw(nx), tw(hl), tg ? tw(tgl) + 20 * s : 0) + mp * 2, hP = mp * 2 + LH * 4 + 8 * s + bh + (rep ? bh + 3 * s : 0) + (tg ? bh + 3 * s : 0), [px, py] = place(wP, hP);
         U.menuRect = { x: px, y: py, w: wP, h: hP };
         plate(px, py, wP, hP); text(QZ.tname(t.kind), px + mp, py + mp - s, COLR.amber);
         for (let i = 0; i <= TOWER_MAX; i++) PX.icon(c, i <= t.lvl ? 'star' : 'starEmpty', px + wP - mp - (TOWER_MAX + 1 - i) * 6 * s, py + mp, s);
-        text(st, px + mp, py + mp + LH + s, COLR.tx); text(nx, px + mp, py + mp + LH * 2 + 2 * s, maxed ? COLR.dim : COLR.ok);
+        text(st, px + mp, py + mp + LH + s, COLR.tx); text(nx, px + mp, py + mp + LH * 2 + 2 * s, maxed ? COLR.dim : mNeed ? (mOK ? COLR.amber : COLR.red) : COLR.ok);
         text(hl, px + mp, py + mp + LH * 3 + 3 * s, t.down > 0 ? COLR.red : t.hp < mxh * .5 ? COLR.amber : COLR.dim);
         const by = py + mp + LH * 4 + 8 * s, bwf = Math.floor((wP - mp * 2 - 3 * s) / 2);
         let r = button(px + mp, by, bwf, bh, 'up', can, () => (maxed ? doUlt(t) : doUpgrade(t)), null, uRdy);
@@ -572,6 +579,34 @@ const UI = (() => {
         c.globalAlpha = a; plate(Math.round(W / 2 - w / 2), yy, w, h); PX.text(c, t1, W / 2, yy + pad, sc, '#ffd9a8', { align: 'c' }); t2.forEach((l, k) => text(l, W / 2, yy + pad + PX.LINE * sc + s + k * LH, k === 0 && t2.length > 1 ? COLR.tx : COLR.dim, { align: 'c' })); c.globalAlpha = 1;
       }
     }
+    // Map machines: a small button over each lamp post, pump and bridge gate.
+    U.machRect = null; let mtip = null;
+    if (G.phase === 'play' && G.B && G.B.machines && !QZ.blocking()) G.B.machines.forEach((q, k) => {
+      if (q.wx === undefined) return;
+      const p = proj(q.wx, q.y + q.top + 1.1, q.wz); if (p.x < 0 || p.x > W || p.y < R.hudTop + 4 * s || p.y > Hb - 40 * s) return;
+      const M = MACH[q.kind], rdy = machineReady(q), urgent = (q.kind === 'pump' && (q.flood > 0 || q.warn > 0)) || (q.kind === 'lamp' && !q.lit && isDarkNow());
+      let lab, col;
+      if (q.kind === 'lamp' && q.lit > 0) { lab = Math.ceil(q.lit) + tr('秒', 's'); col = '#ffe68a'; }
+      else if (q.kind === 'gate' && q.closed > 0) { lab = tr('閘門關上', 'Gate down'); col = '#ffe68a'; }
+      else if (!rdy) { lab = Math.ceil(q.kind === 'gate' ? q.cd : q.dry) + tr('秒', 's'); col = COLR.dim; }
+      else { lab = tr(M.act[0], M.act[1]); col = urgent ? '#ffe68a' : COLR.tx; }
+      const w = tw(lab) + pad * 2, h = LH + pad - s, x = Math.round(p.x - w / 2), y = Math.round(p.y - h), hot = over(x, y, w, h), mr = U.menuRect;
+      if (mr && x < mr.x + mr.w && x + w > mr.x && y < mr.y + mr.h && y + h > mr.y) return;
+      if (rdy) { const r = { id: 'mach' + k, x, y, w, h, hud: true, fn: () => { touchInput(); if (!useMachine(q)) deny(); } }; U.hud.push(r); if (hot) { U.hudHot = true; mtip = { x: x + w / 2, y, tip: tr(M.zh + '：' + M.ask[0], M.en + ': ' + M.ask[1]) }; } if (!U.machRect) U.machRect = r; }
+      const pulse = urgent ? .5 + .5 * Math.sin(G.t * 8) : 0;
+      plate(x, y, w, h, hot ? { bd: COLR.bdHi, bg: COLR.bg2 } : rdy ? { bd: urgent ? 'rgba(255,215,90,' + (.5 + .5 * pulse) + ')' : '#8a6a3a' } : {});
+      text(lab, x + pad, y + Math.round((h - LH) / 2) + s, col);
+    });
+    // Dropped materials: a bubble over each one; click to pick it up.
+    if (G.phase === 'play' && G.pickups.length && !QZ.blocking()) G.pickups.forEach((pk, k) => {
+      const p = proj(pk.x, pk.mesh.position.y + .55, pk.z); if (p.x < 0 || p.x > W || p.y < R.hudTop + 4 * s || p.y > Hb - 40 * s) return;
+      const ic = MATS[pk.kind].icon, [iw, ih] = PX.iconSize(ic), w = iw * s + pad * 2, h = ih * s + pad, x = Math.round(p.x - w / 2), y = Math.round(p.y - h), hot = over(x, y, w, h);
+      { const mr = U.menuRect; if (mr && x < mr.x + mr.w && x + w > mr.x && y < mr.y + mr.h && y + h > mr.y) return; }
+      U.hud.push({ id: 'pick' + k, x: x - 4 * s, y: y - 4 * s, w: w + 8 * s, h: h + 8 * s, hud: true, fn: () => { touchInput(); pickUp(pk); } }); if (hot) { U.hudHot = true; mtip = { x: x + w / 2, y, tip: tr('拾取 ' + MATS[pk.kind].zh, 'Pick up ' + MATS[pk.kind].en) }; }
+      const pulse = .5 + .5 * Math.sin(G.t * 6 + k); plate(x, y, w, h, { bd: hot ? COLR.bdHi : 'rgba(160,210,255,' + (.5 + .5 * pulse) + ')', bg: hot ? COLR.bg2 : 'rgba(10,14,24,.85)' });
+      PX.icon(c, ic, x + pad, y + Math.round(pad / 2), s, pk.t > 5 || Math.sin(G.t * 18) > 0 ? 1 : .3);
+    });
+    if (mtip && !tch) { const w2 = tw(mtip.tip) + pad * 2, x2 = clamp(Math.round(mtip.x - w2 / 2), 4 * s + iL, Wr - w2 - 4 * s), y2 = mtip.y - hB - g3; plate(x2, y2, w2, hB, { bd: COLR.bdHi }); text(mtip.tip, x2 + pad, y2 + pad - s, COLR.tx); }
     // First-run tutorial: an arrow at the real control, a few words, shown once per device.
     if (QZ.on && G.phase === 'play' && !QZ.blocking() && !U.swap) {
       const B = G.B, act = G.towers.filter(t => t.alive && t.state === 'active');
@@ -583,6 +618,7 @@ const UI = (() => {
         ['bar', () => U.qbarRect && !U.menu, () => [U.qbarRect.x + U.qbarRect.w / 2, U.qbarRect.y, 'down'], '快捷列：選塔、換塔', 'Quick bar: pick or swap towers', () => false, 6],
         ['wave', () => U.waveRect && !U.menu, () => [U.waveRect.x + U.waveRect.w / 2, U.waveRect.y + U.waveRect.h, 'up'], '提早召喚，多賺金幣', 'Call early for bonus gold', () => waveNumber() >= 2, 7],
         ['up', () => upT && !U.menu, () => tp(upT, Math.min(3.6, towerTop(upT)) + .3), '點塔升級', 'Tap a tower to upgrade', () => G.towers.some(t => t.lvl > 0), 9],
+        ['mach', () => U.machRect && !U.menu && (isDarkNow() || G.B.machines.some(q => q.kind === 'pump' && (q.flood > 0 || q.warn > 0))), () => [U.machRect.x + U.machRect.w / 2, U.machRect.y, 'down'], '點擊機關並答題', 'Click the machine and answer', () => false, 10],
         ['weak', () => U.weakRect, () => [U.weakRect.x + U.weakRect.w / 2, U.weakRect.y, 'down'], '答題暴露首領弱點', 'Answer to expose the boss', () => !weakAvailable(), 10],
         ['ult', () => ultT && !U.menu, () => tp(ultT, Math.min(3.6, towerTop(ultT)) + .3), '第 6 級：絕技 (U)', 'Level 6: ultimate (U)', () => !ultT || ultT.ultT > 0, 10],
       ];

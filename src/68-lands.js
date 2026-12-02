@@ -49,8 +49,9 @@ function wxPreset(p) {
   return bio(p);
 }
 function setLandWeather(kind, quiet) {
-  WX_STATE.kind = kind; WX_STATE.t = rr(35, 60);
+  WX_STATE.kind = kind; WX_STATE.t = rr(90, 150);
   try { setWeather(wxPreset(WEATHER[kind].preset), false); } catch (e) {}
+  weatherLook(); weatherSign(kind);
   if (!quiet) { const w = WEATHER[kind], d = wxDesc(w, QZ.lang); UI.banner(QZ.L('天氣轉為' + w.zh + (d ? '：' + d : ''), 'Weather: ' + w.en + (d ? ' (' + d + ')' : '')), 3.2, false); }
 }
 // A new battlefield: its first weather, and the first hazard a while later.
@@ -58,12 +59,12 @@ function landsNewBoard() {
   for (const h of WX_STATE.live) if (h.mesh) R.scene.remove(h.mesh);
   WX_STATE.live.length = 0; WX_STATE.pools.length = 0; WX_STATE.warn = null;
   const list = LAND_WX[G.B.bio.key] || ['clear'];
-  WX_STATE.kind = list[0]; WX_STATE.t = rr(40, 60); WX_STATE.hz = rr(35, 55); WX_STATE.need = true;
+  WX_STATE.kind = list[0]; WX_STATE.t = rr(80, 120); WX_STATE.hz = rr(35, 55); WX_STATE.need = true;
 }
 
 function landsTick(dt) {
   if (!G.B) return;
-  if (WX_STATE.need && G.phase === 'play') { WX_STATE.need = false; try { setWeather(wxPreset(wxNow().preset), false); } catch (e) {} }
+  if (WX_STATE.need && G.phase === 'play') { WX_STATE.need = false; try { setWeather(wxPreset(wxNow().preset), false); } catch (e) {} weatherLook(); }
   for (let i = WX_STATE.live.length - 1; i >= 0; i--) { const h = WX_STATE.live[i]; h.t += dt; if (h.up(h, dt)) { if (h.mesh) R.scene.remove(h.mesh); WX_STATE.live.splice(i, 1); } }
   for (let i = WX_STATE.pools.length - 1; i >= 0; i--) {
     const p = WX_STATE.pools[i]; p.t -= dt; if (p.t <= 0) { WX_STATE.pools.splice(i, 1); continue; }
@@ -74,7 +75,7 @@ function landsTick(dt) {
   if (G.phase !== 'play') return;
   // Weather cycle.
   WX_STATE.t -= dt;
-  if (WX_STATE.t <= 0) { const list = LAND_WX[G.B.bio.key] || ['clear'], next = list.filter(k => k !== WX_STATE.kind); setLandWeather(next.length ? next[Math.floor(rnd() * next.length)] : list[0]); }
+  if (WX_STATE.t <= 0) { const list = LAND_WX[G.B.bio.key] || ['clear'], next = list.filter(k => k !== WX_STATE.kind && (k !== 'night' || featOn('night'))); setLandWeather(next.length ? next[Math.floor(rnd() * next.length)] : list[0]); }
   if (wxNow().bolts && rnd() < dt / 5) { const live = G.mons.filter(m => !m.dead && m.hp > 0 && m.vis && !m.under); if (live.length) { const m = live[Math.floor(rnd() * live.length)]; skyBolt(m.x, m.y + m.hitH, m.z, () => hitMonster(m, 40 * (1 + .27 * G.level), 'bolt', 0, 0, null)); } }
   // Hazards.
   const H = HAZARD[G.B.bio.key]; if (!H) return;
