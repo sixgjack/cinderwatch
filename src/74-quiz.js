@@ -359,7 +359,7 @@ const QZ = (() => {
     if (G.phase === 'play' && Q.defeatShown) Q.defeatShown = false;
   }
 
-  // Towers are owned: six to start with, the rest drawn at 山神祈願 (89p-meta.js).
+  // Towers are owned: six to start with, the rest drawn at 寶藏洞窟 (89p-meta.js).
   const isUnlocked = k => !!HASH.demo || DEV.on || HASH.unlock === 'all' || META.D.owned.includes(k);
   // The six towers on the quick bar (keys 1-6), topped up with the defaults.
   function loadout() {
@@ -419,6 +419,7 @@ const QZ = (() => {
     if (land) h += '<span>' + esc(L(land.zh, land.en)) + '：' + esc(L(land.dz, land.de)) + '</span>';
     for (const id of RUN.omens) { const o = OMEN_BY[id]; h += '<span>' + esc(L('預兆・', 'Omen · ') + L(o.zh, o.en)) + '：' + esc(L(o.dz, o.de)) + '</span>'; }
     { const hz = HAZARD[key]; if (hz) h += '<span>' + esc(L('災害・' + hz.zh, 'Hazard · ' + hz.en)) + '：' + esc(L(hz.dz, hz.de)) + '</span>'; }
+    { const f = LAND_FEAT[key]; if (f) h += '<span>' + esc(L('機關・' + FEAT_INFO[f][0], 'Feature · ' + FEAT_INFO[f][1])) + '：' + esc(L(FEAT_INFO[f][2], FEAT_INFO[f][3])) + '</span>'; }
     Q.toast = h;
   }
   function toastUpdate() {
@@ -750,7 +751,7 @@ const QZ = (() => {
     { const g = nextGoal(); h += item('page', '▶ ' + L(g[0], g[1]), '', { page: g[2], cls: ' lb-goal' }); }
     { const qr = QUEST.ready(), ql = QUEST.roll().list, qd = ql.filter(q => q.n >= q.goal).length; h += item('page', L('目標與任務', 'Goals & quests'), qr ? L(qr + ' 個任務獎勵可以領取！', qr + ' quest reward' + (qr > 1 ? 's' : '') + ' to claim!') : L('守城者 Lv ' + META.D.wlv + ' · 今日任務 ' + qd + ' / 3', 'Warden Lv ' + META.D.wlv + ' · quests ' + qd + ' of 3'), { page: 'goals', cls: qr ? ' lb-hot' : '' }); }
     h += item('endless', L('無盡試煉', 'Endless trial'), L('最佳：第 ' + (META.D.bestEndless || 0) + ' 波 · 素材掉落 ×2 · 由地城征途選的樓層出發', 'Best: wave ' + (META.D.bestEndless || 0) + ' · materials ×2 · starts on the floor picked below'));
-    h += item('page', L('山神祈願', 'Mountain shrine'), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
+    h += item('page', L('寶藏洞窟', 'Cave of Wonders'), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
     h += item('page', L('工坊', 'Workshop'), L('用素材強化每一種塔', 'Upgrade each kind of tower with materials'), { page: 'workshop' });
     h += item('page', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember() + ' · 屬性、神器、技能', BEACON.ember() + ' embers · element, artifacts, skills'), { page: 'beacon' });
     if (DEV.on) h += item('page', L('地圖一覽（開發者）', 'All maps (dev)'), L('每一個地圖都可以直接試玩', 'Play any map'), { page: 'maps' });

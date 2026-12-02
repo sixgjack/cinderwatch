@@ -43,7 +43,7 @@ function gainHTML(L, esc) {
 function nextGoal() {
   const D = META.D, qr = QUEST.ready();
   if (qr) return ['每日任務有 ' + qr + ' 個獎勵可以領取', qr + ' daily quest reward' + (qr > 1 ? 's' : '') + ' to claim', 'goals'];
-  if (D.charms >= 1) return ['你有 ' + D.charms + ' 個祈願符：去山神祈願抽塔', 'You have ' + D.charms + ' charm' + (D.charms > 1 ? 's' : '') + ': draw at the shrine', 'draw'];
+  if (D.charms >= 1) return ['你有 ' + D.charms + ' 個祈願符：去寶藏洞窟抽塔', 'You have ' + D.charms + ' charm' + (D.charms > 1 ? 's' : '') + ': draw at the cave', 'draw'];
   for (const k of D.owned) for (let i = 0; i < 3; i++) { const l = perkLv(k, i); if (l < PERK_MAX && matOK(PERK_COST[l])) return ['工坊：素材足夠強化' + QZ.tname(k), 'Workshop: you can upgrade the ' + QZ.tname(k), 'workshop']; }
   const q = QUEST.roll().list.find(x => x.n < x.goal); if (q) return ['今日任務：' + QUEST.text(q) + '（' + q.n + '/' + q.goal + '）', 'Today: ' + QUEST.text(q) + ' (' + q.n + '/' + q.goal + ')', 'goals'];
   return ['再 ' + (WARDEN.need(D.wlv) - D.wxp) + ' 經驗升到守城者 Lv ' + (D.wlv + 1), (WARDEN.need(D.wlv) - D.wxp) + ' XP to warden level ' + (D.wlv + 1), 'goals'];

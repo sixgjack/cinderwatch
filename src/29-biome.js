@@ -110,6 +110,15 @@ const BIOMES = [
 // Learning runs descend the lands in this fixed order, one floor per land (five waves, the fifth a
 // boss). Losing sends the student back to floor 1; after floor 8 the lands repeat, harder.
 const DUNGEON = ['ashen', 'verdant', 'fen', 'dunes', 'frost', 'storm', 'crystal', 'ember'];
+// Two-island floors: a canyon cuts Duskmesa in two and a tidal channel cuts Mirefen in two. The road
+// crosses each once, on a bridge; the halves have their own ground palette. No elemental zones here —
+// the split is a layout, not another rule to learn.
+{
+  const d = BIOMES.find(b => b.key === 'dunes'); d.split = { a: 'sand', b: 'marsh', zones: false, wide: 5.2 };
+  d.col2 = Object.assign({}, d.col, { stone: 0x9a7a58, stoneD: 0x6b4d39, stoneL: 0xc4a078, earth: 0x8e7050, earthD: 0x694f36, grass: 0x9c825a, grassD: 0x745a3e, moss: 0x5e5a36, road: 0x8e7a60, roadD: 0x64563e, mud: 0x533f2d, bark: 0x3c2c1e, tuftA: 0x6e6438, tuftB: 0x9c8448, leaf: 0x2c4826, leafL: 0x4e6a30 });
+  const f = BIOMES.find(b => b.key === 'fen'); f.split = { a: 'marsh', b: 'spring', zones: false, wide: 5.2 };
+  f.col2 = Object.assign({}, f.col, { stone: 0x64705a, stoneD: 0x3e4838, stoneL: 0x8c987e, earth: 0x433f2c, earthD: 0x2a2c1e, grass: 0x4a6030, grassD: 0x334626, moss: 0x567034, road: 0x746e58, roadD: 0x4e4e3e, mud: 0x302c1e, bark: 0x302c22, tuftA: 0x547436, tuftB: 0x869648, leaf: 0x30502c, leafL: 0x56763a });
+}
 const BIOME = { start: 0 };
 function biomeFor(index) { return BIOMES[((BIOME.start + index) % BIOMES.length + BIOMES.length) % BIOMES.length]; }
 function applyBiomePalette(b) { Object.assign(COL, COL0); for (const k in b.col) COL[k] = C(b.col[k]); }

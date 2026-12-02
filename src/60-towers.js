@@ -445,6 +445,10 @@ class Tower {
         if (a.cool <= 0 && a.draw > .95) {
           a.cool = d.rate[lvl] * cdMul(this) * rr(.9, 1.12); a.draw = 0;
           shootArrow(p.x + Math.sin(a.yaw) * .3, p.y + 1.0, p.z + Math.cos(a.yaw) * .3, tgt, d.dmg[lvl], this);
+          // A muzzle flash on the bow and a puff of sparks, so every shot reads.
+          const fx0 = p.x + Math.sin(a.yaw) * .42, fz0 = p.z + Math.cos(a.yaw) * .42;
+          fxTimed(2, fx0, p.y + 1.0, fz0, 1.15, 1.15, 2.6, 1.7, .7, .95, .1, { grow: .7 });
+          fxSparks(fx0, p.y + 1.0, fz0, 3, 2.6, 2.4, 1.6, .7, { lo: 0, hi: .5, size: .04 });
           sfx('bow', p.x, p.z, .6, rnd());
         }
       } else { a.draw = Math.max(0, a.draw - dt * 3); a.yaw = angDamp(a.yaw, this.yaw + Math.sin(G.t * .5 + a.l[0] * 3) * .5, 2, dt); e.pitch = damp(e.pitch, 0, 4, dt); if (a.cool < .3) a.cool = .3; }
@@ -522,6 +526,10 @@ class Tower {
       for (let i = 0, n = fxN(22); i < n; i++) { const a = rnd() * TAU, q = rr(.4, r); fxPart(this.x + Math.cos(a) * q, this.y + rr(.2, 1.3), this.z + Math.sin(a) * q, 0, rr(.2, .8), 0, rr(.5, 1), rr(.04, .07), 1.4, 1.8, 2.4, { drag: 1 }); }
       for (let i = 0, n = fxN(10); i < n; i++) { const a = i / n * TAU + rnd() * .3, q = r * rr(.55, .95), x = this.x + Math.cos(a) * q, z = this.z + Math.sin(a) * q; fxPart(x, G.B.heightAt(x, z) + .05, z, 0, rr(3, 4.5), 0, rr(.25, .4), rr(.07, .1), 1.6, 2.1, 2.8, { grav: 14, streak: 1 }); }
       for (const m of G.mons) { if (m.dead || m.hp <= 0 || !m.vis) continue; if (dist2(this.x, this.z, m.x, m.z) > r * r) continue; slowMonster(m, d.slow[lvl], d.slowT[lvl]); if (m.elite !== 'warded') m.frostT = Math.max(m.frostT || 0, d.slowT[lvl]); hitMonster(m, d.dmg[lvl], 'cold', 0, 0, this); }
+      // Ice shards thrown outward and a low frost mist, so the pulse reads at a glance.
+      for (let i = 0, n = fxN(16); i < n; i++) { const a = i / n * TAU + rnd() * .2; fxPart(this.x + Math.cos(a) * .6, this.y + rr(.3, .9), this.z + Math.sin(a) * .6, Math.cos(a) * rr(6, 12), rr(1, 3.2), Math.sin(a) * rr(6, 12), rr(.5, .9), rr(.05, .09), .85, 1.6, 2.7, { drag: .3, grav: 6, streak: 1 }); }
+      fxRing(this.x, this.y + .1, this.z, r * .7, [1.1, 1.8, 2.6], .9, .5);
+      for (let i = 0; i < 6; i++) { const a = rnd() * TAU, q = rr(.3, r * .8); fxSmoke(this.x + Math.cos(a) * q, this.y + .3, this.z + Math.sin(a) * q, rr(-.2, .2), rr(1.2, 2.4), rr(-.2, .2), rr(2, 3.4), rr(1.2, 2), .75, .9, 1.25, .22, { drag: .5, rise: .1 }); }
       lightFlash(cp.x, cp.y, cp.z, 0xa0d8ff, 260, .25, 12); sfx('charge', this.x, this.z, .7, .8);
     }
   }
@@ -539,8 +547,10 @@ class Tower {
     for (const m of G.mons) { if (m.dead || m.hp <= 0 || m.fly || !m.vis) continue; const rx = m.x - x0, rz = m.z - z0, along = rx * dx + rz * dz; if (along < 0 || along > len) continue; if (Math.abs(rx * dz - rz * dx) < m.rad + .4) hits.push([along, m]); }
     hits.sort((a, b) => a[0] - b[0]); const n = Math.min(hits.length, d.pierce[lvl]);
     const end = n >= d.pierce[lvl] ? hits[n - 1][0] + .5 : len, x1 = x0 + dx * end, z1 = z0 + dz * end, y1 = Math.max(G.B.heightAt(x1, z1) + .6, y0 - 1.2);
-    fxBeam([x0, y0, z0], [x1, y1, z1], .26, [2.4, 1.9, 1.2], .05);
+    fxBeam([x0, y0, z0], [x1, y1, z1], .3, [2.4, 1.9, 1.2], .05);
     fxTimed(2, x0, y0, z0, 1.6, 1.6, 2.4, 1.8, 1, .7, .12); fxSmoke(x0, y0, z0, dx * .8, .4, dz * .8, 1, .35, .9, .3, .28, .26, .35, { drag: 2 });
+    fxSparks(x0 + dx * .4, y0, z0 + dz * .4, 10, 4.5, 2.3, 1.8, .9, { lo: 0, hi: .7, size: .05 });
+    fxRing(x0, Math.max(G.B.heightAt(x0, z0) + .05, y0 - 1), z0, 1.5, [2.4, 1.9, 1.2], .35, .5);
     if (n < d.pierce[lvl]) { const gy = G.B.heightAt(x1, z1); fxDust(x1, gy, z1, fxN(4), .5, { speed: 2 }); fxTimed(4, x1, gy + .08, z1, 1.6, 1.6, 1.6, 1.2, .7, .5, .3, { ground: true }); }
     let dmg = d.dmg[lvl];
     for (let i = 0; i < n; i++) { const m = hits[i][1]; fxSparks(m.x, m.y + m.hitH, m.z, 6, 4, 2.6, 1.8, 1.0, { size: .06, grav: 6 }); hitMonster(m, dmg, 'pierce', dx, dz, this); dmg *= .85; }
@@ -561,11 +571,16 @@ class Tower {
       fxTimed(4, hx, hy + .08, hz, 3.2, 3.2, 2.2, .8, .2, .45, .5, { ground: true }); lightFlash(hx, hy + .6, hz, 0xff7a30, 360, .35, 12);
       for (let i = 0, n = fxN(4); i < n; i++) fxSmoke(hx + rr(-.6, .6), hy + .3, hz + rr(-.6, .6), rr(-.2, .2), rr(.6, 1.2), rr(-.2, .2), rr(1.2, 2), .5, 1.2, .2, .17, .15, .3, { drag: .8, rise: .2 });
     }
+    const bp = this.w(this.mounts.flame, _ap);
+    // The bowl always breathes fire, so the tower never looks idle.
+    if (rnd() < dt * 9) fxPart(bp.x + rr(-.22, .22), bp.y + rr(0, .2), bp.z + rr(-.22, .22), rr(-.25, .25), rr(.9, 1.8), rr(-.25, .25), rr(.5, .95), rr(.05, .09), 2.6, rr(.8, 1.2), .22, { drag: .6, rise: .7 });
     if (this.spray > 0) {
-      this.spray -= dt; const p = this.w(this.mounts.flame, _ap);
-      for (let i = 0; i < 5; i++) { const a = this.sprayYaw + rr(-.5, .5), sp = rr(4, 7.5); fxPart(p.x, p.y + .15, p.z, Math.sin(a) * sp, rr(.2, 1.4), Math.cos(a) * sp, rr(.35, .6), rr(.1, .2), 2.8, rr(.9, 1.4), .25, { drag: 2.2, rise: .5 }); }
-      this.em.I = d.light[lvl] * 1.6;
-    } else this.em.I = d.light[lvl];
+      this.spray -= dt; const p = bp;
+      for (let i = 0, n = fxN(9); i < n; i++) { const a = this.sprayYaw + rr(-.5, .5), sp = rr(4, 8.5); fxPart(p.x, p.y + .15, p.z, Math.sin(a) * sp, rr(.2, 1.4), Math.cos(a) * sp, rr(.35, .65), rr(.1, .22), 2.8, rr(.9, 1.4), .25, { drag: 2.2, rise: .5 }); }
+      // A tongue of flame down the firing line.
+      fxBeam([p.x, p.y + .2, p.z], [p.x + Math.sin(this.sprayYaw) * this.range * .62, p.y + .3, p.z + Math.cos(this.sprayYaw) * this.range * .62], .55, [2.4, .9, .25], .12);
+      this.em.I = d.light[lvl] * 1.9;
+    } else this.em.I = d.light[lvl] * (.92 + .08 * Math.sin(G.t * 9 + this.idx));
   }
   updBanner(dt, d, lvl) {
     this.pulse = (this.pulse || 0) + dt;

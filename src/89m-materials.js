@@ -1,7 +1,9 @@
 
 // Round 17.
-//  1. Special features are revealed floor by floor (FEAT): the first two floors are plain, then each
-//     floor brings something new. Dev mode shows everything everywhere.
+//  1. Each land teaches one map mechanic (LAND_FEAT), in dungeon order: the first floor is plain, then
+//     every floor adds exactly one idea (runes, floods, quagmires, nests, ice, tunnels). Nothing stacks,
+//     so a floor stays readable instead of throwing every hazard at the student at once. Dev mode shows
+//     everything everywhere.
 //  2. A card explains each feature the first time a student meets it (INTRO).
 //  3. Materials (素材): bosses, elites and heavy monsters drop pick-ups; click them to collect. Upgrades to
 //     the top levels, and upgrades of the strongest towers, need them.
@@ -9,8 +11,27 @@
 // ---- 1. Feature reveal: the floor (0-based G.level) from which each feature can appear ----
 // Floors 1-2 plain; 3 two lands, bridge gate and runes; 4 floods and mud; 5 nests; 6 tunnels; 7 ice;
 // 8 darkness and lamp posts (Gloomwood); 9+ night can fall on other lands too.
-const FEAT = { rune: 2, gate: 2, pump: 3, mud: 3, nest: 4, tunnel: 5, ice: 6, lamp: 7, night: 8 };
-const featOn = (k, B = G.B) => DEV.on || G.level >= FEAT[k] || (k === 'lamp' && B && B.bio.dark);
+// One mechanic per land, in dungeon order, so a floor teaches one idea instead of stacking hazards.
+// The quiet first floor is the tutorial; every later floor adds exactly one thing to manage.
+const LAND_FEAT = { ashen: null, verdant: 'rune', gloom: 'nest', fen: 'pump', dunes: 'mud', deep: 'tunnel', frost: 'ice', storm: 'nest', rift: 'ice', crystal: 'rune', ember: 'nest' };
+const FEAT_INFO = {
+  rune: ['符文', 'Rune pads', '塔位上的符文：傷害 +20%、射程 +15% 或攻速 +15%。', 'Runes on tower pads: +20% damage, +15% range or +15% speed.'],
+  pump: ['洪水', 'Flood', '低地不時水浸；開動抽水機排水。', 'The low ground floods; run the pump to drain it.'],
+  mud: ['泥沼', 'Quagmire', '路上的泥沼會拖慢怪物。', 'Quagmires on the road slow monsters.'],
+  nest: ['巢穴', 'Nest', '路旁的巢穴會不斷孵出怪物。', 'A nest beside the road keeps hatching monsters.'],
+  ice: ['冰面', 'Ice', '路面的冰會令怪物滑行。', 'Ice on the road makes monsters slide.'],
+  tunnel: ['地道', 'Tunnel', '隧道內的怪物不受塔的攻擊。', 'Monsters inside the tunnel cannot be hit by towers.'],
+  gate: ['閘門', 'Gate', '放下橋上的閘門，擋住怪物 8 秒。', 'Drop the bridge gate to hold monsters for 8 seconds.'],
+  night: ['夜晚', 'Night', '入夜後視野收窄，烽燈能照亮道路。', 'Night closes in; lamp posts light the road.'],
+  lamp: ['烽燈', 'Lamp post', '烽燈照亮道路，黑暗中的怪物才打得到。', 'Lamp posts light the road so towers can hit monsters in the dark.'],
+};
+const featOn = (k, B = G.B) => {
+  if (DEV.on) return true;
+  if (k === 'lamp') return !!(B && B.bio.dark);
+  if (k === 'night') return !!(B && B.bio.dark);
+  if (k === 'gate') return !!(B && B.chasm);
+  return !!B && LAND_FEAT[B.bio.key] === k;
+};
 
 // ---- 2. First-encounter cards ----
 const INTRO = (() => {

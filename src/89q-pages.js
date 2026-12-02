@@ -2,7 +2,7 @@
 // Lobby pages, drawn in the game's own style: pixel plates and buttons (the lobby's 9-slice frames),
 // pixel-font headings, and a real 3D scene on the left:
 //  - 目標 Goals: warden level and its reward track, daily quests, login streak;
-//  - 山神祈願 Lucky draw: the mountain shrine and the draw ceremony, cards turned one by one;
+//  - 寶藏洞窟 Lucky draw: the Cave of Wonders and the draw ceremony, cards turned one by one;
 //  - 工坊 Workshop: the forge, with the real tower model rebuilt as its upgrades add up;
 //  - 烽火育成 Beacon: the castle on the battlefield, its element, artifacts and skills;
 //  - 地圖一覽 All maps (dev).
@@ -10,7 +10,7 @@ const PAGES = (() => {
   let el = null, cur = null;
   const L = (a, b) => QZ.L(a, b), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const STAGE_OF = { draw: 'shrine', workshop: 'forge', beacon: 'keep' };
-  const TITLE = { goals: ['目標', 'Goals'], draw: ['山神祈願', 'Mountain shrine'], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽', 'All maps'] };
+  const TITLE = { goals: ['目標', 'Goals'], draw: ['寶藏洞窟', 'Cave of Wonders'], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽', 'All maps'] };
   // The lobby's pixel frames, shared with every overlay.
   function shareFrames() { const lob = document.getElementById('lobby'); if (!lob) return; const cs = getComputedStyle(lob); for (const v of ['--plate', '--plateHi', '--prim', '--primHi', '--btn', '--btnOn']) { const x = cs.getPropertyValue(v); if (x) document.documentElement.style.setProperty(v, x); } }
   // Pixel text and icons are canvases, painted after each render.
@@ -75,7 +75,7 @@ const PAGES = (() => {
     return h;
   }
 
-  // ---- 山神祈願 ----
+  // ---- 寶藏洞窟 (lucky draw) ----
   const draw = { results: null, flipped: [], busy: false };
   function drawHTML() {
     const D = META.D, n = D.charms;
@@ -85,9 +85,10 @@ const PAGES = (() => {
       const all = draw.flipped.every(Boolean), newT = draw.results.find(r => r.type === 'tower' && r.isNew && draw.flipped[draw.results.indexOf(r)]);
       h += '<div class="gp-bottom">' + (all ? (newT ? '<button type="button" class="gp-prim" data-a="goshop" data-k="' + newT.kind + '">' + esc(L('到工坊看新塔', 'See the new tower')) + '</button>' : '') + '<button type="button" class="gp-btn" data-a="done">' + esc(L('完成', 'Done')) + '</button>' : '<button type="button" class="gp-prim" data-a="flipall">' + esc(L('全部翻開', 'Turn them all')) + '</button>') + '</div>';
     } else if (!draw.busy) {
-      h += '<div class="gp-tip">' + px(n ? L('點擊山神祈願', 'TAP THE MOUNTAIN GOD') : L('祈願符不足', 'NO CHARMS LEFT'), 3, n ? '#ffe2c0' : '#a79e8a') + '</div>';
-      h += '<div class="gp-bottom"><button type="button" class="gp-prim" data-a="draw1"' + (n >= 1 ? '' : ' disabled') + '>' + icon('star', 2) + esc(L('祈願 ×1', 'Draw ×1')) + '</button><button type="button" class="gp-prim" data-a="draw5"' + (n >= 5 ? '' : ' disabled') + '>' + icon('star', 2) + esc(L('祈願 ×5', 'Draw ×5')) + '</button>';
-      h += '<p class="gp-note">' + esc(L('再 ' + (10 - D.pity) + ' 次必出 SR 或以上', 'SR or better within ' + (10 - D.pity) + ' draws')) + ' · ' + esc(L('祈願符：首領、每 20 題、成就、任務、升級、每日登入', 'Charms: bosses, every 20 answers, achievements, quests, level-ups, daily login')) + '</p></div>';
+      h += '<div class="gp-tip">' + px(n ? L('點擊寶藏洞窟', 'TAP THE CAVE OF WONDERS') : L('祈願符不足', 'NO CHARMS LEFT'), 3, n ? '#ffe2c0' : '#a79e8a') + '</div>';
+      h += '<div class="gp-pity"><span>' + esc(L('保底', 'Pity')) + '</span><i><b style="width:' + Math.round(sat(D.pity / 10) * 100) + '%"></b></i><small>' + esc(L('再 ' + (10 - D.pity) + ' 次必出 SR', 'SR within ' + (10 - D.pity))) + '</small></div>';
+      h += '<div class="gp-bottom"><span class="gp-charms">' + icon('star', 2) + '<b>' + n + '</b></span><button type="button" class="gp-prim" data-a="draw1"' + (n >= 1 ? '' : ' disabled') + '>' + esc(L('祈願 ×1', 'Draw ×1')) + '</button><button type="button" class="gp-prim gp-prim5" data-a="draw5"' + (n >= 5 ? '' : ' disabled') + '>' + esc(L('祈願 ×5', 'Draw ×5')) + '</button>';
+      h += '<p class="gp-note">' + esc(L('祈願符：首領、每 20 題、成就、任務、升級、每日登入', 'Charms: bosses, every 20 answers, achievements, quests, level-ups, daily login')) + '</p></div>';
     }
     return h + '</div>';
   }
@@ -129,35 +130,45 @@ const PAGES = (() => {
   const shop = { sel: null };
   function shopHTML() {
     const D = META.D, sel = shop.sel, own = PERK_OWN[sel], st = D.stars[sel] || 0, tot = towerPerks(sel), dl = dispLevel(sel), toNext = dl >= TOWER_MAX ? 0 : (dl + 1) * 3 - tot;
-    let h = '<div class="gp-sec"><div class="gp-towers">';
-    for (const k of ALL_KINDS) { const has = D.owned.includes(k); h += '<button type="button" class="gp-btn gp-tw' + (k === sel ? ' on' : '') + (has ? '' : ' lock') + '" data-a="sel" data-k="' + k + '" title="' + esc(QZ.tname(k)) + '"' + (has ? '' : ' disabled') + '>' + icon(TOWER[k].icon, 2) + ((D.stars[k] || 0) ? '<i>' + D.stars[k] + '★</i>' : '') + '</button>'; }
-    h += '</div></div><div class="gp-sec">' + px(QZ.tname(sel), 3) + '<div class="gp-stars">' + [0, 1, 2, 3, 4].map(i => icon(i < st ? 'star' : 'starEmpty', 2)).join('') + '<small>' + esc(L('每顆星傷害 +3%（祈願抽到重複的塔）', '+3% damage a star (duplicate draws)')) + '</small></div>';
-    h += '<div class="gp-evo"><b>' + esc(L('外觀：第 ' + (dl + 1) + ' 階', 'Look: stage ' + (dl + 1))) + '</b>' + bar(dl >= TOWER_MAX ? 1 : (tot - dl * 3) / 3) + '<small>' + esc(dl >= TOWER_MAX ? L('已是最終形態', 'Final form') : L('再強化 ' + toNext + ' 級，塔會進化', toNext + ' more upgrade' + (toNext > 1 ? 's' : '') + ' and it evolves')) + '</small></div></div><div class="gp-sec">' + px(L('強化', 'Upgrades'), 2);
+    // The rack: every kind, with its name and lock state, so the page reads as a workshop rather than a palette.
+    let h = '<div class="ws"><div class="ws-rack" role="listbox" aria-label="' + esc(L('選擇塔', 'Choose a tower')) + '">';
+    for (const k of ALL_KINDS) { const has = D.owned.includes(k); h += '<button type="button" role="option" aria-selected="' + (k === sel) + '" class="ws-tw' + (k === sel ? ' on' : '') + (has ? '' : ' lock') + '" data-a="sel" data-k="' + k + '" title="' + esc(QZ.tname(k)) + '"' + (has ? '' : ' disabled') + '>' + icon(TOWER[k].icon, 2) + '<span>' + esc(QZ.tname(k)) + '</span>' + ((D.stars[k] || 0) ? '<i>' + D.stars[k] + '★</i>' : '') + '</button>'; }
+    h += '</div>';
+    // The chosen tower: big icon, name, stars, and how far its model has evolved.
+    h += '<div class="ws-hero"><div class="ws-hero-ic">' + icon(TOWER[sel].icon, 3) + '</div><div class="ws-hero-t"><h2>' + esc(QZ.tname(sel)) + '</h2><div class="ws-stars">' + [0, 1, 2, 3, 4].map(i => icon(i < st ? 'star' : 'starEmpty', 2)).join('') + '<small>' + esc(L('每顆星傷害 +3%', '+3% damage a star')) + '</small></div><div class="ws-evo"><span>' + esc(L('造型', 'Form')) + ' ' + (dl + 1) + ' / ' + (TOWER_MAX + 1) + '</span><i class="ws-evo-bar"><b style="width:' + Math.round((dl >= TOWER_MAX ? 1 : sat((tot - dl * 3) / 3)) * 100) + '%"></b></i><small>' + esc(dl >= TOWER_MAX ? L('最終形態', 'Final form') : L('再 ' + toNext + ' 級進化', toNext + ' to evolve')) + '</small></div></div></div>';
+    // The three upgrades, one row each: what it does, its level pips, its cost and a clear action.
+    h += '<div class="ws-ups">';
     const rows = [['upgrade', L('強化', 'Power'), L('傷害 +5%／級', '+5% damage a level')], ['marksman', L('精準', 'Reach'), L('射程 +3%／級', '+3% range a level')], [TOWER[sel].icon, L(own[0], own[1]), L(own[2], own[3])]];
-    rows.forEach(([ic, nm, fx], i) => { const lv = perkLv(sel, i), max = lv >= PERK_MAX, c = max ? null : PERK_COST[lv], can = !max && matOK(c); h += '<div class="gp-row' + (can ? ' hot' : '') + '">' + icon(ic, 2) + '<div class="gp-grow"><b>' + esc(nm) + '</b><small>' + esc(fx) + '</small>' + pips(lv, PERK_MAX) + '</div><div class="gp-rw">' + (max ? '' : costChips(c)) + '</div><button type="button" class="' + (can ? 'gp-prim' : 'gp-btn') + '" data-a="perk" data-k="' + sel + '" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' + esc(max ? L('滿級', 'Max') : can ? L('強化', 'Upgrade') : L('素材不足', 'Need more')) + '</button></div>'; });
-    return h + '<p class="gp-note">' + esc(L('素材在任何樓層都可以「刷」：打倒首領、精英和重型怪物，點擊掉下的素材；無盡試煉掉落加倍。', 'Farm materials on any floor: beat bosses, elites and heavy monsters and click the drops; the endless trial doubles them.')) + '</p></div>';
+    rows.forEach(([ic, nm, fx], i) => {
+      const lv = perkLv(sel, i), max = lv >= PERK_MAX, c = max ? null : PERK_COST[lv], can = !max && matOK(c);
+      h += '<div class="ws-up' + (can ? ' can' : '') + '"><span class="ws-up-ic">' + icon(ic, 2) + '</span><div class="ws-up-main"><div class="ws-up-h"><b>' + esc(nm) + '</b><em>' + esc(L('Lv ' + lv + ' / ' + PERK_MAX, 'Lv ' + lv + ' / ' + PERK_MAX)) + '</em></div><small>' + esc(fx) + '</small><div class="ws-pips">' + '<i class="on"></i>'.repeat(lv) + '<i></i>'.repeat(PERK_MAX - lv) + '</div></div><div class="ws-up-end"><div class="ws-cost">' + (max ? '' : costChips(c)) + '</div><button type="button" class="ws-buy" data-a="perk" data-k="' + sel + '" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' + esc(max ? L('滿級', 'Max') : can ? L('強化', 'Upgrade') : L('素材不足', 'Need more')) + '</button></div></div>';
+    });
+    h += '</div><p class="ws-note">' + esc(L('素材在任何樓層都可以「刷」：打倒首領、精英和重型怪物，點擊掉下的素材；無盡試煉掉落加倍。', 'Farm materials on any floor: beat bosses, elites and heavy monsters and click the drops; the endless trial doubles them.')) + '</p></div>';
+    return h;
   }
 
   // ---- 烽火育成 ----
   const ELEM_ICON = { fire: 'flame', ice: 'frost', thunder: 'spire', light: 'prism' };
+  const ELEM_HEX = { fire: '#ff8a50', ice: '#7fd0ff', thunder: '#b08cff', light: '#ffe68a' };
   function beaconHTML2() {
-    const D = META.D;
-    let h = '<div class="gp-sec">' + px(L('屬性', 'Element'), 2) + '<div class="gp-elems">';
-    for (const e in BELEM) { const E = BELEM[e], has = D.elems.includes(e), on = D.elem === e, can = !has && BEACON.ember() >= E[4]; h += '<button type="button" class="gp-btn gp-el' + (on ? ' on' : can ? ' hot' : '') + '" data-a="' + (has ? 'elem' : 'unelem') + '" data-k="' + e + '"' + (has || can ? '' : ' disabled') + '>' + icon(ELEM_ICON[e], 2) + '<span><b>' + esc(L(E[0], E[1])) + (on ? ' · ' + esc(L('使用中', 'in use')) : '') + '</b><small>' + esc(has ? L(E[2], E[3]) : (can ? L('點擊解鎖：', 'Unlock: ') : L('解鎖：', 'Unlock: ')) + E[4] + L(' 精華', ' embers')) + '</small></span></button>'; }
-    h += '</div></div><div class="gp-sec">' + px(L('神器 · 最多 3 件', 'Artifacts · up to 3'), 2) + '<div class="gp-slots">';
-    for (let i = 0; i < 3; i++) { const a = D.equip[i]; h += '<div class="gp-slot' + (a ? ' on' : '') + '"' + (a ? ' style="--c:' + RAR_COL[ARTS[a][0]] + '"' : '') + '>' + (a ? icon(ARTS[a][1], 3) + '<small>' + esc(L(ARTS[a][2], ARTS[a][3])) + '</small>' : '<small>' + esc(L('空位', 'Empty')) + '</small>') + '</div>'; }
-    h += '</div>';
-    for (const a in ARTS) { const A = ARTS[a], has = D.arts.includes(a), on = D.equip.includes(a); h += '<button type="button" class="gp-btn gp-art' + (on ? ' on' : '') + (has ? '' : ' lock') + '" style="--c:' + RAR_COL[A[0]] + '" data-a="art" data-k="' + a + '"' + (has ? '' : ' disabled') + '>' + icon(A[1], 2) + '<span><b>' + esc(L(A[2], A[3])) + ' <i>' + A[0] + '</i></b><small>' + esc(has ? L(A[4], A[5]) : L('山神祈願可得', 'Found at the shrine')) + '</small></span></button>'; }
-    h += '</div><div class="gp-sec">' + px(L('技能', 'Skills'), 2);
-    for (const [id, ic, zh, en, dz, de] of BEACON.SK) { const n = BEACON.lv(id), c = BEACON.cost(id), max = n >= BEACON.MAX, can = !max && BEACON.ember() >= c; h += '<div class="gp-row' + (can ? ' hot' : '') + '">' + icon(ic, 2) + '<div class="gp-grow"><b>' + esc(L(zh, en)) + '</b><small>' + esc(L(dz, de)) + '</small>' + pips(n, BEACON.MAX) + '</div><button type="button" class="' + (can ? 'gp-prim' : 'gp-btn') + '" data-a="bup" data-k="' + id + '"' + (can ? '' : ' disabled') + '>' + (max ? esc(L('滿級', 'Max')) : icon('flame', 1) + c) + '</button></div>'; }
-    return h + '</div>';
+    const D = META.D, em = BEACON.ember(), cur = BELEM[D.elem] || BELEM.fire;
+    let h = '<div class="bc"><div class="bc-hero" style="--c:' + (ELEM_HEX[D.elem] || '#ff8a50') + '"><span class="bc-hero-ic">' + icon(ELEM_ICON[D.elem] || 'flame', 3) + '</span><div class="bc-hero-t"><h2>' + esc(L(cur[0], cur[1])) + '</h2><small>' + esc(L(cur[2], cur[3])) + '</small></div><span class="bc-ember">' + icon('flame', 2) + '<b>' + em + '</b></span></div>';
+    h += '<div class="bc-h">' + esc(L('屬性', 'Element')) + '<small>' + esc(L('用精華解鎖，隨時切換', 'Unlock with embers, switch any time')) + '</small></div><div class="bc-elems">';
+    for (const e in BELEM) { const E = BELEM[e], has = D.elems.includes(e), on = D.elem === e, can = !has && em >= E[4]; h += '<button type="button" class="bc-el' + (on ? ' on' : can ? ' hot' : '') + (has ? '' : ' lock') + '" data-a="' + (has ? 'elem' : 'unelem') + '" data-k="' + e + '"' + (has || can ? '' : ' disabled') + ' style="--c:' + (ELEM_HEX[e] || '#888') + '"><span class="bc-el-ic">' + icon(ELEM_ICON[e], 2) + '</span><span class="bc-el-t"><b>' + esc(L(E[0], E[1])) + '</b><small>' + esc(has ? L(E[2], E[3]) : L('解鎖：' + E[4] + ' 精華', 'Unlock: ' + E[4] + ' embers')) + '</small></span>' + (on ? '<i>' + esc(L('使用中', 'in use')) + '</i>' : '') + '</button>'; }
+    h += '</div><div class="bc-h">' + esc(L('神器', 'Artifacts')) + '<small>' + esc(L('最多 3 件', 'up to 3')) + '</small></div><div class="bc-slots">';
+    for (let i = 0; i < 3; i++) { const a = D.equip[i]; h += '<div class="bc-slot' + (a ? ' on' : '') + '"' + (a ? ' style="--c:' + RAR_COL[ARTS[a][0]] + '"' : '') + '>' + (a ? icon(ARTS[a][1], 2) + '<small>' + esc(L(ARTS[a][2], ARTS[a][3])) + '</small>' : '<small>' + esc(L('空位', 'Empty')) + '</small>') + '</div>'; }
+    h += '</div><div class="bc-arts">';
+    for (const a in ARTS) { const A = ARTS[a], has = D.arts.includes(a), on = D.equip.includes(a); h += '<button type="button" class="bc-art' + (on ? ' on' : '') + (has ? '' : ' lock') + '" style="--c:' + RAR_COL[A[0]] + '" data-a="art" data-k="' + a + '"' + (has ? '' : ' disabled') + '>' + icon(A[1], 2) + '<span><b>' + esc(L(A[2], A[3])) + '</b><small>' + esc(has ? L(A[4], A[5]) : L('寶藏洞窟可得', 'Found in the cave')) + '</small></span>' + (on ? '<i>' + esc(L('已裝備', 'on')) + '</i>' : '') + '</button>'; }
+    h += '</div><div class="bc-h">' + esc(L('技能', 'Skills')) + '<small>' + esc(L('精華 ' + em, em + ' embers')) + '</small></div><div class="bc-skills">';
+    for (const [id, ic, zh, en, dz, de] of BEACON.SK) { const n = BEACON.lv(id), c = BEACON.cost(id), max = n >= BEACON.MAX, can = !max && em >= c; h += '<div class="bc-sk' + (can ? ' can' : '') + '"><span class="bc-sk-ic">' + icon(ic, 2) + '</span><div class="bc-sk-m"><div class="ws-up-h"><b>' + esc(L(zh, en)) + '</b><em>' + n + ' / ' + BEACON.MAX + '</em></div><small>' + esc(L(dz, de)) + '</small><div class="ws-pips">' + '<i class="on"></i>'.repeat(n) + '<i></i>'.repeat(BEACON.MAX - n) + '</div></div><button type="button" class="ws-buy" data-a="bup" data-k="' + id + '"' + (can ? '' : ' disabled') + '>' + (max ? esc(L('滿級', 'Max')) : icon('flame', 1) + c) + '</button></div>'; }
+    return h + '</div></div>';
   }
 
   // ---- 地圖一覽 (dev) ----
   function mapsHTML() {
-    const fe = i => Object.keys(FEAT).filter(k => FEAT[k] === i).map(k => ({ rune: L('符文', 'runes'), gate: L('閘門', 'gate'), pump: L('洪水', 'floods'), mud: L('泥沼', 'mud'), nest: L('巢穴', 'nests'), tunnel: L('地道', 'tunnels'), ice: L('冰面', 'ice'), lamp: L('黑暗', 'darkness'), night: L('夜晚', 'night') }[k])).join(L('、', ', '));
+    const fe = i => { const f = LAND_FEAT[DUNGEON[i]]; return f ? L(FEAT_INFO[f][0], FEAT_INFO[f][1]) : ''; };
     let h = '<div class="gp-maps">';
-    DUNGEON.forEach((k, i) => { const b = BIOMES.find(x => x.key === k); h += '<div class="gp-map"><canvas data-land="' + k + '" aria-hidden="true"></canvas><b>' + esc(L('第 ' + (i + 1) + ' 層 · ', 'F' + (i + 1) + ' · ') + QZ.land(b)) + '</b><small>' + esc((b.split ? L('兩塊大陸 · ', 'two lands · ') : '') + (b.dark ? L('黑暗 · ', 'dark · ') : '') + (fe(i) ? L('新：', 'new: ') + fe(i) : '')) + '</small><div><button type="button" class="gp-prim" data-a="play" data-i="' + i + '">' + esc(L('試玩', 'Play')) + '</button><button type="button" class="gp-btn" data-a="ai" data-k="' + k + '">AI</button></div></div>'; });
+    DUNGEON.forEach((k, i) => { const b = BIOMES.find(x => x.key === k); h += '<div class="gp-map"><canvas data-land="' + k + '" aria-hidden="true"></canvas><b>' + esc(L('第 ' + (i + 1) + ' 層 · ', 'F' + (i + 1) + ' · ') + QZ.land(b)) + '</b><small>' + esc((b.split ? L('兩塊大陸 · ', 'two lands · ') : '') + (b.dark ? L('黑暗 · ', 'dark · ') : '') + (fe(i) ? L('機關：', 'feature: ') + fe(i) : '')) + '</small><div><button type="button" class="gp-prim" data-a="play" data-i="' + i + '">' + esc(L('試玩', 'Play')) + '</button><button type="button" class="gp-btn" data-a="ai" data-k="' + k + '">AI</button></div></div>'; });
     return h + '</div>';
   }
 

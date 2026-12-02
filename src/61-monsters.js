@@ -126,9 +126,12 @@ function killMonster(m, kind, dx, dz, tower) {
 function finishBoss(m) {
   matDrops(m); if (QZ.on) { giveCharm(1, true); WARDEN.add(XP.boss); } QUEST.add('boss');
   G.slain++; G.waveKills++; CODEX.slew(m.type);
-  shatter(e => rigMonster(e), m, [0, 2.5, 0], { spread: 3.4, up: 1.5, life: 1.5, hold: .25 });
-  fxDust(m.x, m.y + .2, m.z, 26, 2.4, { speed: 4.5, life: 1.6 }); fxExplosion(m.x, m.y + 1, m.z, .9); FX.shake = 1.2;
-  FX.decals.add(G.B.heightAt, m.x, m.z, 2.6, .02, .017, .015, .8, 60);
+  // Each boss comes apart its own way: debris colour, blast size, ring colour and shake.
+  const F = BOSS_FX[m.type] || { col: m.tint || [1, 1, 1], boom: .9, ring: [1.2, 1.1, 1], shake: 1.2, up: 1.5 };
+  shatter(e => rigMonster(e), m, [0, 2.5, 0], { spread: 3.4, up: F.up, life: 1.5, hold: .25 });
+  fxDust(m.x, m.y + .2, m.z, 26, 2.4, { speed: 4.5, life: 1.6 }); fxExplosion(m.x, m.y + 1, m.z, F.boom);
+  fxRing(m.x, m.y + .2, m.z, 3.2 + F.boom * 2, F.ring, .85, .7); FX.shake = F.shake;
+  FX.decals.add(G.B.heightAt, m.x, m.z, 2.6, F.col[0] * .02, F.col[1] * .017, F.col[2] * .015, .8, 60);
   sfx('bossDie', m.x, m.z, 1.2, 1); if (BOSS_DEATH[m.type]) BOSS_DEATH[m.type](m);
   dropCoins(m.x, m.y + 1.4, m.z, Math.round(m.def.bounty * G.bountyMul * MOD.gold), 26);
   G.bossDown = true; ACH.add('boss'); removeMonster(m);
@@ -182,6 +185,14 @@ function drawMonster(m, t) {
   if (m.vis || m.fly) G.hbars.push({ x: m.x, y: m.y + m.def.top * sc / m.def.scale + .22, z: m.z, f: sat(m.hp / m.maxHp), boss: !!m.def.boss, man: false, name: m.def.boss ? m.def.name : null, type: m.def.boss ? m.type : null, sh: m.sh > 0 ? sat(m.sh / m.maxHp) : 0, el: m.elite ? ELITE[m.elite].hex : null, burn: m.burnT > 0 });
 }
 
+// The guard post's men are equipped as the tower is upgraded, so their look tracks the level:
+// blade, then shield, then helm, then plate, and gold trim at the top.
+function applyManKit(f) {
+  const lvl = f.tower.lvl, torch = f.torch;
+  f.weapon = lvl >= 1 ? KIT.item.blade : null;
+  f.shield = !torch && lvl >= 2 ? KIT.item.shieldH : null;
+  f.helm = lvl >= 3; f.plate = lvl >= 4; f.tint = lvl >= 5 ? [1.3, 1.08, .72] : null;
+}
 function spawnFootman(tower) {
   const d = tower.def, lvl = tower.lvl, door = tower.w(tower.mounts.door, {});
   const used = tower.men.map(f => f.slot); let slot = 0; while (used.includes(slot)) slot++;
@@ -191,6 +202,7 @@ function spawnFootman(tower) {
     struck: false, alive: true, lI: slot === 0 ? 32 : 0, lx: 0, ly: 0, lz: 0, lseed: rnd() * 9, flame: null, leave: false, lvlUp: false, weapon: null, shield: null, age: 0, foes: 0,
   };
   if (f.torch) f.flame = addFlame({ x: door.x, y: -50, z: door.z, size: .34, embers: .45, glow: .8 });
+  applyManKit(f);
   tower.men.push(f); G.men.push(f); return f;
 }
 function killFootman(f, dx, dz) {
@@ -206,7 +218,7 @@ function slotPos(f, out) {
 const _fp = { x: 0, y: 0, z: 0, tx: 0, tz: 0 };
 function footmanThink(f, dt) {
   const B = G.B, tw = f.tower; f.age += dt;
-  if (f.lvlUp) { f.lvlUp = false; const d = tw.def, r = f.hp / f.maxHp; f.maxHp = d.hp[tw.lvl] * MOD.manHp; f.hp = f.maxHp * Math.max(r, .6); f.dmg = d.dmg[tw.lvl]; f.scale = .9 + tw.lvl * .05; }
+  if (f.lvlUp) { f.lvlUp = false; const d = tw.def, r = f.hp / f.maxHp; f.maxHp = d.hp[tw.lvl] * MOD.manHp; f.hp = f.maxHp * Math.max(r, .6); f.dmg = d.dmg[tw.lvl]; f.scale = .9 + tw.lvl * .05; applyManKit(f); }
   if (!tw.alive) f.leave = true;
   let gx, gz, face = null, speed = 2.1, fighting = false;
   const rally = slotPos(f, _fp), rs = tw.pad.s;

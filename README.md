@@ -36,6 +36,34 @@ node --experimental-strip-types tools/import_questions.mjs /path/to/codelab
 python3 tools/build.py
 ```
 
+## Land curriculum: one mechanic a floor
+
+The dungeon teaches one map mechanic at a time instead of stacking every hazard on every map.
+Each land owns a single feature (`LAND_FEAT` in `src/89m-materials.js`); the first floor is plain,
+and every later floor adds exactly one idea to manage. The floor's own hazard and land effect still
+apply, but they no longer arrive alongside two or three extra systems.
+
+| Floor | Land | Mechanic |
+| --- | --- | --- |
+| 1 | Ashen Pass | none — learn the basics |
+| 2 | Thornwild | rune pads (+20% damage / +15% range / +15% speed) |
+| 3 | Nightfall | monster nests |
+| 4 | Mirefen | floods and the pump |
+| 5 | Duskmesa | quagmires, on two islands joined by a bridge |
+| 6 | Deepvein | tunnels the towers cannot shoot into |
+| 7 | Frostfall | ice on the road |
+| 8 | Stormcrag | monster nests |
+| 9 | Frostfire Rift | ice, across two elemental halves |
+| 10 | Glimmerdeep | rune pads |
+| 11 | Emberscar | monster nests |
+
+Omens are drawn once on the first two floors and twice after that, so the opening stays calm.
+Dev mode (`DEV.on`) still shows every feature everywhere.
+
+**Two-island floors.** Duskmesa and Mirefen are split by a gorge or a tidal channel: the board has
+two land masses with their own ground palette, joined by a single bridge the road crosses once.
+The halves carry no elemental bonus — the split is a layout, not another rule.
+
 ## Boons, omens, elites and three more lands
 
 These come from earlier tower defense design notes (3-pick-1 buffs, land effects, status effects, special enemies), rebuilt for Cinderwatch.

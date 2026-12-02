@@ -18,12 +18,12 @@ function buildForge() {
   for (let k = 0; k < 18; k++) { const a = k / 18 * TAU + rng() * .2, r = rng.range(2, 8), h = rng.range(2.5, 6.5); S.cone(rng.range(1.1, 2.2), h, Math.cos(a) * r, -2 - h / 2, Math.sin(a) * r, k % 3 ? rockD : rock, { n: 5, l: L_ROCK, r: [PI, rng() * 3, 0] }); }
   for (let k = 0; k < 3; k++) S.cyl(3 + k * 2, .03, 0, .02, 0, cobD, { n: 24, l: L_COBBLE, jit: 0 });
   // The plinth the tower stands on.
-  S.cyl(2.1, .5, 0, .25, 0, C(0x5e5850), { n: 12, l: L_MASON }); S.cyl(2.2, .12, 0, .52, 0, gold, { n: 12, l: L_METAL, emis: .35 });
+  S.cyl(2.1, .5, 0, .25, 0, C(0x5e5850), { n: 12, l: L_MASON }); S.cyl(2.18, .05, 0, .51, 0, C(0x3a383e), { n: 12, l: L_METAL, emis: .04 }); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; S.box(.14, .1, .14, Math.cos(a) * 2.02, .56, Math.sin(a) * 2.02, gold, { l: L_METAL, emis: .12 }); }
   for (let k = 0; k < 4; k++) S.box(.5, .22, .7, Math.cos(k * HPI) * 2.25, .11, Math.sin(k * HPI) * 2.25, C(0x7a746a), { l: L_MASON, r: [0, -k * HPI, 0] });
   // The forge behind: brick hearth, hood and chimney, with a glowing mouth.
   S.box(4.2, 2.4, 2.2, 0, 1.2, -5, brick, { l: L_MASON }); S.box(4.6, .3, 2.6, 0, 2.55, -5, slate, { l: L_SLATE });
   S.box(.9, 3.6, .9, 1.3, 4.2, -5.4, brickD, { l: L_MASON }); S.box(1.1, .2, 1.1, 1.3, 6.05, -5.4, slate, { l: L_SLATE });
-  S.box(1.6, .9, .1, 0, .95, -3.88, [2.8, 1.1, .25], { l: L_PLAIN, emis: 1, jit: 0 });
+  S.box(1.3, .7, .08, 0, .9, -3.87, [1.5, .55, .16], { l: L_PLAIN, emis: .7, jit: 0 });
   // Anvil, weapon rack, barrels and crates.
   S.box(.5, .55, .4, -3, .28, -1.8, iron, { l: L_METAL }); S.box(1.1, .3, .48, -3, .7, -1.8, ironL, { l: L_METAL }); S.cone(.22, .5, -2.3, .7, -1.8, ironL, { n: 6, l: L_METAL, r: [0, 0, HPI] });
   S.box(.15, 1.6, .15, 3.2, .8, -2.6, wood, { l: L_WOOD }); S.box(.15, 1.6, .15, 4.6, .8, -1.6, wood, { l: L_WOOD }); S.seg([3.2, 1.45, -2.6], [4.6, 1.45, -1.6], .06, .06, woodD, { l: L_WOOD, n: 4 });
@@ -62,10 +62,12 @@ function stageOpen(mode) {
   if (STAGE.mode === mode) return;
   if (STAGE.mode) stageClose(true);
   STAGE.mode = mode; STAGE.t = 0; STAGE.cer = null; STAGE.push = 0;
-  if (!STAGE.keep) STAGE.keep = { man: CAM.man, mx: CAM.mx, mz: CAM.mz, mzoom: CAM.mzoom };
+  if (!STAGE.keep) STAGE.keep = { man: CAM.man, mx: CAM.mx, mz: CAM.mz, mzoom: CAM.mzoom, elev: CAM.elev };
+  // The cave reads best from lower down; the forge from a little higher.
+  CAM.elev = (mode === 'shrine' ? 24 : 30) * PI / 180;
   const lob = document.getElementById('lobby'); if (lob) lob.style.visibility = 'hidden';
   if (mode === 'shrine') { buildShrine().visible = true; const L = lookOf(BIOMES.find(b => b.key === 'dunes')); L.grade[1] *= 1.3; L.mi[0] *= 1.25; L.hi[0] *= 1.35; L.mist[3] *= .5; LOOK.to = L; }
-  if (mode === 'forge') { buildForge().visible = true; const L = lookOf(BIOMES.find(b => b.key === 'ashen')); L.grade[1] *= 1.1; L.hi[0] *= 1.25; L.mist[3] *= .5; LOOK.to = L; for (const [x, y, z] of FORGE.fires) { const p = stageW(FORGE.g, x, y, z); STAGE.flames.push(addFlame({ x: p.x, y: p.y, z: p.z, size: .55, layers: 2, glow: 1, embers: 1.2 })); } const hp = stageW(FORGE.g, 0, .95, -3.8); STAGE.flames.push(addFlame({ x: hp.x, y: hp.y, z: hp.z, size: .7, layers: 2, glow: 1.2, embers: 1.5 })); }
+  if (mode === 'forge') { buildForge().visible = true; const L = lookOf(BIOMES.find(b => b.key === 'ashen')); L.grade[1] *= 1.1; L.hi[0] *= 1.25; L.mist[3] *= .5; LOOK.to = L; for (const [x, y, z] of FORGE.fires) { const p = stageW(FORGE.g, x, y, z); STAGE.flames.push(addFlame({ x: p.x, y: p.y, z: p.z, size: .42, layers: 2, glow: .55, embers: .6, r: 1, g: .5, b: .16 })); } const hp = stageW(FORGE.g, 0, .95, -3.8); STAGE.flames.push(addFlame({ x: hp.x, y: hp.y, z: hp.z, size: .5, layers: 2, glow: .6, embers: .8, r: 1, g: .46, b: .14 })); }
 }
 function stageClose(swap) {
   if (!STAGE.mode) return;
@@ -74,7 +76,7 @@ function stageClose(swap) {
   if (STAGE.cer && STAGE.cer.orb) R.scene.remove(STAGE.cer.orb); STAGE.cer = null;
   STAGE.mode = null; if (swap) return;
   const k = STAGE.keep; STAGE.keep = null;
-  if (k) { CAM.man = k.man; CAM.mx = k.mx; CAM.mz = k.mz; CAM.mzoom = k.mzoom; }
+  if (k) { CAM.man = k.man; CAM.mx = k.mx; CAM.mz = k.mz; CAM.mzoom = k.mzoom; if (k.elev !== undefined) CAM.elev = k.elev; }
   CAM.x = CAM.sx = k && k.man ? k.mx : 0; CAM.z = CAM.sz = k && k.man ? k.mz : 0;
   const lob = document.getElementById('lobby'); if (lob) lob.style.visibility = '';
   weatherLook();
@@ -93,7 +95,7 @@ function stageTick(dt) {
   if (m === 'keep' && G.B) { const b = G.B.beacon; stageAim(b.x, b.y + .6, b.z, 1.55, side); return; }
   if (m === 'forge') {
     const t0 = STAGE.disp, top = t0 ? Math.min(4.5, towerTop(t0)) : 2.5, p = stageW(FORGE.g, 0, .5 + top * .45, 0); stageAim(p.x, p.y, p.z, 2.5, side);
-    const t = STAGE.disp; if (t) { LT.emitters[DISP_IDX] = t.em; if (t.state !== 'active' || !UNSAFE_UPD.has(t.kind)) t.update(dt); else { t.appear = 1; updateTierFX(t, dt); t.em.on = 1; } t.group.rotation.y = t.yaw + Math.sin(STAGE.t * .4) * .35; t.em.I = Math.min(t.em.I, 28); const stars = META.D.stars[t.kind] || 0; for (let i = 0; i < stars; i++) { const a = STAGE.t * 1.2 + i / stars * TAU, top = towerTop(t); FX.add.push(t.x + Math.cos(a) * 1.7, t.y + top * .55 + Math.sin(STAGE.t * 2 + i) * .2, t.z + Math.sin(a) * 1.7, .3, .3, 0, 0, 2.8, 2.3, .6, 1, 0, 0, 0, 0); } }
+    const t = STAGE.disp; if (t) { LT.emitters[DISP_IDX] = t.em; if (t.state !== 'active' || !UNSAFE_UPD.has(t.kind)) t.update(dt); else { t.appear = 1; updateTierFX(t, dt); t.em.on = 1; } t.group.rotation.y = t.yaw + Math.sin(STAGE.t * .4) * .35; t.em.I = Math.min(t.em.I, 3.2); t.em.range = 9; const stars = META.D.stars[t.kind] || 0; for (let i = 0; i < stars; i++) { const a = STAGE.t * 1.2 + i / stars * TAU, top = towerTop(t); FX.add.push(t.x + Math.cos(a) * 1.7, t.y + top * .55 + Math.sin(STAGE.t * 2 + i) * .2, t.z + Math.sin(a) * 1.7, .3, .3, 0, 0, 2.8, 2.3, .6, 1, 0, 0, 0, 0); } }
     return;
   }
   shrineTick(dt);
@@ -105,8 +107,8 @@ function shrineTick(dt) {
   const t = STAGE.t, c = STAGE.cer, FZ = SHRINE.FZ, side = false;
   const ct = c ? c.t += dt : 0, push = c ? (ct < CER_T.burst ? smooth(0, 1, ct / 1.1) : Math.max(0, 1 - (ct - CER_T.burst) * 2)) : 0;
   // Camera: the whole island, pushing in on the god's face during the ceremony.
-  const base = stageW(SHRINE.g, 0, 3.2, 0), face = stageW(SHRINE.g, 0, 5.6, FZ), aim = [lerp(base.x, face.x, push), lerp(base.y, face.y, push), lerp(base.z, face.z, push)];
-  stageAim(aim[0], aim[1], aim[2], lerp(1.08, 1.75, push), side);
+  const base = stageW(SHRINE.g, 0, 4.2, 0), face = stageW(SHRINE.g, 0, 6.2, FZ), aim = [lerp(base.x, face.x, push), lerp(base.y, face.y, push), lerp(base.z, face.z, push)];
+  stageAim(aim[0], aim[1], aim[2], lerp(1.3, 1.95, push), side);
   const col = c ? c.col : [2.2, 1.1, .35], hint = c ? smooth(.2, .9, ct) : 0, glow = 1 + .25 * Math.sin(t * 2.2) + (c && ct < CER_T.burst ? 3 * hint : 0);
   SHRINE.eyeMat.color.setRGB(lerp(2.2, col[0], hint) * glow, lerp(1.1, col[1], hint) * glow, lerp(.35, col[2], hint) * glow);
   SHRINE.fallMat.color.setRGB(lerp(.7, col[0] * .8, hint), lerp(.95, col[1] * .8, hint), lerp(1.4, col[2] * .8, hint)); SHRINE.fallMat.opacity = .42 + .12 * Math.sin(t * 9) + hint * .25;

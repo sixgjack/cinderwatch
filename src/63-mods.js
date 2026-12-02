@@ -77,8 +77,8 @@ function recalcMods() {
 function runNewBoard() {
   RUN.land = G.B.bio.key; RUN.draftDue = null; RUN.stormT = rr(6, 10);
   landsNewBoard(); realmsNewBoard();
-  const pool = OMENS.slice(), out = [];
-  while (out.length < 2 && pool.length) { const i = Math.floor(Math.random() * pool.length), o = pool.splice(i, 1)[0]; if (out.some(x => OMEN_BY[x].g === o.g)) continue; out.push(o.id); }
+  const pool = OMENS.slice(), out = [], omenN = G.level < 2 ? 1 : 2;
+  while (out.length < omenN && pool.length) { const i = Math.floor(Math.random() * pool.length), o = pool.splice(i, 1)[0]; if (out.some(x => OMEN_BY[x].g === o.g)) continue; out.push(o.id); }
   RUN.omens = out; recalcMods();
   if (typeof QZ !== 'undefined') QZ.landToast();
 }

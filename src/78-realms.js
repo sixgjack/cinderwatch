@@ -45,7 +45,7 @@
 // The rift's two halves. `splitK` is used while the board is built (before any mirroring); `zoneAt`
 // works on world positions during play.
 function splitK(x) { return smooth(-2.5, 2.5, x); }
-function zoneAt(x, z) { const B = G.B; if (!B || !B.bio.split) return null; const gx = B.mirrored ? z : x, gz = B.mirrored ? x : z; return (B.chD ? B.chD(gx, gz) > 0 : splitK(gx) > .5) ? B.bio.split.b : B.bio.split.a; }
+function zoneAt(x, z) { const B = G.B; if (!B || !B.bio.split || B.bio.split.zones === false) return null; const gx = B.mirrored ? z : x, gz = B.mirrored ? x : z; return (B.chD ? B.chD(gx, gz) > 0 : splitK(gx) > .5) ? B.bio.split.b : B.bio.split.a; }
 const ZONE = {
   frost: { zh: '冰原', en: 'Frozen half', mul: { ice: 1.3, fire: .8 }, col: '#bfe4ff', hz: 'frost' }, ember: { zh: '熔岩', en: 'Scorched half', mul: { fire: 1.3, ice: .8 }, col: '#ffa070', hz: 'ember' },
   sand: { zh: '沙海', en: 'Sand half', mul: { wind: 1.3, poison: .8 }, col: '#ffd890', hz: 'dunes' }, marsh: { zh: '綠洲', en: 'Oasis half', mul: { poison: 1.3, wind: .8 }, col: '#9fe0a0', hz: 'fen' },

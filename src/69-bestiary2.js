@@ -80,6 +80,20 @@ function bossDying(m, dt) {
   if (m.type === 'lich' && rnd() < dt * 8) fxPart(m.x + rr(-.8, .8), m.y + rr(.5, 3), m.z + rr(-.8, .8), 0, rr(1, 2.5), 0, rr(.6, 1.2), rr(.06, .1), 1.4, .6, 2.4, { drag: .3 });
 }
 const BOSS_COL = { giant: [2, 1.9, 1.6], ogre: [1.8, 1.3, .7], jotun: [1.2, 1.8, 2.6], queen: [.9, 2, .5], colossus: [2.6, 1.1, .2], king: [2.6, 2, .7], warden: [1, 1.8, 2.6], herald: [1, 1.4, 2.6], thorn: [.8, 2.2, .7], lich: [1.6, .6, 2.6] };
+// Per-boss death dressing (read by finishBoss): debris and ring colour, blast size, shake and how
+// high the pieces fly, so the eleven bosses do not all fall the same way.
+const BOSS_FX = {
+  giant: { col: [.92, .88, .78], boom: .9, ring: [1.8, 1.5, 1.1], shake: 1.2, up: 1.8 },
+  ogre: { col: [.82, .62, .46], boom: 1.1, ring: [1.8, 1.3, .7], shake: 1.4, up: 1.4 },
+  jotun: { col: [.7, .85, 1.1], boom: 1.0, ring: [1.2, 1.8, 2.6], shake: 1.2, up: 1.3 },
+  queen: { col: [.5, 1.2, .4], boom: 1.0, ring: [1.4, 1.4, 1.5], shake: 1.1, up: 1.2 },
+  colossus: { col: [2.6, 1, .25], boom: 1.4, ring: [2.6, 1, .25], shake: 1.5, up: 2.0 },
+  king: { col: [2.4, 1.9, .9], boom: 1.1, ring: [2.6, 2, .7], shake: 1.3, up: 1.6 },
+  warden: { col: [1, 1.8, 2.6], boom: 1.2, ring: [1, 1.8, 2.6], shake: 1.3, up: 1.5 },
+  herald: { col: [.8, 1.2, 2.6], boom: 1.2, ring: [.8, 1.2, 2.6], shake: 1.4, up: 1.7 },
+  thorn: { col: [.7, 2.2, .7], boom: 1.0, ring: [.7, 2.2, .7], shake: 1.1, up: 1.2 },
+  lich: { col: [1.6, .6, 2.6], boom: 1.1, ring: [1.6, .6, 2.6], shake: 1.2, up: 1.6 },
+};
 const BOSS_DEATH = {
   giant(m) { const { x, y, z } = m; for (let i = 0; i < 16; i++) { _tm.compose(_tv.set(x + rr(-1, 1), y + rr(1, 3.5), z + rr(-1, 1)), _tq.set(rr(-1, 1), rr(-1, 1), rr(-1, 1), 1).normalize(), _ts.setScalar(rr(.8, 1.6))); addDebris(KIT.rubble, _tm, [.92, .88, .78], rr(-5, 5), rr(3, 8), rr(-5, 5), rr(4, 10), rr(2, 3.2)); } sfx('boneRattle', x, z, 1.2, .2); },
   ogre(m) { const { x, y, z } = m; for (let i = 0; i < 3; i++) fxRing(x, y + .05, z, 2.5 + i * 2, [1.8, 1.3, .7], .5 + i * .25, .8 - i * .2); fxDust(x, y + .2, z, 40, 3.2, { speed: 6 }); FX.shake = 1.4; },

@@ -42,7 +42,7 @@ void main(){
 
 // Two-land maps: the board splits into the land nearer the first half of the road and the land nearer
 // the second half. The border between them meets the road only once, where a bridge crosses the gorge.
-const CHW = 2.8, CHD = -7;
+let CHW = 2.8; const CHD = -7;
 // Two-land maps: a straight line that cuts the board into two big lands. It must cross the road exactly
 // once (that is where the bridge goes), keep well clear of the road everywhere else and of every pad,
 // and leave the cave on one land and the castle on the other. The best-balanced line wins.
@@ -120,6 +120,7 @@ function buildBoard(seed, index) {
   const pads = lay.pads.map(p => ({ x: p.x, z: p.z, s: p.s, cov: p.cov, y: 0 }));
   for (const p of pads) p.y0 = py[clamp(Math.round(p.s / PATH_STEP), 0, n - 1)] + .05;
   // Two-land maps: a gorge splits the board into two lands, crossed by the road once on a bridge.
+  CHW = bio.split && bio.split.wide ? bio.split.wide : 2.8;
   const CH = icC >= 0 ? { i: icC, ox: px[icC], oz: pz[icC], nx: tx[icC], nz: tz[icC] } : null;
   const chD = CH ? (x, z) => x * LN.nx + z * LN.nz - LN.c + Math.sin((x * -LN.nz + z * LN.nx) * .35) * .35 : null;
   // How far the gorge may cut here: fully at the bridge, and elsewhere only where it keeps clear of the road.

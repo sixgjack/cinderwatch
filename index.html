@@ -177,8 +177,99 @@ button.qz-opt:hover{border-color:#e8b04a;background:#1f2230}
 .gp-art{width:100%;justify-content:flex-start;text-align:left;white-space:normal;margin:2px 0}.gp-art b{display:block}.gp-art i{font-style:normal;color:var(--c);font-size:11px}.gp-art small{display:block;font-size:12px;font-weight:400}.gp-art.lock{opacity:.4}
 .gp-maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .gp-map{border:9px solid transparent;border-image:var(--plate) 3 fill / 9px;padding:0 2px}.gp-map canvas[data-land]{width:100%!important;height:auto!important;aspect-ratio:48/26;display:block}.gp-map b{display:block;color:#ffd27a;margin-top:4px}.gp-map small{display:block;color:#a79e8a;font-size:12px;min-height:2.6em}.gp-map div{display:flex;gap:4px}
+/* Workshop (工坊): a rack, a hero card and three upgrade rows, on flat surfaces instead of nine-slice plates. */
+.ws{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px}
+.ws-rack{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ws-tw{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;padding:6px 2px 4px;background:#11141c;border:2px solid #272c38;color:#b9b1a0;font:inherit;cursor:pointer;text-shadow:none;transition:background .12s,border-color .12s}
+.ws-tw:hover:not(:disabled){background:#161a24;border-color:#4a4030}
+.ws-tw.on{border-color:#ffb347;background:radial-gradient(ellipse at 50% 0%,#3b2a12,#131720 72%);color:#ffe2a0;box-shadow:0 0 0 1px rgba(255,179,71,.35),0 10px 26px -14px #ffb347}
+.ws-tw canvas{filter:drop-shadow(0 2px 0 #05060a)}
+.ws-tw span{font-size:11px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-tw i{position:absolute;top:2px;right:4px;font-style:normal;font-size:10px;font-weight:800;color:#ffd75a;text-shadow:1px 1px 0 #05060a}
+.ws-tw.lock{opacity:.4}
+.ws-tw.lock canvas{filter:grayscale(1) brightness(.65)}
+.ws-hero{display:flex;align-items:center;gap:14px;padding:12px;background:linear-gradient(180deg,#171b25,#0e1119);border:2px solid #2b303c}
+.ws-hero-ic{flex:none;width:76px;height:76px;display:flex;align-items:center;justify-content:center;background:#0a0d13;border:2px solid #2b303c;box-shadow:inset 0 0 0 2px #05060a}
+.ws-hero-t{flex:1;min-width:0}
+.ws-hero-t h2{margin:0;font:800 21px/1.15 inherit;color:#ffe2a0;letter-spacing:.5px}
+.ws-stars{display:flex;align-items:center;gap:1px;margin-top:5px}
+.ws-stars small{margin-left:8px;color:#8d8574;font-size:11.5px}
+.ws-evo{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:#a79e8a;white-space:nowrap}
+.ws-evo-bar{flex:1;height:6px;background:#1a1d26;box-shadow:inset 0 0 0 2px #05060a}
+.ws-evo-bar b{display:block;height:100%;background:repeating-linear-gradient(90deg,#e8b04a 0 5px,#ffd27a 5px 7px)}
+.ws-ups{display:flex;flex-direction:column;gap:6px}
+.ws-up{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#11141c;border:2px solid #262b36}
+.ws-up.can{border-color:#4a3a20;background:linear-gradient(90deg,#1c1810,#11141c 60%)}
+.ws-up-ic{flex:none;width:34px;display:flex;align-items:center;justify-content:center}
+.ws-up-main{flex:1;min-width:0}
+.ws-up-h{display:flex;align-items:baseline;gap:8px}
+.ws-up-h b{font-size:14px;color:#e8e0d0}
+.ws-up-h em{font-style:normal;font-size:11px;font-weight:700;color:#8d8574}
+.ws-up-main small{display:block;margin-top:1px;color:#8d8574;font-size:12px}
+.ws-pips{display:flex;gap:3px;margin-top:4px}
+.ws-pips i{width:12px;height:6px;background:#232833;box-shadow:1px 1px 0 #05060a}
+.ws-pips i.on{background:#ffd27a}
+.ws-up-end{flex:none;display:flex;align-items:center;gap:10px}
+.ws-cost{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-width:64px}
+.ws-buy{font:800 13px/1 inherit;color:#2a1408;background:linear-gradient(180deg,#ffd27a,#e8a53a);border:0;border-bottom:3px solid #8a5a12;padding:8px 12px;min-width:76px;cursor:pointer;text-shadow:0 1px 0 rgba(255,235,180,.7);white-space:nowrap}
+.ws-buy:hover:not(:disabled){background:linear-gradient(180deg,#ffe29a,#f0b04a)}
+.ws-buy:disabled{background:#20242e;color:#6b6558;border-bottom-color:#12151c;cursor:default;text-shadow:none}
+.ws-note{margin:0;padding:10px 12px;background:#0c0f16;border-left:3px solid #38404f;color:#8d8574;font-size:12.5px;line-height:1.55}
+@media (max-width:420px){.ws-rack{grid-template-columns:repeat(5,minmax(0,1fr))}.ws-up-end{flex-direction:column;align-items:flex-end;gap:6px}.ws-up-end .ws-cost{min-width:0}}
+/* Beacon (烽火育成): the element hero, element cards, artifacts and skills. */
+.bc{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px}
+.bc-hero{display:flex;align-items:center;gap:14px;padding:12px;background:linear-gradient(180deg,#171b25,#0e1119);border:2px solid #2b303c;border-left:3px solid var(--c)}
+.bc-hero-ic{flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#080b10;border:2px solid #2b303c;box-shadow:0 0 26px -8px var(--c),inset 0 0 18px -8px var(--c)}
+.bc-hero-t{flex:1;min-width:0}
+.bc-hero-t h2{margin:0;font:800 20px/1.2 inherit;color:var(--c)}
+.bc-hero-t small{display:block;margin-top:3px;color:#a79e8a;font-size:12.5px;line-height:1.4}
+.bc-ember{display:flex;align-items:center;gap:6px;font:800 18px/1 inherit;color:#ffb070}
+.bc-h{display:flex;align-items:baseline;gap:8px;padding-bottom:4px;border-bottom:2px solid #232833;font-weight:800;font-size:15px;color:#e8e0d0;letter-spacing:.4px}
+.bc-h small{margin-left:auto;font-weight:400;color:#8d8574;font-size:12px}
+.bc-elems{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bc-el{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#11141c;border:2px solid #262b36;color:#c9c1ae;font:inherit;text-align:left;cursor:pointer;text-shadow:none}
+.bc-el:hover:not(:disabled){background:#161a24;border-color:#4a4030}
+.bc-el.on{border-color:var(--c);background:linear-gradient(90deg,#1b1f2a,#11141c 72%)}
+.bc-el.hot{border-color:#6a5330}
+.bc-el.lock{opacity:.55}
+.bc-el-ic{flex:none;display:flex;align-items:center;filter:drop-shadow(0 0 7px var(--c))}
+.bc-el-t{flex:1;min-width:0}
+.bc-el-t b{display:block;font-size:14px;color:#e8e0d0}
+.bc-el.on .bc-el-t b{color:var(--c)}
+.bc-el-t small{display:block;margin-top:2px;color:#8d8574;font-size:11.5px;line-height:1.35}
+.bc-el i{font-style:normal;font-size:10px;font-weight:800;color:#221005;background:var(--c);padding:2px 5px;white-space:nowrap;align-self:flex-start}
+.bc-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bc-slot{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#0d1017;border:2px dashed #2b303c;color:#6b6558}
+.bc-slot.on{border:2px solid var(--c);background:linear-gradient(180deg,#151a24,#0d1017);color:#d8cdb6;box-shadow:0 0 24px -12px var(--c)}
+.bc-slot small{font-size:11.5px;font-weight:700;text-align:center}
+.bc-arts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bc-art{position:relative;display:flex;align-items:center;gap:9px;padding:8px 9px;background:#11141c;border:2px solid #262b36;color:#c9c1ae;font:inherit;text-align:left;cursor:pointer;text-shadow:none}
+.bc-art:hover:not(:disabled){background:#161a24;border-color:#4a4030}
+.bc-art.on{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c)}
+.bc-art.lock{opacity:.4}
+.bc-art span{flex:1;min-width:0}
+.bc-art b{display:block;font-size:13px;color:#e8e0d0}
+.bc-art small{display:block;margin-top:1px;color:#8d8574;font-size:11px;line-height:1.3}
+.bc-art i{font-style:normal;font-size:10px;font-weight:800;color:#221005;background:var(--c);padding:2px 4px;align-self:flex-start}
+.bc-skills{display:flex;flex-direction:column;gap:6px}
+.bc-sk{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#11141c;border:2px solid #262b36}
+.bc-sk.can{border-color:#4a3a20;background:linear-gradient(90deg,#1c1810,#11141c 60%)}
+.bc-sk-ic{flex:none;width:32px;display:flex;justify-content:center}
+.bc-sk-m{flex:1;min-width:0}
+.bc-sk-m small{display:block;margin-top:1px;color:#8d8574;font-size:12px}
+@media (max-width:420px){.bc-elems,.bc-arts{grid-template-columns:1fr}}
 .gp-draw{position:absolute;inset:0;pointer-events:none}.gp-draw>*{pointer-events:auto}
 .gp-tip{position:absolute;left:0;right:0;bottom:138px;text-align:center;pointer-events:none!important;animation:gpblink 1.4s steps(2) infinite}
+.gp-pity{position:absolute;left:50%;transform:translateX(-50%);bottom:108px;display:flex;align-items:center;gap:8px;width:min(360px,80vw);font-size:12px;color:#a79e8a;pointer-events:none}
+.gp-pity i{flex:1;height:6px;background:#1a1d26;box-shadow:inset 0 0 0 2px #05060a}
+.gp-pity i b{display:block;height:100%;background:linear-gradient(90deg,#7fc8ff,#d890ff)}
+.gp-charms{display:flex;align-items:center;gap:6px;font:800 20px/1 inherit;color:#ffe2a0;margin-right:2px}
+.gp-prim5{box-shadow:0 0 0 2px #ffe2a0,0 0 22px -6px #ffd27a}
+.gp-card{width:172px;height:222px}
+.gp-card.flip .front{animation:gpface .45s ease-out both}
+@keyframes gpface{0%{filter:brightness(2.4) saturate(1.5)}100%{filter:none}}
+.gp-tap::after{content:'';position:absolute;left:50%;top:34%;width:150px;height:150px;border:2px solid #ffd27a;border-radius:50%;pointer-events:none;animation:gppulse 1.8s infinite}
+@keyframes gppulse{0%{transform:translate(-50%,-50%) scale(.85);opacity:.75}70%{transform:translate(-50%,-50%) scale(1.4);opacity:0}100%{opacity:0}}
 @keyframes gpblink{50%{opacity:.35}}
 .gp-bottom{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:0 10px}
 .gp-bottom .gp-prim,.gp-bottom .gp-btn{min-height:52px;font-size:18px;padding:0 18px}
@@ -1160,6 +1251,15 @@ const BIOMES = [
 // Learning runs descend the lands in this fixed order, one floor per land (five waves, the fifth a
 // boss). Losing sends the student back to floor 1; after floor 8 the lands repeat, harder.
 const DUNGEON = ['ashen', 'verdant', 'fen', 'dunes', 'frost', 'storm', 'crystal', 'ember'];
+// Two-island floors: a canyon cuts Duskmesa in two and a tidal channel cuts Mirefen in two. The road
+// crosses each once, on a bridge; the halves have their own ground palette. No elemental zones here —
+// the split is a layout, not another rule to learn.
+{
+  const d = BIOMES.find(b => b.key === 'dunes'); d.split = { a: 'sand', b: 'marsh', zones: false, wide: 5.2 };
+  d.col2 = Object.assign({}, d.col, { stone: 0x9a7a58, stoneD: 0x6b4d39, stoneL: 0xc4a078, earth: 0x8e7050, earthD: 0x694f36, grass: 0x9c825a, grassD: 0x745a3e, moss: 0x5e5a36, road: 0x8e7a60, roadD: 0x64563e, mud: 0x533f2d, bark: 0x3c2c1e, tuftA: 0x6e6438, tuftB: 0x9c8448, leaf: 0x2c4826, leafL: 0x4e6a30 });
+  const f = BIOMES.find(b => b.key === 'fen'); f.split = { a: 'marsh', b: 'spring', zones: false, wide: 5.2 };
+  f.col2 = Object.assign({}, f.col, { stone: 0x64705a, stoneD: 0x3e4838, stoneL: 0x8c987e, earth: 0x433f2c, earthD: 0x2a2c1e, grass: 0x4a6030, grassD: 0x334626, moss: 0x567034, road: 0x746e58, roadD: 0x4e4e3e, mud: 0x302c1e, bark: 0x302c22, tuftA: 0x547436, tuftB: 0x869648, leaf: 0x30502c, leafL: 0x56763a });
+}
 const BIOME = { start: 0 };
 function biomeFor(index) { return BIOMES[((BIOME.start + index) % BIOMES.length + BIOMES.length) % BIOMES.length]; }
 function applyBiomePalette(b) { Object.assign(COL, COL0); for (const k in b.col) COL[k] = C(b.col[k]); }
@@ -1436,7 +1536,7 @@ void main(){
 
 // Two-land maps: the board splits into the land nearer the first half of the road and the land nearer
 // the second half. The border between them meets the road only once, where a bridge crosses the gorge.
-const CHW = 2.8, CHD = -7;
+let CHW = 2.8; const CHD = -7;
 // Two-land maps: a straight line that cuts the board into two big lands. It must cross the road exactly
 // once (that is where the bridge goes), keep well clear of the road everywhere else and of every pad,
 // and leave the cave on one land and the castle on the other. The best-balanced line wins.
@@ -1514,6 +1614,7 @@ function buildBoard(seed, index) {
   const pads = lay.pads.map(p => ({ x: p.x, z: p.z, s: p.s, cov: p.cov, y: 0 }));
   for (const p of pads) p.y0 = py[clamp(Math.round(p.s / PATH_STEP), 0, n - 1)] + .05;
   // Two-land maps: a gorge splits the board into two lands, crossed by the road once on a bridge.
+  CHW = bio.split && bio.split.wide ? bio.split.wide : 2.8;
   const CH = icC >= 0 ? { i: icC, ox: px[icC], oz: pz[icC], nx: tx[icC], nz: tz[icC] } : null;
   const chD = CH ? (x, z) => x * LN.nx + z * LN.nz - LN.c + Math.sin((x * -LN.nz + z * LN.nx) * .35) * .35 : null;
   // How far the gorge may cut here: fully at the bridge, and elsewhere only where it keeps clear of the road.
@@ -3814,6 +3915,10 @@ class Tower {
         if (a.cool <= 0 && a.draw > .95) {
           a.cool = d.rate[lvl] * cdMul(this) * rr(.9, 1.12); a.draw = 0;
           shootArrow(p.x + Math.sin(a.yaw) * .3, p.y + 1.0, p.z + Math.cos(a.yaw) * .3, tgt, d.dmg[lvl], this);
+          // A muzzle flash on the bow and a puff of sparks, so every shot reads.
+          const fx0 = p.x + Math.sin(a.yaw) * .42, fz0 = p.z + Math.cos(a.yaw) * .42;
+          fxTimed(2, fx0, p.y + 1.0, fz0, 1.15, 1.15, 2.6, 1.7, .7, .95, .1, { grow: .7 });
+          fxSparks(fx0, p.y + 1.0, fz0, 3, 2.6, 2.4, 1.6, .7, { lo: 0, hi: .5, size: .04 });
           sfx('bow', p.x, p.z, .6, rnd());
         }
       } else { a.draw = Math.max(0, a.draw - dt * 3); a.yaw = angDamp(a.yaw, this.yaw + Math.sin(G.t * .5 + a.l[0] * 3) * .5, 2, dt); e.pitch = damp(e.pitch, 0, 4, dt); if (a.cool < .3) a.cool = .3; }
@@ -3891,6 +3996,10 @@ class Tower {
       for (let i = 0, n = fxN(22); i < n; i++) { const a = rnd() * TAU, q = rr(.4, r); fxPart(this.x + Math.cos(a) * q, this.y + rr(.2, 1.3), this.z + Math.sin(a) * q, 0, rr(.2, .8), 0, rr(.5, 1), rr(.04, .07), 1.4, 1.8, 2.4, { drag: 1 }); }
       for (let i = 0, n = fxN(10); i < n; i++) { const a = i / n * TAU + rnd() * .3, q = r * rr(.55, .95), x = this.x + Math.cos(a) * q, z = this.z + Math.sin(a) * q; fxPart(x, G.B.heightAt(x, z) + .05, z, 0, rr(3, 4.5), 0, rr(.25, .4), rr(.07, .1), 1.6, 2.1, 2.8, { grav: 14, streak: 1 }); }
       for (const m of G.mons) { if (m.dead || m.hp <= 0 || !m.vis) continue; if (dist2(this.x, this.z, m.x, m.z) > r * r) continue; slowMonster(m, d.slow[lvl], d.slowT[lvl]); if (m.elite !== 'warded') m.frostT = Math.max(m.frostT || 0, d.slowT[lvl]); hitMonster(m, d.dmg[lvl], 'cold', 0, 0, this); }
+      // Ice shards thrown outward and a low frost mist, so the pulse reads at a glance.
+      for (let i = 0, n = fxN(16); i < n; i++) { const a = i / n * TAU + rnd() * .2; fxPart(this.x + Math.cos(a) * .6, this.y + rr(.3, .9), this.z + Math.sin(a) * .6, Math.cos(a) * rr(6, 12), rr(1, 3.2), Math.sin(a) * rr(6, 12), rr(.5, .9), rr(.05, .09), .85, 1.6, 2.7, { drag: .3, grav: 6, streak: 1 }); }
+      fxRing(this.x, this.y + .1, this.z, r * .7, [1.1, 1.8, 2.6], .9, .5);
+      for (let i = 0; i < 6; i++) { const a = rnd() * TAU, q = rr(.3, r * .8); fxSmoke(this.x + Math.cos(a) * q, this.y + .3, this.z + Math.sin(a) * q, rr(-.2, .2), rr(1.2, 2.4), rr(-.2, .2), rr(2, 3.4), rr(1.2, 2), .75, .9, 1.25, .22, { drag: .5, rise: .1 }); }
       lightFlash(cp.x, cp.y, cp.z, 0xa0d8ff, 260, .25, 12); sfx('charge', this.x, this.z, .7, .8);
     }
   }
@@ -3908,8 +4017,10 @@ class Tower {
     for (const m of G.mons) { if (m.dead || m.hp <= 0 || m.fly || !m.vis) continue; const rx = m.x - x0, rz = m.z - z0, along = rx * dx + rz * dz; if (along < 0 || along > len) continue; if (Math.abs(rx * dz - rz * dx) < m.rad + .4) hits.push([along, m]); }
     hits.sort((a, b) => a[0] - b[0]); const n = Math.min(hits.length, d.pierce[lvl]);
     const end = n >= d.pierce[lvl] ? hits[n - 1][0] + .5 : len, x1 = x0 + dx * end, z1 = z0 + dz * end, y1 = Math.max(G.B.heightAt(x1, z1) + .6, y0 - 1.2);
-    fxBeam([x0, y0, z0], [x1, y1, z1], .26, [2.4, 1.9, 1.2], .05);
+    fxBeam([x0, y0, z0], [x1, y1, z1], .3, [2.4, 1.9, 1.2], .05);
     fxTimed(2, x0, y0, z0, 1.6, 1.6, 2.4, 1.8, 1, .7, .12); fxSmoke(x0, y0, z0, dx * .8, .4, dz * .8, 1, .35, .9, .3, .28, .26, .35, { drag: 2 });
+    fxSparks(x0 + dx * .4, y0, z0 + dz * .4, 10, 4.5, 2.3, 1.8, .9, { lo: 0, hi: .7, size: .05 });
+    fxRing(x0, Math.max(G.B.heightAt(x0, z0) + .05, y0 - 1), z0, 1.5, [2.4, 1.9, 1.2], .35, .5);
     if (n < d.pierce[lvl]) { const gy = G.B.heightAt(x1, z1); fxDust(x1, gy, z1, fxN(4), .5, { speed: 2 }); fxTimed(4, x1, gy + .08, z1, 1.6, 1.6, 1.6, 1.2, .7, .5, .3, { ground: true }); }
     let dmg = d.dmg[lvl];
     for (let i = 0; i < n; i++) { const m = hits[i][1]; fxSparks(m.x, m.y + m.hitH, m.z, 6, 4, 2.6, 1.8, 1.0, { size: .06, grav: 6 }); hitMonster(m, dmg, 'pierce', dx, dz, this); dmg *= .85; }
@@ -3930,11 +4041,16 @@ class Tower {
       fxTimed(4, hx, hy + .08, hz, 3.2, 3.2, 2.2, .8, .2, .45, .5, { ground: true }); lightFlash(hx, hy + .6, hz, 0xff7a30, 360, .35, 12);
       for (let i = 0, n = fxN(4); i < n; i++) fxSmoke(hx + rr(-.6, .6), hy + .3, hz + rr(-.6, .6), rr(-.2, .2), rr(.6, 1.2), rr(-.2, .2), rr(1.2, 2), .5, 1.2, .2, .17, .15, .3, { drag: .8, rise: .2 });
     }
+    const bp = this.w(this.mounts.flame, _ap);
+    // The bowl always breathes fire, so the tower never looks idle.
+    if (rnd() < dt * 9) fxPart(bp.x + rr(-.22, .22), bp.y + rr(0, .2), bp.z + rr(-.22, .22), rr(-.25, .25), rr(.9, 1.8), rr(-.25, .25), rr(.5, .95), rr(.05, .09), 2.6, rr(.8, 1.2), .22, { drag: .6, rise: .7 });
     if (this.spray > 0) {
-      this.spray -= dt; const p = this.w(this.mounts.flame, _ap);
-      for (let i = 0; i < 5; i++) { const a = this.sprayYaw + rr(-.5, .5), sp = rr(4, 7.5); fxPart(p.x, p.y + .15, p.z, Math.sin(a) * sp, rr(.2, 1.4), Math.cos(a) * sp, rr(.35, .6), rr(.1, .2), 2.8, rr(.9, 1.4), .25, { drag: 2.2, rise: .5 }); }
-      this.em.I = d.light[lvl] * 1.6;
-    } else this.em.I = d.light[lvl];
+      this.spray -= dt; const p = bp;
+      for (let i = 0, n = fxN(9); i < n; i++) { const a = this.sprayYaw + rr(-.5, .5), sp = rr(4, 8.5); fxPart(p.x, p.y + .15, p.z, Math.sin(a) * sp, rr(.2, 1.4), Math.cos(a) * sp, rr(.35, .65), rr(.1, .22), 2.8, rr(.9, 1.4), .25, { drag: 2.2, rise: .5 }); }
+      // A tongue of flame down the firing line.
+      fxBeam([p.x, p.y + .2, p.z], [p.x + Math.sin(this.sprayYaw) * this.range * .62, p.y + .3, p.z + Math.cos(this.sprayYaw) * this.range * .62], .55, [2.4, .9, .25], .12);
+      this.em.I = d.light[lvl] * 1.9;
+    } else this.em.I = d.light[lvl] * (.92 + .08 * Math.sin(G.t * 9 + this.idx));
   }
   updBanner(dt, d, lvl) {
     this.pulse = (this.pulse || 0) + dt;
@@ -4247,9 +4363,12 @@ function killMonster(m, kind, dx, dz, tower) {
 function finishBoss(m) {
   matDrops(m); if (QZ.on) { giveCharm(1, true); WARDEN.add(XP.boss); } QUEST.add('boss');
   G.slain++; G.waveKills++; CODEX.slew(m.type);
-  shatter(e => rigMonster(e), m, [0, 2.5, 0], { spread: 3.4, up: 1.5, life: 1.5, hold: .25 });
-  fxDust(m.x, m.y + .2, m.z, 26, 2.4, { speed: 4.5, life: 1.6 }); fxExplosion(m.x, m.y + 1, m.z, .9); FX.shake = 1.2;
-  FX.decals.add(G.B.heightAt, m.x, m.z, 2.6, .02, .017, .015, .8, 60);
+  // Each boss comes apart its own way: debris colour, blast size, ring colour and shake.
+  const F = BOSS_FX[m.type] || { col: m.tint || [1, 1, 1], boom: .9, ring: [1.2, 1.1, 1], shake: 1.2, up: 1.5 };
+  shatter(e => rigMonster(e), m, [0, 2.5, 0], { spread: 3.4, up: F.up, life: 1.5, hold: .25 });
+  fxDust(m.x, m.y + .2, m.z, 26, 2.4, { speed: 4.5, life: 1.6 }); fxExplosion(m.x, m.y + 1, m.z, F.boom);
+  fxRing(m.x, m.y + .2, m.z, 3.2 + F.boom * 2, F.ring, .85, .7); FX.shake = F.shake;
+  FX.decals.add(G.B.heightAt, m.x, m.z, 2.6, F.col[0] * .02, F.col[1] * .017, F.col[2] * .015, .8, 60);
   sfx('bossDie', m.x, m.z, 1.2, 1); if (BOSS_DEATH[m.type]) BOSS_DEATH[m.type](m);
   dropCoins(m.x, m.y + 1.4, m.z, Math.round(m.def.bounty * G.bountyMul * MOD.gold), 26);
   G.bossDown = true; ACH.add('boss'); removeMonster(m);
@@ -4303,6 +4422,14 @@ function drawMonster(m, t) {
   if (m.vis || m.fly) G.hbars.push({ x: m.x, y: m.y + m.def.top * sc / m.def.scale + .22, z: m.z, f: sat(m.hp / m.maxHp), boss: !!m.def.boss, man: false, name: m.def.boss ? m.def.name : null, type: m.def.boss ? m.type : null, sh: m.sh > 0 ? sat(m.sh / m.maxHp) : 0, el: m.elite ? ELITE[m.elite].hex : null, burn: m.burnT > 0 });
 }
 
+// The guard post's men are equipped as the tower is upgraded, so their look tracks the level:
+// blade, then shield, then helm, then plate, and gold trim at the top.
+function applyManKit(f) {
+  const lvl = f.tower.lvl, torch = f.torch;
+  f.weapon = lvl >= 1 ? KIT.item.blade : null;
+  f.shield = !torch && lvl >= 2 ? KIT.item.shieldH : null;
+  f.helm = lvl >= 3; f.plate = lvl >= 4; f.tint = lvl >= 5 ? [1.3, 1.08, .72] : null;
+}
 function spawnFootman(tower) {
   const d = tower.def, lvl = tower.lvl, door = tower.w(tower.mounts.door, {});
   const used = tower.men.map(f => f.slot); let slot = 0; while (used.includes(slot)) slot++;
@@ -4312,6 +4439,7 @@ function spawnFootman(tower) {
     struck: false, alive: true, lI: slot === 0 ? 32 : 0, lx: 0, ly: 0, lz: 0, lseed: rnd() * 9, flame: null, leave: false, lvlUp: false, weapon: null, shield: null, age: 0, foes: 0,
   };
   if (f.torch) f.flame = addFlame({ x: door.x, y: -50, z: door.z, size: .34, embers: .45, glow: .8 });
+  applyManKit(f);
   tower.men.push(f); G.men.push(f); return f;
 }
 function killFootman(f, dx, dz) {
@@ -4327,7 +4455,7 @@ function slotPos(f, out) {
 const _fp = { x: 0, y: 0, z: 0, tx: 0, tz: 0 };
 function footmanThink(f, dt) {
   const B = G.B, tw = f.tower; f.age += dt;
-  if (f.lvlUp) { f.lvlUp = false; const d = tw.def, r = f.hp / f.maxHp; f.maxHp = d.hp[tw.lvl] * MOD.manHp; f.hp = f.maxHp * Math.max(r, .6); f.dmg = d.dmg[tw.lvl]; f.scale = .9 + tw.lvl * .05; }
+  if (f.lvlUp) { f.lvlUp = false; const d = tw.def, r = f.hp / f.maxHp; f.maxHp = d.hp[tw.lvl] * MOD.manHp; f.hp = f.maxHp * Math.max(r, .6); f.dmg = d.dmg[tw.lvl]; f.scale = .9 + tw.lvl * .05; applyManKit(f); }
   if (!tw.alive) f.leave = true;
   let gx, gz, face = null, speed = 2.1, fighting = false;
   const rally = slotPos(f, _fp), rs = tw.pad.s;
@@ -4867,8 +4995,8 @@ function recalcMods() {
 function runNewBoard() {
   RUN.land = G.B.bio.key; RUN.draftDue = null; RUN.stormT = rr(6, 10);
   landsNewBoard(); realmsNewBoard();
-  const pool = OMENS.slice(), out = [];
-  while (out.length < 2 && pool.length) { const i = Math.floor(Math.random() * pool.length), o = pool.splice(i, 1)[0]; if (out.some(x => OMEN_BY[x].g === o.g)) continue; out.push(o.id); }
+  const pool = OMENS.slice(), out = [], omenN = G.level < 2 ? 1 : 2;
+  while (out.length < omenN && pool.length) { const i = Math.floor(Math.random() * pool.length), o = pool.splice(i, 1)[0]; if (out.some(x => OMEN_BY[x].g === o.g)) continue; out.push(o.id); }
   RUN.omens = out; recalcMods();
   if (typeof QZ !== 'undefined') QZ.landToast();
 }
@@ -5860,6 +5988,20 @@ function bossDying(m, dt) {
   if (m.type === 'lich' && rnd() < dt * 8) fxPart(m.x + rr(-.8, .8), m.y + rr(.5, 3), m.z + rr(-.8, .8), 0, rr(1, 2.5), 0, rr(.6, 1.2), rr(.06, .1), 1.4, .6, 2.4, { drag: .3 });
 }
 const BOSS_COL = { giant: [2, 1.9, 1.6], ogre: [1.8, 1.3, .7], jotun: [1.2, 1.8, 2.6], queen: [.9, 2, .5], colossus: [2.6, 1.1, .2], king: [2.6, 2, .7], warden: [1, 1.8, 2.6], herald: [1, 1.4, 2.6], thorn: [.8, 2.2, .7], lich: [1.6, .6, 2.6] };
+// Per-boss death dressing (read by finishBoss): debris and ring colour, blast size, shake and how
+// high the pieces fly, so the eleven bosses do not all fall the same way.
+const BOSS_FX = {
+  giant: { col: [.92, .88, .78], boom: .9, ring: [1.8, 1.5, 1.1], shake: 1.2, up: 1.8 },
+  ogre: { col: [.82, .62, .46], boom: 1.1, ring: [1.8, 1.3, .7], shake: 1.4, up: 1.4 },
+  jotun: { col: [.7, .85, 1.1], boom: 1.0, ring: [1.2, 1.8, 2.6], shake: 1.2, up: 1.3 },
+  queen: { col: [.5, 1.2, .4], boom: 1.0, ring: [1.4, 1.4, 1.5], shake: 1.1, up: 1.2 },
+  colossus: { col: [2.6, 1, .25], boom: 1.4, ring: [2.6, 1, .25], shake: 1.5, up: 2.0 },
+  king: { col: [2.4, 1.9, .9], boom: 1.1, ring: [2.6, 2, .7], shake: 1.3, up: 1.6 },
+  warden: { col: [1, 1.8, 2.6], boom: 1.2, ring: [1, 1.8, 2.6], shake: 1.3, up: 1.5 },
+  herald: { col: [.8, 1.2, 2.6], boom: 1.2, ring: [.8, 1.2, 2.6], shake: 1.4, up: 1.7 },
+  thorn: { col: [.7, 2.2, .7], boom: 1.0, ring: [.7, 2.2, .7], shake: 1.1, up: 1.2 },
+  lich: { col: [1.6, .6, 2.6], boom: 1.1, ring: [1.6, .6, 2.6], shake: 1.2, up: 1.6 },
+};
 const BOSS_DEATH = {
   giant(m) { const { x, y, z } = m; for (let i = 0; i < 16; i++) { _tm.compose(_tv.set(x + rr(-1, 1), y + rr(1, 3.5), z + rr(-1, 1)), _tq.set(rr(-1, 1), rr(-1, 1), rr(-1, 1), 1).normalize(), _ts.setScalar(rr(.8, 1.6))); addDebris(KIT.rubble, _tm, [.92, .88, .78], rr(-5, 5), rr(3, 8), rr(-5, 5), rr(4, 10), rr(2, 3.2)); } sfx('boneRattle', x, z, 1.2, .2); },
   ogre(m) { const { x, y, z } = m; for (let i = 0; i < 3; i++) fxRing(x, y + .05, z, 2.5 + i * 2, [1.8, 1.3, .7], .5 + i * .25, .8 - i * .2); fxDust(x, y + .2, z, 40, 3.2, { speed: 6 }); FX.shake = 1.4; },
@@ -7693,7 +7835,7 @@ const QZ = (() => {
     if (G.phase === 'play' && Q.defeatShown) Q.defeatShown = false;
   }
 
-  // Towers are owned: six to start with, the rest drawn at 山神祈願 (89p-meta.js).
+  // Towers are owned: six to start with, the rest drawn at 寶藏洞窟 (89p-meta.js).
   const isUnlocked = k => !!HASH.demo || DEV.on || HASH.unlock === 'all' || META.D.owned.includes(k);
   // The six towers on the quick bar (keys 1-6), topped up with the defaults.
   function loadout() {
@@ -7753,6 +7895,7 @@ const QZ = (() => {
     if (land) h += '<span>' + esc(L(land.zh, land.en)) + '：' + esc(L(land.dz, land.de)) + '</span>';
     for (const id of RUN.omens) { const o = OMEN_BY[id]; h += '<span>' + esc(L('預兆・', 'Omen · ') + L(o.zh, o.en)) + '：' + esc(L(o.dz, o.de)) + '</span>'; }
     { const hz = HAZARD[key]; if (hz) h += '<span>' + esc(L('災害・' + hz.zh, 'Hazard · ' + hz.en)) + '：' + esc(L(hz.dz, hz.de)) + '</span>'; }
+    { const f = LAND_FEAT[key]; if (f) h += '<span>' + esc(L('機關・' + FEAT_INFO[f][0], 'Feature · ' + FEAT_INFO[f][1])) + '：' + esc(L(FEAT_INFO[f][2], FEAT_INFO[f][3])) + '</span>'; }
     Q.toast = h;
   }
   function toastUpdate() {
@@ -8084,7 +8227,7 @@ const QZ = (() => {
     { const g = nextGoal(); h += item('page', '▶ ' + L(g[0], g[1]), '', { page: g[2], cls: ' lb-goal' }); }
     { const qr = QUEST.ready(), ql = QUEST.roll().list, qd = ql.filter(q => q.n >= q.goal).length; h += item('page', L('目標與任務', 'Goals & quests'), qr ? L(qr + ' 個任務獎勵可以領取！', qr + ' quest reward' + (qr > 1 ? 's' : '') + ' to claim!') : L('守城者 Lv ' + META.D.wlv + ' · 今日任務 ' + qd + ' / 3', 'Warden Lv ' + META.D.wlv + ' · quests ' + qd + ' of 3'), { page: 'goals', cls: qr ? ' lb-hot' : '' }); }
     h += item('endless', L('無盡試煉', 'Endless trial'), L('最佳：第 ' + (META.D.bestEndless || 0) + ' 波 · 素材掉落 ×2 · 由地城征途選的樓層出發', 'Best: wave ' + (META.D.bestEndless || 0) + ' · materials ×2 · starts on the floor picked below'));
-    h += item('page', L('山神祈願', 'Mountain shrine'), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
+    h += item('page', L('寶藏洞窟', 'Cave of Wonders'), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
     h += item('page', L('工坊', 'Workshop'), L('用素材強化每一種塔', 'Upgrade each kind of tower with materials'), { page: 'workshop' });
     h += item('page', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember() + ' · 屬性、神器、技能', BEACON.ember() + ' embers · element, artifacts, skills'), { page: 'beacon' });
     if (DEV.on) h += item('page', L('地圖一覽（開發者）', 'All maps (dev)'), L('每一個地圖都可以直接試玩', 'Play any map'), { page: 'maps' });
@@ -8527,7 +8670,7 @@ const weakMul = m => (m.weakT > 0 ? WEAK.MUL : 1);
 // The rift's two halves. `splitK` is used while the board is built (before any mirroring); `zoneAt`
 // works on world positions during play.
 function splitK(x) { return smooth(-2.5, 2.5, x); }
-function zoneAt(x, z) { const B = G.B; if (!B || !B.bio.split) return null; const gx = B.mirrored ? z : x, gz = B.mirrored ? x : z; return (B.chD ? B.chD(gx, gz) > 0 : splitK(gx) > .5) ? B.bio.split.b : B.bio.split.a; }
+function zoneAt(x, z) { const B = G.B; if (!B || !B.bio.split || B.bio.split.zones === false) return null; const gx = B.mirrored ? z : x, gz = B.mirrored ? x : z; return (B.chD ? B.chD(gx, gz) > 0 : splitK(gx) > .5) ? B.bio.split.b : B.bio.split.a; }
 const ZONE = {
   frost: { zh: '冰原', en: 'Frozen half', mul: { ice: 1.3, fire: .8 }, col: '#bfe4ff', hz: 'frost' }, ember: { zh: '熔岩', en: 'Scorched half', mul: { fire: 1.3, ice: .8 }, col: '#ffa070', hz: 'ember' },
   sand: { zh: '沙海', en: 'Sand half', mul: { wind: 1.3, poison: .8 }, col: '#ffd890', hz: 'dunes' }, marsh: { zh: '綠洲', en: 'Oasis half', mul: { poison: 1.3, wind: .8 }, col: '#9fe0a0', hz: 'fen' },
@@ -9958,8 +10101,10 @@ function machinesAI(dt) {
 
 
 // Round 17.
-//  1. Special features are revealed floor by floor (FEAT): the first two floors are plain, then each
-//     floor brings something new. Dev mode shows everything everywhere.
+//  1. Each land teaches one map mechanic (LAND_FEAT), in dungeon order: the first floor is plain, then
+//     every floor adds exactly one idea (runes, floods, quagmires, nests, ice, tunnels). Nothing stacks,
+//     so a floor stays readable instead of throwing every hazard at the student at once. Dev mode shows
+//     everything everywhere.
 //  2. A card explains each feature the first time a student meets it (INTRO).
 //  3. Materials (素材): bosses, elites and heavy monsters drop pick-ups; click them to collect. Upgrades to
 //     the top levels, and upgrades of the strongest towers, need them.
@@ -9967,8 +10112,27 @@ function machinesAI(dt) {
 // ---- 1. Feature reveal: the floor (0-based G.level) from which each feature can appear ----
 // Floors 1-2 plain; 3 two lands, bridge gate and runes; 4 floods and mud; 5 nests; 6 tunnels; 7 ice;
 // 8 darkness and lamp posts (Gloomwood); 9+ night can fall on other lands too.
-const FEAT = { rune: 2, gate: 2, pump: 3, mud: 3, nest: 4, tunnel: 5, ice: 6, lamp: 7, night: 8 };
-const featOn = (k, B = G.B) => DEV.on || G.level >= FEAT[k] || (k === 'lamp' && B && B.bio.dark);
+// One mechanic per land, in dungeon order, so a floor teaches one idea instead of stacking hazards.
+// The quiet first floor is the tutorial; every later floor adds exactly one thing to manage.
+const LAND_FEAT = { ashen: null, verdant: 'rune', gloom: 'nest', fen: 'pump', dunes: 'mud', deep: 'tunnel', frost: 'ice', storm: 'nest', rift: 'ice', crystal: 'rune', ember: 'nest' };
+const FEAT_INFO = {
+  rune: ['符文', 'Rune pads', '塔位上的符文：傷害 +20%、射程 +15% 或攻速 +15%。', 'Runes on tower pads: +20% damage, +15% range or +15% speed.'],
+  pump: ['洪水', 'Flood', '低地不時水浸；開動抽水機排水。', 'The low ground floods; run the pump to drain it.'],
+  mud: ['泥沼', 'Quagmire', '路上的泥沼會拖慢怪物。', 'Quagmires on the road slow monsters.'],
+  nest: ['巢穴', 'Nest', '路旁的巢穴會不斷孵出怪物。', 'A nest beside the road keeps hatching monsters.'],
+  ice: ['冰面', 'Ice', '路面的冰會令怪物滑行。', 'Ice on the road makes monsters slide.'],
+  tunnel: ['地道', 'Tunnel', '隧道內的怪物不受塔的攻擊。', 'Monsters inside the tunnel cannot be hit by towers.'],
+  gate: ['閘門', 'Gate', '放下橋上的閘門，擋住怪物 8 秒。', 'Drop the bridge gate to hold monsters for 8 seconds.'],
+  night: ['夜晚', 'Night', '入夜後視野收窄，烽燈能照亮道路。', 'Night closes in; lamp posts light the road.'],
+  lamp: ['烽燈', 'Lamp post', '烽燈照亮道路，黑暗中的怪物才打得到。', 'Lamp posts light the road so towers can hit monsters in the dark.'],
+};
+const featOn = (k, B = G.B) => {
+  if (DEV.on) return true;
+  if (k === 'lamp') return !!(B && B.bio.dark);
+  if (k === 'night') return !!(B && B.bio.dark);
+  if (k === 'gate') return !!(B && B.chasm);
+  return !!B && LAND_FEAT[B.bio.key] === k;
+};
 
 // ---- 2. First-encounter cards ----
 const INTRO = (() => {
@@ -10080,7 +10244,7 @@ function matsTick(dt) {
 //  - Materials are kept between runs, so players farm them (刷素材) on any floor.
 //  - 工坊 Workshop: three small upgrades per tower kind (power, reach and one of its own, e.g. the
 //    guard post's footmen get forged blades), paid with materials.
-//  - 山神祈願 Lucky draw: 祈願符 (charms) draw new towers, stars for towers already owned, artifacts,
+//  - 寶藏洞窟 Lucky draw: 祈願符 (charms) draw new towers, stars for towers already owned, artifacts,
 //    materials or embers. Charms come from bosses, every 20 right answers, achievements and a daily gift.
 //  - Artifacts: the castle equips up to three, and their buffs last the whole battle.
 //  - The beacon's attack element: fire (burns), ice (slows), thunder (chains) or light (pierces).
@@ -10216,7 +10380,7 @@ perkSnapshot(); applyPerks();
 // Lobby pages, drawn in the game's own style: pixel plates and buttons (the lobby's 9-slice frames),
 // pixel-font headings, and a real 3D scene on the left:
 //  - 目標 Goals: warden level and its reward track, daily quests, login streak;
-//  - 山神祈願 Lucky draw: the mountain shrine and the draw ceremony, cards turned one by one;
+//  - 寶藏洞窟 Lucky draw: the Cave of Wonders and the draw ceremony, cards turned one by one;
 //  - 工坊 Workshop: the forge, with the real tower model rebuilt as its upgrades add up;
 //  - 烽火育成 Beacon: the castle on the battlefield, its element, artifacts and skills;
 //  - 地圖一覽 All maps (dev).
@@ -10224,7 +10388,7 @@ const PAGES = (() => {
   let el = null, cur = null;
   const L = (a, b) => QZ.L(a, b), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const STAGE_OF = { draw: 'shrine', workshop: 'forge', beacon: 'keep' };
-  const TITLE = { goals: ['目標', 'Goals'], draw: ['山神祈願', 'Mountain shrine'], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽', 'All maps'] };
+  const TITLE = { goals: ['目標', 'Goals'], draw: ['寶藏洞窟', 'Cave of Wonders'], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽', 'All maps'] };
   // The lobby's pixel frames, shared with every overlay.
   function shareFrames() { const lob = document.getElementById('lobby'); if (!lob) return; const cs = getComputedStyle(lob); for (const v of ['--plate', '--plateHi', '--prim', '--primHi', '--btn', '--btnOn']) { const x = cs.getPropertyValue(v); if (x) document.documentElement.style.setProperty(v, x); } }
   // Pixel text and icons are canvases, painted after each render.
@@ -10289,7 +10453,7 @@ const PAGES = (() => {
     return h;
   }
 
-  // ---- 山神祈願 ----
+  // ---- 寶藏洞窟 (lucky draw) ----
   const draw = { results: null, flipped: [], busy: false };
   function drawHTML() {
     const D = META.D, n = D.charms;
@@ -10299,9 +10463,10 @@ const PAGES = (() => {
       const all = draw.flipped.every(Boolean), newT = draw.results.find(r => r.type === 'tower' && r.isNew && draw.flipped[draw.results.indexOf(r)]);
       h += '<div class="gp-bottom">' + (all ? (newT ? '<button type="button" class="gp-prim" data-a="goshop" data-k="' + newT.kind + '">' + esc(L('到工坊看新塔', 'See the new tower')) + '</button>' : '') + '<button type="button" class="gp-btn" data-a="done">' + esc(L('完成', 'Done')) + '</button>' : '<button type="button" class="gp-prim" data-a="flipall">' + esc(L('全部翻開', 'Turn them all')) + '</button>') + '</div>';
     } else if (!draw.busy) {
-      h += '<div class="gp-tip">' + px(n ? L('點擊山神祈願', 'TAP THE MOUNTAIN GOD') : L('祈願符不足', 'NO CHARMS LEFT'), 3, n ? '#ffe2c0' : '#a79e8a') + '</div>';
-      h += '<div class="gp-bottom"><button type="button" class="gp-prim" data-a="draw1"' + (n >= 1 ? '' : ' disabled') + '>' + icon('star', 2) + esc(L('祈願 ×1', 'Draw ×1')) + '</button><button type="button" class="gp-prim" data-a="draw5"' + (n >= 5 ? '' : ' disabled') + '>' + icon('star', 2) + esc(L('祈願 ×5', 'Draw ×5')) + '</button>';
-      h += '<p class="gp-note">' + esc(L('再 ' + (10 - D.pity) + ' 次必出 SR 或以上', 'SR or better within ' + (10 - D.pity) + ' draws')) + ' · ' + esc(L('祈願符：首領、每 20 題、成就、任務、升級、每日登入', 'Charms: bosses, every 20 answers, achievements, quests, level-ups, daily login')) + '</p></div>';
+      h += '<div class="gp-tip">' + px(n ? L('點擊寶藏洞窟', 'TAP THE CAVE OF WONDERS') : L('祈願符不足', 'NO CHARMS LEFT'), 3, n ? '#ffe2c0' : '#a79e8a') + '</div>';
+      h += '<div class="gp-pity"><span>' + esc(L('保底', 'Pity')) + '</span><i><b style="width:' + Math.round(sat(D.pity / 10) * 100) + '%"></b></i><small>' + esc(L('再 ' + (10 - D.pity) + ' 次必出 SR', 'SR within ' + (10 - D.pity))) + '</small></div>';
+      h += '<div class="gp-bottom"><span class="gp-charms">' + icon('star', 2) + '<b>' + n + '</b></span><button type="button" class="gp-prim" data-a="draw1"' + (n >= 1 ? '' : ' disabled') + '>' + esc(L('祈願 ×1', 'Draw ×1')) + '</button><button type="button" class="gp-prim gp-prim5" data-a="draw5"' + (n >= 5 ? '' : ' disabled') + '>' + esc(L('祈願 ×5', 'Draw ×5')) + '</button>';
+      h += '<p class="gp-note">' + esc(L('祈願符：首領、每 20 題、成就、任務、升級、每日登入', 'Charms: bosses, every 20 answers, achievements, quests, level-ups, daily login')) + '</p></div>';
     }
     return h + '</div>';
   }
@@ -10343,35 +10508,45 @@ const PAGES = (() => {
   const shop = { sel: null };
   function shopHTML() {
     const D = META.D, sel = shop.sel, own = PERK_OWN[sel], st = D.stars[sel] || 0, tot = towerPerks(sel), dl = dispLevel(sel), toNext = dl >= TOWER_MAX ? 0 : (dl + 1) * 3 - tot;
-    let h = '<div class="gp-sec"><div class="gp-towers">';
-    for (const k of ALL_KINDS) { const has = D.owned.includes(k); h += '<button type="button" class="gp-btn gp-tw' + (k === sel ? ' on' : '') + (has ? '' : ' lock') + '" data-a="sel" data-k="' + k + '" title="' + esc(QZ.tname(k)) + '"' + (has ? '' : ' disabled') + '>' + icon(TOWER[k].icon, 2) + ((D.stars[k] || 0) ? '<i>' + D.stars[k] + '★</i>' : '') + '</button>'; }
-    h += '</div></div><div class="gp-sec">' + px(QZ.tname(sel), 3) + '<div class="gp-stars">' + [0, 1, 2, 3, 4].map(i => icon(i < st ? 'star' : 'starEmpty', 2)).join('') + '<small>' + esc(L('每顆星傷害 +3%（祈願抽到重複的塔）', '+3% damage a star (duplicate draws)')) + '</small></div>';
-    h += '<div class="gp-evo"><b>' + esc(L('外觀：第 ' + (dl + 1) + ' 階', 'Look: stage ' + (dl + 1))) + '</b>' + bar(dl >= TOWER_MAX ? 1 : (tot - dl * 3) / 3) + '<small>' + esc(dl >= TOWER_MAX ? L('已是最終形態', 'Final form') : L('再強化 ' + toNext + ' 級，塔會進化', toNext + ' more upgrade' + (toNext > 1 ? 's' : '') + ' and it evolves')) + '</small></div></div><div class="gp-sec">' + px(L('強化', 'Upgrades'), 2);
+    // The rack: every kind, with its name and lock state, so the page reads as a workshop rather than a palette.
+    let h = '<div class="ws"><div class="ws-rack" role="listbox" aria-label="' + esc(L('選擇塔', 'Choose a tower')) + '">';
+    for (const k of ALL_KINDS) { const has = D.owned.includes(k); h += '<button type="button" role="option" aria-selected="' + (k === sel) + '" class="ws-tw' + (k === sel ? ' on' : '') + (has ? '' : ' lock') + '" data-a="sel" data-k="' + k + '" title="' + esc(QZ.tname(k)) + '"' + (has ? '' : ' disabled') + '>' + icon(TOWER[k].icon, 2) + '<span>' + esc(QZ.tname(k)) + '</span>' + ((D.stars[k] || 0) ? '<i>' + D.stars[k] + '★</i>' : '') + '</button>'; }
+    h += '</div>';
+    // The chosen tower: big icon, name, stars, and how far its model has evolved.
+    h += '<div class="ws-hero"><div class="ws-hero-ic">' + icon(TOWER[sel].icon, 3) + '</div><div class="ws-hero-t"><h2>' + esc(QZ.tname(sel)) + '</h2><div class="ws-stars">' + [0, 1, 2, 3, 4].map(i => icon(i < st ? 'star' : 'starEmpty', 2)).join('') + '<small>' + esc(L('每顆星傷害 +3%', '+3% damage a star')) + '</small></div><div class="ws-evo"><span>' + esc(L('造型', 'Form')) + ' ' + (dl + 1) + ' / ' + (TOWER_MAX + 1) + '</span><i class="ws-evo-bar"><b style="width:' + Math.round((dl >= TOWER_MAX ? 1 : sat((tot - dl * 3) / 3)) * 100) + '%"></b></i><small>' + esc(dl >= TOWER_MAX ? L('最終形態', 'Final form') : L('再 ' + toNext + ' 級進化', toNext + ' to evolve')) + '</small></div></div></div>';
+    // The three upgrades, one row each: what it does, its level pips, its cost and a clear action.
+    h += '<div class="ws-ups">';
     const rows = [['upgrade', L('強化', 'Power'), L('傷害 +5%／級', '+5% damage a level')], ['marksman', L('精準', 'Reach'), L('射程 +3%／級', '+3% range a level')], [TOWER[sel].icon, L(own[0], own[1]), L(own[2], own[3])]];
-    rows.forEach(([ic, nm, fx], i) => { const lv = perkLv(sel, i), max = lv >= PERK_MAX, c = max ? null : PERK_COST[lv], can = !max && matOK(c); h += '<div class="gp-row' + (can ? ' hot' : '') + '">' + icon(ic, 2) + '<div class="gp-grow"><b>' + esc(nm) + '</b><small>' + esc(fx) + '</small>' + pips(lv, PERK_MAX) + '</div><div class="gp-rw">' + (max ? '' : costChips(c)) + '</div><button type="button" class="' + (can ? 'gp-prim' : 'gp-btn') + '" data-a="perk" data-k="' + sel + '" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' + esc(max ? L('滿級', 'Max') : can ? L('強化', 'Upgrade') : L('素材不足', 'Need more')) + '</button></div>'; });
-    return h + '<p class="gp-note">' + esc(L('素材在任何樓層都可以「刷」：打倒首領、精英和重型怪物，點擊掉下的素材；無盡試煉掉落加倍。', 'Farm materials on any floor: beat bosses, elites and heavy monsters and click the drops; the endless trial doubles them.')) + '</p></div>';
+    rows.forEach(([ic, nm, fx], i) => {
+      const lv = perkLv(sel, i), max = lv >= PERK_MAX, c = max ? null : PERK_COST[lv], can = !max && matOK(c);
+      h += '<div class="ws-up' + (can ? ' can' : '') + '"><span class="ws-up-ic">' + icon(ic, 2) + '</span><div class="ws-up-main"><div class="ws-up-h"><b>' + esc(nm) + '</b><em>' + esc(L('Lv ' + lv + ' / ' + PERK_MAX, 'Lv ' + lv + ' / ' + PERK_MAX)) + '</em></div><small>' + esc(fx) + '</small><div class="ws-pips">' + '<i class="on"></i>'.repeat(lv) + '<i></i>'.repeat(PERK_MAX - lv) + '</div></div><div class="ws-up-end"><div class="ws-cost">' + (max ? '' : costChips(c)) + '</div><button type="button" class="ws-buy" data-a="perk" data-k="' + sel + '" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' + esc(max ? L('滿級', 'Max') : can ? L('強化', 'Upgrade') : L('素材不足', 'Need more')) + '</button></div></div>';
+    });
+    h += '</div><p class="ws-note">' + esc(L('素材在任何樓層都可以「刷」：打倒首領、精英和重型怪物，點擊掉下的素材；無盡試煉掉落加倍。', 'Farm materials on any floor: beat bosses, elites and heavy monsters and click the drops; the endless trial doubles them.')) + '</p></div>';
+    return h;
   }
 
   // ---- 烽火育成 ----
   const ELEM_ICON = { fire: 'flame', ice: 'frost', thunder: 'spire', light: 'prism' };
+  const ELEM_HEX = { fire: '#ff8a50', ice: '#7fd0ff', thunder: '#b08cff', light: '#ffe68a' };
   function beaconHTML2() {
-    const D = META.D;
-    let h = '<div class="gp-sec">' + px(L('屬性', 'Element'), 2) + '<div class="gp-elems">';
-    for (const e in BELEM) { const E = BELEM[e], has = D.elems.includes(e), on = D.elem === e, can = !has && BEACON.ember() >= E[4]; h += '<button type="button" class="gp-btn gp-el' + (on ? ' on' : can ? ' hot' : '') + '" data-a="' + (has ? 'elem' : 'unelem') + '" data-k="' + e + '"' + (has || can ? '' : ' disabled') + '>' + icon(ELEM_ICON[e], 2) + '<span><b>' + esc(L(E[0], E[1])) + (on ? ' · ' + esc(L('使用中', 'in use')) : '') + '</b><small>' + esc(has ? L(E[2], E[3]) : (can ? L('點擊解鎖：', 'Unlock: ') : L('解鎖：', 'Unlock: ')) + E[4] + L(' 精華', ' embers')) + '</small></span></button>'; }
-    h += '</div></div><div class="gp-sec">' + px(L('神器 · 最多 3 件', 'Artifacts · up to 3'), 2) + '<div class="gp-slots">';
-    for (let i = 0; i < 3; i++) { const a = D.equip[i]; h += '<div class="gp-slot' + (a ? ' on' : '') + '"' + (a ? ' style="--c:' + RAR_COL[ARTS[a][0]] + '"' : '') + '>' + (a ? icon(ARTS[a][1], 3) + '<small>' + esc(L(ARTS[a][2], ARTS[a][3])) + '</small>' : '<small>' + esc(L('空位', 'Empty')) + '</small>') + '</div>'; }
-    h += '</div>';
-    for (const a in ARTS) { const A = ARTS[a], has = D.arts.includes(a), on = D.equip.includes(a); h += '<button type="button" class="gp-btn gp-art' + (on ? ' on' : '') + (has ? '' : ' lock') + '" style="--c:' + RAR_COL[A[0]] + '" data-a="art" data-k="' + a + '"' + (has ? '' : ' disabled') + '>' + icon(A[1], 2) + '<span><b>' + esc(L(A[2], A[3])) + ' <i>' + A[0] + '</i></b><small>' + esc(has ? L(A[4], A[5]) : L('山神祈願可得', 'Found at the shrine')) + '</small></span></button>'; }
-    h += '</div><div class="gp-sec">' + px(L('技能', 'Skills'), 2);
-    for (const [id, ic, zh, en, dz, de] of BEACON.SK) { const n = BEACON.lv(id), c = BEACON.cost(id), max = n >= BEACON.MAX, can = !max && BEACON.ember() >= c; h += '<div class="gp-row' + (can ? ' hot' : '') + '">' + icon(ic, 2) + '<div class="gp-grow"><b>' + esc(L(zh, en)) + '</b><small>' + esc(L(dz, de)) + '</small>' + pips(n, BEACON.MAX) + '</div><button type="button" class="' + (can ? 'gp-prim' : 'gp-btn') + '" data-a="bup" data-k="' + id + '"' + (can ? '' : ' disabled') + '>' + (max ? esc(L('滿級', 'Max')) : icon('flame', 1) + c) + '</button></div>'; }
-    return h + '</div>';
+    const D = META.D, em = BEACON.ember(), cur = BELEM[D.elem] || BELEM.fire;
+    let h = '<div class="bc"><div class="bc-hero" style="--c:' + (ELEM_HEX[D.elem] || '#ff8a50') + '"><span class="bc-hero-ic">' + icon(ELEM_ICON[D.elem] || 'flame', 3) + '</span><div class="bc-hero-t"><h2>' + esc(L(cur[0], cur[1])) + '</h2><small>' + esc(L(cur[2], cur[3])) + '</small></div><span class="bc-ember">' + icon('flame', 2) + '<b>' + em + '</b></span></div>';
+    h += '<div class="bc-h">' + esc(L('屬性', 'Element')) + '<small>' + esc(L('用精華解鎖，隨時切換', 'Unlock with embers, switch any time')) + '</small></div><div class="bc-elems">';
+    for (const e in BELEM) { const E = BELEM[e], has = D.elems.includes(e), on = D.elem === e, can = !has && em >= E[4]; h += '<button type="button" class="bc-el' + (on ? ' on' : can ? ' hot' : '') + (has ? '' : ' lock') + '" data-a="' + (has ? 'elem' : 'unelem') + '" data-k="' + e + '"' + (has || can ? '' : ' disabled') + ' style="--c:' + (ELEM_HEX[e] || '#888') + '"><span class="bc-el-ic">' + icon(ELEM_ICON[e], 2) + '</span><span class="bc-el-t"><b>' + esc(L(E[0], E[1])) + '</b><small>' + esc(has ? L(E[2], E[3]) : L('解鎖：' + E[4] + ' 精華', 'Unlock: ' + E[4] + ' embers')) + '</small></span>' + (on ? '<i>' + esc(L('使用中', 'in use')) + '</i>' : '') + '</button>'; }
+    h += '</div><div class="bc-h">' + esc(L('神器', 'Artifacts')) + '<small>' + esc(L('最多 3 件', 'up to 3')) + '</small></div><div class="bc-slots">';
+    for (let i = 0; i < 3; i++) { const a = D.equip[i]; h += '<div class="bc-slot' + (a ? ' on' : '') + '"' + (a ? ' style="--c:' + RAR_COL[ARTS[a][0]] + '"' : '') + '>' + (a ? icon(ARTS[a][1], 2) + '<small>' + esc(L(ARTS[a][2], ARTS[a][3])) + '</small>' : '<small>' + esc(L('空位', 'Empty')) + '</small>') + '</div>'; }
+    h += '</div><div class="bc-arts">';
+    for (const a in ARTS) { const A = ARTS[a], has = D.arts.includes(a), on = D.equip.includes(a); h += '<button type="button" class="bc-art' + (on ? ' on' : '') + (has ? '' : ' lock') + '" style="--c:' + RAR_COL[A[0]] + '" data-a="art" data-k="' + a + '"' + (has ? '' : ' disabled') + '>' + icon(A[1], 2) + '<span><b>' + esc(L(A[2], A[3])) + '</b><small>' + esc(has ? L(A[4], A[5]) : L('寶藏洞窟可得', 'Found in the cave')) + '</small></span>' + (on ? '<i>' + esc(L('已裝備', 'on')) + '</i>' : '') + '</button>'; }
+    h += '</div><div class="bc-h">' + esc(L('技能', 'Skills')) + '<small>' + esc(L('精華 ' + em, em + ' embers')) + '</small></div><div class="bc-skills">';
+    for (const [id, ic, zh, en, dz, de] of BEACON.SK) { const n = BEACON.lv(id), c = BEACON.cost(id), max = n >= BEACON.MAX, can = !max && em >= c; h += '<div class="bc-sk' + (can ? ' can' : '') + '"><span class="bc-sk-ic">' + icon(ic, 2) + '</span><div class="bc-sk-m"><div class="ws-up-h"><b>' + esc(L(zh, en)) + '</b><em>' + n + ' / ' + BEACON.MAX + '</em></div><small>' + esc(L(dz, de)) + '</small><div class="ws-pips">' + '<i class="on"></i>'.repeat(n) + '<i></i>'.repeat(BEACON.MAX - n) + '</div></div><button type="button" class="ws-buy" data-a="bup" data-k="' + id + '"' + (can ? '' : ' disabled') + '>' + (max ? esc(L('滿級', 'Max')) : icon('flame', 1) + c) + '</button></div>'; }
+    return h + '</div></div>';
   }
 
   // ---- 地圖一覽 (dev) ----
   function mapsHTML() {
-    const fe = i => Object.keys(FEAT).filter(k => FEAT[k] === i).map(k => ({ rune: L('符文', 'runes'), gate: L('閘門', 'gate'), pump: L('洪水', 'floods'), mud: L('泥沼', 'mud'), nest: L('巢穴', 'nests'), tunnel: L('地道', 'tunnels'), ice: L('冰面', 'ice'), lamp: L('黑暗', 'darkness'), night: L('夜晚', 'night') }[k])).join(L('、', ', '));
+    const fe = i => { const f = LAND_FEAT[DUNGEON[i]]; return f ? L(FEAT_INFO[f][0], FEAT_INFO[f][1]) : ''; };
     let h = '<div class="gp-maps">';
-    DUNGEON.forEach((k, i) => { const b = BIOMES.find(x => x.key === k); h += '<div class="gp-map"><canvas data-land="' + k + '" aria-hidden="true"></canvas><b>' + esc(L('第 ' + (i + 1) + ' 層 · ', 'F' + (i + 1) + ' · ') + QZ.land(b)) + '</b><small>' + esc((b.split ? L('兩塊大陸 · ', 'two lands · ') : '') + (b.dark ? L('黑暗 · ', 'dark · ') : '') + (fe(i) ? L('新：', 'new: ') + fe(i) : '')) + '</small><div><button type="button" class="gp-prim" data-a="play" data-i="' + i + '">' + esc(L('試玩', 'Play')) + '</button><button type="button" class="gp-btn" data-a="ai" data-k="' + k + '">AI</button></div></div>'; });
+    DUNGEON.forEach((k, i) => { const b = BIOMES.find(x => x.key === k); h += '<div class="gp-map"><canvas data-land="' + k + '" aria-hidden="true"></canvas><b>' + esc(L('第 ' + (i + 1) + ' 層 · ', 'F' + (i + 1) + ' · ') + QZ.land(b)) + '</b><small>' + esc((b.split ? L('兩塊大陸 · ', 'two lands · ') : '') + (b.dark ? L('黑暗 · ', 'dark · ') : '') + (fe(i) ? L('機關：', 'feature: ') + fe(i) : '')) + '</small><div><button type="button" class="gp-prim" data-a="play" data-i="' + i + '">' + esc(L('試玩', 'Play')) + '</button><button type="button" class="gp-btn" data-a="ai" data-k="' + k + '">AI</button></div></div>'; });
     return h + '</div>';
   }
 
@@ -10469,53 +10644,51 @@ function endlessNext() {
 }
 
 
-// The mountain shrine for the lucky draw, built in the game's own 3D style: a floating island far from
-// the battlefield with a craggy peak whose face is a mountain god (brows, glowing eyes, a waterfall
-// beard), a shrine gate, stone lanterns and pines. While the draw page is open the camera looks at it.
+// The Cave of Wonders for the lucky draw: a colossal stone beast half-buried in the dunes, its maw
+// glowing with treasure-light, reached by steps and watched by braziers. Built in the game's own 3D
+// style; while the draw page is open the camera looks at it, and the draw ceremony plays at the mouth.
 const SHRINE = { g: null, X: 150, Z: 150, eyeMat: null, fallMat: null };
 function buildShrine() {
   if (SHRINE.g) return SHRINE.g;
   const S = new Soup(), rng = makeRng(2027);
-  const rockD = C(0x3e3846), rock = C(0x5c5464), rockL = C(0x7c7488), snow = C(0xe8eef8), grass = C(0x3c5a2c), grassD = C(0x2c4422), earth = C(0x4a3a2a);
-  const red = C(0xd03222), redD = C(0x7a1a14), wood = C(0x4a3020), stone = C(0x8a8478), stoneD = C(0x5a564e), water = [.35, .62, .9];
-  // The island: grass top, earth rim and rock teeth hanging underneath.
-  S.cyl(10.5, .5, 0, -.25, 0, grass, { n: 16, l: L_DIRT }); S.cyl(10.8, 1.6, 0, -1.25, 0, earth, { n: 16, l: L_DIRT });
-  for (let k = 0; k < 22; k++) { const a = k / 22 * TAU + rng() * .2, r = rng.range(2, 9.5), h = rng.range(2.5, 7); S.cone(rng.range(1.2, 2.4), h, Math.cos(a) * r, -2 - h / 2, Math.sin(a) * r, k % 3 ? rockD : rock, { n: 5, l: L_ROCK, r: [PI, rng() * 3, 0] }); }
-  for (let k = 0; k < 40; k++) { const a = rng() * TAU, r = rng.range(8, 10.4); S.rock(rng.range(.25, .6), Math.cos(a) * r, .1, Math.sin(a) * r, mixC(rockD, rock, rng())); }
-  for (let k = 0; k < 60; k++) { const a = rng() * TAU, r = rng.range(3, 10); S.box(.08, rng.range(.15, .35), .08, Math.cos(a) * r, .12, Math.sin(a) * r, grassD, { l: L_PLAIN }); }
-  // The peak: a rock core with crags stacked up its sides, and snow on top.
-  const MZ = -3.2;
-  S.cone(6.8, 12, 0, 5.6, MZ, rockD, { n: 9, l: L_ROCK });
-  for (let i = 0; i < 11; i++) { const y = i * 1.05 + .2, R0 = 6.3 * (1 - i / 11.5), n = Math.max(3, 12 - i); for (let j = 0; j < n; j++) { const a = j / n * TAU + rng() * .4; if (Math.sin(a) > .55 && y > 3 && y < 8.5) continue; S.rock(rng.range(.9, 1.7) * (1 - i / 16), Math.cos(a) * R0 * rng.range(.75, 1), y, MZ + Math.sin(a) * R0 * rng.range(.75, 1), mixC(rockD, rockL, rng() * .8)); } }
-  S.cone(2.3, 2.6, 0, 10.6, MZ, snow, { n: 9, l: L_PLAIN }); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; S.rock(.5, Math.cos(a) * 1.6, 9.6, MZ + Math.sin(a) * 1.6, snow); }
-  // The face, on the side that looks at the camera.
-  const FZ = MZ + 3.55;
-  for (const sx of [-1, 1]) {
-    S.box(1.9, .42, .7, sx * 1.15, 6.75, FZ - .05, rockD, { l: L_ROCK, r: [0, 0, sx * .38] });
-    S.box(1.15, .6, .4, sx * 1.12, 6.12, FZ, [.03, .02, .03], { l: L_PLAIN });
-    S.rock(.55, sx * 1.9, 5.2, FZ - .2, rock);
-  }
-  S.box(.62, 1.4, .7, 0, 5.35, FZ + .1, rock, { l: L_ROCK, r: [-.22, 0, 0] });
-  S.box(2.1, .34, .4, 0, 4.25, FZ + .2, [.03, .02, .03], { l: L_PLAIN }); S.box(2.4, .2, .5, 0, 4.48, FZ + .15, rockD, { l: L_ROCK });
-  S.cyl(1.9, .12, 0, .06, FZ + 1.3, water, { n: 14, l: L_PLAIN, emis: .25, jit: 0 }); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; S.rock(.32, Math.cos(a) * 2, .12, FZ + 1.3 + Math.sin(a) * 2, stoneD); }
-  // Steps, altar and the shrine gate.
-  for (let k = 0; k < 4; k++) S.box(2.2, .16, .7, 0, .08 + k * .0, 3.4 - k * .75 + FZ * 0 + 1.2, stone, { l: L_MASON });
-  S.box(1.4, .6, .8, 0, .3, 2.7, stoneD, { l: L_MASON }); S.cyl(.32, .2, 0, .7, 2.7, [2.4, 1.6, .5], { n: 10, l: L_PLAIN, emis: 1, jit: 0 });
-  const TZ = 6.2;
-  for (const sx of [-1, 1]) S.cyl(.2, 3.4, sx * 1.8, 1.7, TZ, red, { n: 8, l: L_WOOD });
-  S.box(5.4, .28, .55, 0, 3.75, TZ, wood, { l: L_WOOD }); S.box(4.9, .3, .42, 0, 3.45, TZ, red, { l: L_WOOD }); S.box(4.1, .2, .26, 0, 2.75, TZ, redD, { l: L_WOOD }); S.box(.6, .75, .12, 0, 3.05, TZ + .2, wood, { l: L_WOOD });
-  for (let k = 0; k < 5; k++) S.box(.06, .4 + (k % 2) * .15, .06, -1.2 + k * .6, 2.45, TZ + .15, [.95, .92, .8], { l: L_CLOTH });
-  // Stone lanterns.
-  SHRINE.lamps = [];
-  for (const sx of [-1, 1]) { const x = sx * 3.2, z = 4.4; S.box(.8, .25, .8, x, .12, z, stoneD, { l: L_MASON }); S.cyl(.18, 1, x, .75, z, stone, { n: 6, l: L_MASON }); S.box(.7, .55, .7, x, 1.5, z, stone, { l: L_MASON }); S.box(.42, .32, .42, x, 1.5, z, [2.6, 1.8, .6], { l: L_PLAIN, emis: 1, jit: 0 }); S.cone(.7, .55, x, 2.05, z, stoneD, { n: 4, l: L_MASON }); SHRINE.lamps.push([x, 1.5, z]); }
+  const rockD = C(0x4a3a34), rock = C(0x6a5444), rockL = C(0x8c7260), sand = C(0xc09a66), sandD = C(0x8f6a44), gold = C(0xd8a840), tooth = C(0xf2e6cc), dark = C(0x1a100c);
+  const HZ = -3.2, FZ = -0.2;
+  // The island of sand, with rock teeth hanging underneath.
+  S.cyl(10.5, .5, 0, -.25, 0, sand, { n: 16, l: L_DIRT }); S.cyl(10.8, 1.6, 0, -1.25, 0, sandD, { n: 16, l: L_DIRT });
+  for (let k = 0; k < 22; k++) { const a = k / 22 * TAU + rng() * .2, r = rng.range(2, 9.5), h = rng.range(2, 5); S.cone(rng.range(1.2, 2.4), h, Math.cos(a) * r, -2 - h / 2, Math.sin(a) * r, k % 3 ? rockD : rock, { n: 5, l: L_ROCK, r: [PI, rng() * 3, 0] }); }
+  for (let k = 0; k < 9; k++) { const a = rng() * TAU, r = rng.range(5.5, 9.6); S.rock(rng.range(.9, 2.1), Math.cos(a) * r, -.05, Math.sin(a) * r, mixC(sand, sandD, rng())); }
+  // Dune ridges around the back, leaving the front open.
+  for (let k = 0; k < 6; k++) { const a = rng() * TAU, r = rng.range(6, 9.4), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 1 && Math.abs(x) < 6) continue; S.rock(rng.range(1.2, 2.6), x, .05, z, mixC(sand, sandD, rng() * .7)); }
+  // The head, half-buried, facing +Z: skull, face slab, mane of rock spikes.
+  S.box(7.4, 5.4, 4.4, 0, 6.6, HZ, rock, { l: L_ROCK });
+  S.box(5.2, 4.0, 1.0, 0, 6.4, HZ + 2.2, rock, { l: L_ROCK });
+  for (let k = 0; k < 18; k++) { const a = -PI * .55 + k / 17 * PI * 1.1, x = Math.cos(a) * 4.9, y = 6.4 + Math.sin(a) * 4.3; S.cone(rng.range(.6, 1.1), rng.range(1.5, 2.6), x, y, HZ - 1.4, k % 2 ? rockD : rock, { n: 5, l: L_ROCK, r: [PI * .5, 0, a - PI * .5] }); }
+  // Brow ridges, eyes' sockets, cheeks, snout and nostrils.
+  for (const sx of [-1, 1]) { S.box(3.0, .85, 1.3, sx * 1.9, 7.75, FZ - .5, rockL, { l: L_ROCK, r: [0, 0, sx * .14] }); S.box(.6, .5, .6, sx * 3.2, 7.3, FZ - .9, rockD, { l: L_ROCK }); S.box(1.1, 2.2, 1.6, sx * 3.1, 5.6, FZ - .7, rock, { l: L_ROCK, r: [0, 0, sx * .1] }); }
+  S.box(4.4, 1.7, 2.0, 0, 5.6, FZ + .3, rock, { l: L_ROCK });
+  for (const sx of [-1, 1]) S.box(.6, .45, .4, sx * .95, 5.45, FZ + .4, dark, { l: L_PLAIN, jit: 0 });
+  // The open maw: lips, dark throat, teeth top and bottom, gold piled inside.
+  S.box(4.2, .65, .7, 0, 4.92, FZ + .1, rock, { l: L_ROCK });
+  S.box(4.8, 1.05, 1.7, 0, 2.32, FZ - .1, rock, { l: L_ROCK });
+  S.box(3.9, 2.3, 2.2, 0, 3.55, FZ - 1.35, dark, { l: L_PLAIN, jit: 0 });
+  for (let k = 0; k < 5; k++) { const x = -1.6 + k * .8; S.cone(.18, .55, x, 4.5, FZ + .25, tooth, { n: 4, l: L_PLAIN, jit: 0 }); S.cone(.16, .45, x, 2.78, FZ + .2, tooth, { n: 4, l: L_PLAIN, jit: 0, r: [PI, 0, 0] }); }
+  for (let k = 0; k < 16; k++) S.box(.16, .09, .16, rr(-1.5, 1.5), 2.72 + rr(0, .22), FZ - 1.5 + rr(-.4, .4), gold, { l: L_METAL, emis: .25, jit: 0, r: [0, rng() * 3, 0] });
+  // Ears.
+  for (const sx of [-1, 1]) { S.cone(.9, 1.5, sx * 3.3, 9.5, HZ + .3, rock, { n: 5, l: L_ROCK, r: [0, 0, sx * -.3] }); S.cone(.45, .8, sx * 3.3, 9.7, HZ + 1.0, rockD, { n: 4, l: L_ROCK, r: [0, 0, sx * -.3] }); }
+  // Steps up to the mouth, and the offering altar.
+  for (let k = 0; k < 4; k++) S.box(2.8, .18, .9, 0, .09, 5.4 - k * .85, sandD, { l: L_MASON });
+  S.box(1.5, .6, .9, 0, .3, 3.3, rockD, { l: L_MASON }); S.box(1.2, .12, .7, 0, .66, 3.3, gold, { l: L_METAL, emis: .15 });
   // Pines all round, leaving the front open.
-  for (let k = 0; k < 26; k++) { const a = rng() * TAU, r = rng.range(6.5, 9.8), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 2.5 && Math.abs(x) < 5) continue; const T = new Soup(); PROP.pine(T, rng, rng.range(2.4, 4.4)); S.merge(T, { p: [x, 0, z], ry: rng() * TAU }); }
+  for (let k = 0; k < 14; k++) { const a = rng() * TAU, r = rng.range(6.5, 9.8), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 2.5 && Math.abs(x) < 5.5) continue; const T = new Soup(); PROP.pine(T, rng, rng.range(2.2, 3.6)); S.merge(T, { p: [x, 0, z], ry: rng() * TAU }); }
+  // Braziers before the mouth.
+  SHRINE.lamps = [];
+  for (const sx of [-1, 1]) { const x = sx * 3.4, z = 4.6; S.box(.7, .2, .7, x, .1, z, rockD, { l: L_MASON }); S.cyl(.16, 1.1, x, .65, z, rockL, { n: 6, l: L_MASON }); S.box(.6, .5, .6, x, 1.45, z, rockL, { l: L_MASON }); S.box(.34, .26, .34, x, 1.45, z, [2.4, 1.3, .4], { l: L_PLAIN, emis: .9, jit: 0 }); S.cone(.6, .5, x, 1.95, z, rockD, { n: 4, l: L_MASON }); SHRINE.lamps.push([x, 1.45, z]); }
   const g = new THREE.Group(), m = new THREE.Mesh(S.build(), MAT.world); m.castShadow = true; m.receiveShadow = true; g.add(m);
-  // Eyes and the waterfall beard are their own meshes so they can glow and shimmer.
-  const eye = SHRINE.eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.2, .4) });
-  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.78, .24, .12), eye); e.position.set(sx * 1.12, 6.1, FZ + .22); g.add(e); }
-  const fall = SHRINE.fallMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.7, .95, 1.4), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
-  for (let k = 0; k < 5; k++) { const f = new THREE.Mesh(new THREE.BoxGeometry(.28, 4.1, .05), fall); f.position.set(-.6 + k * .3, 2.15, FZ + .38 + k % 2 * .04); g.add(f); }
+  // Eyes and the treasure-light in the maw are separate meshes so they can pulse.
+  const eye = SHRINE.eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 1.8, .5) });
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(1.15, .32, .16), eye); e.position.set(sx * 1.7, 7.2, FZ - .34); e.rotation.z = sx * .1; g.add(e); }
+  const fall = SHRINE.fallMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.5, .5), transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false });
+  { const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 2.35), fall); glow.position.set(0, 3.6, FZ + .04); g.add(glow); }
   g.position.set(SHRINE.X, -2.4, SHRINE.Z); g.rotation.y = CAM.yaw; g.visible = false; R.scene.add(g);
   SHRINE.g = g; SHRINE.FZ = FZ; return g;
 }
@@ -10540,12 +10713,12 @@ function buildForge() {
   for (let k = 0; k < 18; k++) { const a = k / 18 * TAU + rng() * .2, r = rng.range(2, 8), h = rng.range(2.5, 6.5); S.cone(rng.range(1.1, 2.2), h, Math.cos(a) * r, -2 - h / 2, Math.sin(a) * r, k % 3 ? rockD : rock, { n: 5, l: L_ROCK, r: [PI, rng() * 3, 0] }); }
   for (let k = 0; k < 3; k++) S.cyl(3 + k * 2, .03, 0, .02, 0, cobD, { n: 24, l: L_COBBLE, jit: 0 });
   // The plinth the tower stands on.
-  S.cyl(2.1, .5, 0, .25, 0, C(0x5e5850), { n: 12, l: L_MASON }); S.cyl(2.2, .12, 0, .52, 0, gold, { n: 12, l: L_METAL, emis: .35 });
+  S.cyl(2.1, .5, 0, .25, 0, C(0x5e5850), { n: 12, l: L_MASON }); S.cyl(2.18, .05, 0, .51, 0, C(0x3a383e), { n: 12, l: L_METAL, emis: .04 }); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; S.box(.14, .1, .14, Math.cos(a) * 2.02, .56, Math.sin(a) * 2.02, gold, { l: L_METAL, emis: .12 }); }
   for (let k = 0; k < 4; k++) S.box(.5, .22, .7, Math.cos(k * HPI) * 2.25, .11, Math.sin(k * HPI) * 2.25, C(0x7a746a), { l: L_MASON, r: [0, -k * HPI, 0] });
   // The forge behind: brick hearth, hood and chimney, with a glowing mouth.
   S.box(4.2, 2.4, 2.2, 0, 1.2, -5, brick, { l: L_MASON }); S.box(4.6, .3, 2.6, 0, 2.55, -5, slate, { l: L_SLATE });
   S.box(.9, 3.6, .9, 1.3, 4.2, -5.4, brickD, { l: L_MASON }); S.box(1.1, .2, 1.1, 1.3, 6.05, -5.4, slate, { l: L_SLATE });
-  S.box(1.6, .9, .1, 0, .95, -3.88, [2.8, 1.1, .25], { l: L_PLAIN, emis: 1, jit: 0 });
+  S.box(1.3, .7, .08, 0, .9, -3.87, [1.5, .55, .16], { l: L_PLAIN, emis: .7, jit: 0 });
   // Anvil, weapon rack, barrels and crates.
   S.box(.5, .55, .4, -3, .28, -1.8, iron, { l: L_METAL }); S.box(1.1, .3, .48, -3, .7, -1.8, ironL, { l: L_METAL }); S.cone(.22, .5, -2.3, .7, -1.8, ironL, { n: 6, l: L_METAL, r: [0, 0, HPI] });
   S.box(.15, 1.6, .15, 3.2, .8, -2.6, wood, { l: L_WOOD }); S.box(.15, 1.6, .15, 4.6, .8, -1.6, wood, { l: L_WOOD }); S.seg([3.2, 1.45, -2.6], [4.6, 1.45, -1.6], .06, .06, woodD, { l: L_WOOD, n: 4 });
@@ -10584,10 +10757,12 @@ function stageOpen(mode) {
   if (STAGE.mode === mode) return;
   if (STAGE.mode) stageClose(true);
   STAGE.mode = mode; STAGE.t = 0; STAGE.cer = null; STAGE.push = 0;
-  if (!STAGE.keep) STAGE.keep = { man: CAM.man, mx: CAM.mx, mz: CAM.mz, mzoom: CAM.mzoom };
+  if (!STAGE.keep) STAGE.keep = { man: CAM.man, mx: CAM.mx, mz: CAM.mz, mzoom: CAM.mzoom, elev: CAM.elev };
+  // The cave reads best from lower down; the forge from a little higher.
+  CAM.elev = (mode === 'shrine' ? 24 : 30) * PI / 180;
   const lob = document.getElementById('lobby'); if (lob) lob.style.visibility = 'hidden';
   if (mode === 'shrine') { buildShrine().visible = true; const L = lookOf(BIOMES.find(b => b.key === 'dunes')); L.grade[1] *= 1.3; L.mi[0] *= 1.25; L.hi[0] *= 1.35; L.mist[3] *= .5; LOOK.to = L; }
-  if (mode === 'forge') { buildForge().visible = true; const L = lookOf(BIOMES.find(b => b.key === 'ashen')); L.grade[1] *= 1.1; L.hi[0] *= 1.25; L.mist[3] *= .5; LOOK.to = L; for (const [x, y, z] of FORGE.fires) { const p = stageW(FORGE.g, x, y, z); STAGE.flames.push(addFlame({ x: p.x, y: p.y, z: p.z, size: .55, layers: 2, glow: 1, embers: 1.2 })); } const hp = stageW(FORGE.g, 0, .95, -3.8); STAGE.flames.push(addFlame({ x: hp.x, y: hp.y, z: hp.z, size: .7, layers: 2, glow: 1.2, embers: 1.5 })); }
+  if (mode === 'forge') { buildForge().visible = true; const L = lookOf(BIOMES.find(b => b.key === 'ashen')); L.grade[1] *= 1.1; L.hi[0] *= 1.25; L.mist[3] *= .5; LOOK.to = L; for (const [x, y, z] of FORGE.fires) { const p = stageW(FORGE.g, x, y, z); STAGE.flames.push(addFlame({ x: p.x, y: p.y, z: p.z, size: .42, layers: 2, glow: .55, embers: .6, r: 1, g: .5, b: .16 })); } const hp = stageW(FORGE.g, 0, .95, -3.8); STAGE.flames.push(addFlame({ x: hp.x, y: hp.y, z: hp.z, size: .5, layers: 2, glow: .6, embers: .8, r: 1, g: .46, b: .14 })); }
 }
 function stageClose(swap) {
   if (!STAGE.mode) return;
@@ -10596,7 +10771,7 @@ function stageClose(swap) {
   if (STAGE.cer && STAGE.cer.orb) R.scene.remove(STAGE.cer.orb); STAGE.cer = null;
   STAGE.mode = null; if (swap) return;
   const k = STAGE.keep; STAGE.keep = null;
-  if (k) { CAM.man = k.man; CAM.mx = k.mx; CAM.mz = k.mz; CAM.mzoom = k.mzoom; }
+  if (k) { CAM.man = k.man; CAM.mx = k.mx; CAM.mz = k.mz; CAM.mzoom = k.mzoom; if (k.elev !== undefined) CAM.elev = k.elev; }
   CAM.x = CAM.sx = k && k.man ? k.mx : 0; CAM.z = CAM.sz = k && k.man ? k.mz : 0;
   const lob = document.getElementById('lobby'); if (lob) lob.style.visibility = '';
   weatherLook();
@@ -10615,7 +10790,7 @@ function stageTick(dt) {
   if (m === 'keep' && G.B) { const b = G.B.beacon; stageAim(b.x, b.y + .6, b.z, 1.55, side); return; }
   if (m === 'forge') {
     const t0 = STAGE.disp, top = t0 ? Math.min(4.5, towerTop(t0)) : 2.5, p = stageW(FORGE.g, 0, .5 + top * .45, 0); stageAim(p.x, p.y, p.z, 2.5, side);
-    const t = STAGE.disp; if (t) { LT.emitters[DISP_IDX] = t.em; if (t.state !== 'active' || !UNSAFE_UPD.has(t.kind)) t.update(dt); else { t.appear = 1; updateTierFX(t, dt); t.em.on = 1; } t.group.rotation.y = t.yaw + Math.sin(STAGE.t * .4) * .35; t.em.I = Math.min(t.em.I, 28); const stars = META.D.stars[t.kind] || 0; for (let i = 0; i < stars; i++) { const a = STAGE.t * 1.2 + i / stars * TAU, top = towerTop(t); FX.add.push(t.x + Math.cos(a) * 1.7, t.y + top * .55 + Math.sin(STAGE.t * 2 + i) * .2, t.z + Math.sin(a) * 1.7, .3, .3, 0, 0, 2.8, 2.3, .6, 1, 0, 0, 0, 0); } }
+    const t = STAGE.disp; if (t) { LT.emitters[DISP_IDX] = t.em; if (t.state !== 'active' || !UNSAFE_UPD.has(t.kind)) t.update(dt); else { t.appear = 1; updateTierFX(t, dt); t.em.on = 1; } t.group.rotation.y = t.yaw + Math.sin(STAGE.t * .4) * .35; t.em.I = Math.min(t.em.I, 3.2); t.em.range = 9; const stars = META.D.stars[t.kind] || 0; for (let i = 0; i < stars; i++) { const a = STAGE.t * 1.2 + i / stars * TAU, top = towerTop(t); FX.add.push(t.x + Math.cos(a) * 1.7, t.y + top * .55 + Math.sin(STAGE.t * 2 + i) * .2, t.z + Math.sin(a) * 1.7, .3, .3, 0, 0, 2.8, 2.3, .6, 1, 0, 0, 0, 0); } }
     return;
   }
   shrineTick(dt);
@@ -10627,8 +10802,8 @@ function shrineTick(dt) {
   const t = STAGE.t, c = STAGE.cer, FZ = SHRINE.FZ, side = false;
   const ct = c ? c.t += dt : 0, push = c ? (ct < CER_T.burst ? smooth(0, 1, ct / 1.1) : Math.max(0, 1 - (ct - CER_T.burst) * 2)) : 0;
   // Camera: the whole island, pushing in on the god's face during the ceremony.
-  const base = stageW(SHRINE.g, 0, 3.2, 0), face = stageW(SHRINE.g, 0, 5.6, FZ), aim = [lerp(base.x, face.x, push), lerp(base.y, face.y, push), lerp(base.z, face.z, push)];
-  stageAim(aim[0], aim[1], aim[2], lerp(1.08, 1.75, push), side);
+  const base = stageW(SHRINE.g, 0, 4.2, 0), face = stageW(SHRINE.g, 0, 6.2, FZ), aim = [lerp(base.x, face.x, push), lerp(base.y, face.y, push), lerp(base.z, face.z, push)];
+  stageAim(aim[0], aim[1], aim[2], lerp(1.3, 1.95, push), side);
   const col = c ? c.col : [2.2, 1.1, .35], hint = c ? smooth(.2, .9, ct) : 0, glow = 1 + .25 * Math.sin(t * 2.2) + (c && ct < CER_T.burst ? 3 * hint : 0);
   SHRINE.eyeMat.color.setRGB(lerp(2.2, col[0], hint) * glow, lerp(1.1, col[1], hint) * glow, lerp(.35, col[2], hint) * glow);
   SHRINE.fallMat.color.setRGB(lerp(.7, col[0] * .8, hint), lerp(.95, col[1] * .8, hint), lerp(1.4, col[2] * .8, hint)); SHRINE.fallMat.opacity = .42 + .12 * Math.sin(t * 9) + hint * .25;
@@ -10766,7 +10941,7 @@ function gainHTML(L, esc) {
 function nextGoal() {
   const D = META.D, qr = QUEST.ready();
   if (qr) return ['每日任務有 ' + qr + ' 個獎勵可以領取', qr + ' daily quest reward' + (qr > 1 ? 's' : '') + ' to claim', 'goals'];
-  if (D.charms >= 1) return ['你有 ' + D.charms + ' 個祈願符：去山神祈願抽塔', 'You have ' + D.charms + ' charm' + (D.charms > 1 ? 's' : '') + ': draw at the shrine', 'draw'];
+  if (D.charms >= 1) return ['你有 ' + D.charms + ' 個祈願符：去寶藏洞窟抽塔', 'You have ' + D.charms + ' charm' + (D.charms > 1 ? 's' : '') + ': draw at the cave', 'draw'];
   for (const k of D.owned) for (let i = 0; i < 3; i++) { const l = perkLv(k, i); if (l < PERK_MAX && matOK(PERK_COST[l])) return ['工坊：素材足夠強化' + QZ.tname(k), 'Workshop: you can upgrade the ' + QZ.tname(k), 'workshop']; }
   const q = QUEST.roll().list.find(x => x.n < x.goal); if (q) return ['今日任務：' + QUEST.text(q) + '（' + q.n + '/' + q.goal + '）', 'Today: ' + QUEST.text(q) + ' (' + q.n + '/' + q.goal + ')', 'goals'];
   return ['再 ' + (WARDEN.need(D.wlv) - D.wxp) + ' 經驗升到守城者 Lv ' + (D.wlv + 1), (WARDEN.need(D.wlv) - D.wxp) + ' XP to warden level ' + (D.wlv + 1), 'goals'];
