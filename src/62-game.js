@@ -48,7 +48,7 @@ function startWave() {
   UI.banner(QZ.L('第 ' + waveNumber() + ' 波', 'Wave ' + waveNumber()) + (G.bossWave ? ' · ' + QZ.mname(bossType()) : ''), G.bossWave ? 3.6 : 2.2, G.bossWave);
 }
 function endWave() {
-  BEACON.earn(3, G.B.beacon);
+  BEACON.earn(3, G.B.beacon); if (QZ.on) WARDEN.add(XP.wave);
   const l = G.waveLeaks;
   if (l === 0) G.press *= 1.17; else if (l >= 6) G.press *= .8; else if (l >= 3) G.press *= .9;
   if (G.lives <= 6) G.press *= .9;
@@ -153,7 +153,7 @@ function aiThink(dt) {
 
 function setPhase(p) {
   G.phase = p; G.phaseT = 0;
-  if (p === 'clear') { BEACON.earn(10, G.B.beacon); RUN.draftDue = 'boss'; G.advance = true; UI.banner(QZ.L('守住關口了！', 'The pass holds'), 3.2, false); UI.closeMenu(); }
+  if (p === 'clear') { BEACON.earn(10, G.B.beacon); if (QZ.on) WARDEN.add(XP.floor); RUN.draftDue = 'boss'; G.advance = true; UI.banner(QZ.L('守住關口了！', 'The pass holds'), 3.2, false); UI.closeMenu(); }
   if (p === 'defeat') { UI.banner(QZ.L('烽火熄滅了', 'The beacon is out'), 4.2, true); UI.closeMenu(); sfx('beaconOut', G.B.beacon.x, G.B.beacon.z, 1.2); fxEmbers(G.B.beacon.x, G.B.beacon.y, G.B.beacon.z, 60, .8); for (let i = 0; i < 14; i++) fxSmoke(G.B.beacon.x + rr(-.4, .4), G.B.beacon.y + rr(0, 1), G.B.beacon.z + rr(-.4, .4), rr(-.3, .3), rr(.8, 2), rr(-.3, .3), rr(2, 4), 1, 2, .2, .2, .22, .6, { drag: .5, rise: .2 }); }
   if (p === 'crumble') startCrumble();
   if (p === 'rise') startRise();

@@ -400,9 +400,27 @@ const UI = (() => {
     const hotC = over(xc, yc, cW, hW); U.cmdRect = { id: 'cmd', x: xc, y: yc, w: cW, h: hW, hot: hotC, fn: toggleCommand, hud: true }; U.hud.push(U.cmdRect); if (hotC) U.hudHot = true;
     plate(xc, yc, cW, hW, hotC ? { bd: COLR.bdHi, bg: COLR.bg2 } : you ? { bd: COLR.bdHi } : {});
     PX.icon(c, ic, xc + pad, yc + pad - s, s); text(ct, xc + pad + icw + 3 * s, yc + pad, you ? COLR.amber : COLR.tx); text(cs, xc + pad, yc + pad + LH + s, COLR.dim);
+    // Today's quests, tracked during a learning run.
+    if (QZ.on && (G.phase === 'play' || G.phase === 'clear') && Wr - iL > 150 * s) {
+      const ql = QUEST.roll().list.filter(q => !q.claimed), hd = tr('今日任務', "Today's quests");
+      if (ql.length) {
+        const rows = ql.map(q => [QUEST.text(q) + ' ' + q.n + '/' + q.goal, q.n >= q.goal, q.n / q.goal]); let qw = tw(hd); for (const r of rows) qw = Math.max(qw, tw(r[0]) + (r[1] ? 9 * s : 0)); qw += pad * 2;
+        const qh = pad * 2 + LH + rows.length * (LH + 4 * s), qx = Wr - qw - 5 * s, qy = yc + hW + g3;
+        if (qy + qh < Hb * .6) {
+          plate(qx, qy, qw, qh, { bd: rows.some(r => r[1]) ? '#e8b04a' : '#5a4a6a' }); text(hd, qx + pad, qy + pad - s, COLR.amber);
+          rows.forEach((r, i) => { const ry = qy + pad + LH + i * (LH + 4 * s); text(r[0], qx + pad, ry, r[1] ? '#9fe8b0' : COLR.tx); if (r[1]) PX.icon(c, 'star', qx + qw - pad - 8 * s, ry, s); c.fillStyle = '#2a2620'; c.fillRect(qx + pad, ry + LH, qw - pad * 2, s); c.fillStyle = r[1] ? '#9fe8b0' : COLR.amber; c.fillRect(qx + pad, ry + LH, Math.round((qw - pad * 2) * sat(r[2])), s); });
+        }
+      }
+    }
     { const wl = wxLabel(), ww = tw(wl) + pad * 2, hh = LH + pad * 2 - s; let wy = y0 + hS + g3; if (wl && x0 + ww < W - 10 * s && (yw >= wy + hh + g3 || xw >= x0 + ww + g3) && (yc >= wy + hh + g3 || xc >= x0 + ww + g3)) { plate(x0, wy, ww, hh, { bd: '#3a4a66' }); text(wl, x0 + pad, wy + pad - s, '#b8d4ff'); wy += hh + g3; }
       // Materials carried this run.
-      if (MAT_KEYS.some(k => G.mats[k] > 0)) { let mw = pad; for (const k of MAT_KEYS) mw += PX.iconSize(MATS[k].icon)[0] * s + 2 * s + tw('' + G.mats[k]) + 5 * s; mw += pad - 5 * s; if (x0 + mw < xw - g3 || wy >= yw + hW) { plate(x0, wy, mw, hh, { bd: '#4a5a7a' }); let mx = x0 + pad; for (const k of MAT_KEYS) { const [iw, ih] = PX.iconSize(MATS[k].icon); PX.icon(c, MATS[k].icon, mx, wy + Math.round((hh - ih * s) / 2), s, G.mats[k] ? 1 : .35); mx += iw * s + 2 * s; text('' + G.mats[k], mx, wy + pad - s, G.mats[k] ? COLR.tx : COLR.dim); mx += tw('' + G.mats[k]) + 5 * s; } } } }
+      U.matPos = U.matPos || {}; U.matBump = Math.max(0, (U.matBump || 0) - R.frameDt * 4);
+      if (MAT_KEYS.some(k => G.mats[k] > 0) || SHOW.fly.length) { let mw = pad; for (const k of MAT_KEYS) mw += PX.iconSize(MATS[k].icon)[0] * s + 2 * s + tw('' + G.mats[k]) + 5 * s; mw += pad - 5 * s; if (x0 + mw < xw - g3 || wy >= yw + hW) { const bump = Math.round(U.matBump * 2 * s); plate(x0, wy - bump, mw, hh + bump, { bd: U.matBump > .1 ? '#9fd0ff' : '#4a5a7a' }); let mx = x0 + pad; for (const k of MAT_KEYS) { const [iw, ih] = PX.iconSize(MATS[k].icon); PX.icon(c, MATS[k].icon, mx, wy + Math.round((hh - ih * s) / 2), s, G.mats[k] ? 1 : .35); U.matPos[k] = [mx + iw * s / 2, wy + hh / 2]; mx += iw * s + 2 * s; text('' + G.mats[k], mx, wy + pad - s, G.mats[k] ? COLR.tx : COLR.dim); mx += tw('' + G.mats[k]) + 5 * s; } wy += hh + g3; } }
+      // Equipped artifacts (hover for what they do).
+      if (META.D.equip.length && G.phase !== 'rise') { const n = META.D.equip.length, cell = 13 * s, aw = pad * 2 + n * cell + (n - 1) * 2 * s; if (x0 + aw < xw - g3 || wy >= yw + hW) { plate(x0, wy, aw, hh, { bd: '#6a5a8a' }); META.D.equip.forEach((id, i) => { const A = ARTS[id], [iw, ih] = PX.iconSize(A[1]), ax = x0 + pad + i * (cell + 2 * s); c.fillStyle = RAR_COL[A[0]]; c.fillRect(ax, wy + hh - pad + s, cell, s); PX.icon(c, A[1], ax + Math.round((cell - iw * s) / 2), wy + Math.round((hh - ih * s) / 2) - s, s); if (over(ax, wy, cell, hh) && !tch) { const l = tr(A[2] + '：' + A[4], A[3] + ': ' + A[5]), lw = tw(l) + pad * 2; plate(x0, wy + hh + g3, lw, hB, { bd: RAR_COL[A[0]] }); text(l, x0 + pad, wy + hh + g3 + pad - s, COLR.tx); } }); } }
+    }
+    // Picked-up materials fly to their counter.
+    for (let i = SHOW.fly.length - 1; i >= 0; i--) { const f = SHOW.fly[i]; f.t += R.frameDt; const to = U.matPos && U.matPos[f.k]; if (!to) { if (f.t > 1) SHOW.fly.splice(i, 1); continue; } if (!f.sx) { const p = proj(f.x, f.y, f.z); f.sx = p.x; f.sy = p.y; } const u = sat(f.t / .75), e = u * u * (3 - 2 * u), cx = (f.sx + to[0]) / 2, cy = Math.min(f.sy, to[1]) - 60 * s, a = 1 - e; const px = a * a * f.sx + 2 * a * e * cx + e * e * to[0], py = a * a * f.sy + 2 * a * e * cy + e * e * to[1], ic = MATS[f.k].icon, [iw, ih] = PX.iconSize(ic); PX.icon(c, ic, Math.round(px - iw * s), Math.round(py - ih * s), s * 2); if (u >= 1) { SHOW.fly.splice(i, 1); U.matBump = 1; sfx('coin', CAM.x, CAM.z, .5, 1.4); } }
     const dpr = R.dpr || 1, hB = LH + pad * 2 - s, zb = tch ? Math.max(22 * s, Math.round(40 * dpr)) : hB, yB = Hb - zb - 5 * s; let tipB = null;
     const sq = (id, x, w, fn, tip, icon, on) => {
       const r = { id, x, y: yB, w, h: zb, fn, hud: true }, hot = over(x, yB, w, zb), down = U.press === id, dy = down ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipB = { x: x + w / 2, tip }; }

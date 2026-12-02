@@ -117,6 +117,13 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 - **Gold thief**: from wave 2, now and then a golden rat dashes down the road. Catch it for a pile of gold; if it escapes it steals some gold (never a life).
 - **Tutorial**: in learning mode, an arrow points once at each control as it becomes useful: a pad, the quick bar, the wave call, upgrading, the boss weak point and an ultimate. Resetting progress replays it.
 
+## Game-style pages, the draw ceremony, battle visibility and the warden level
+
+- **Pages in the game's own look** (`src/89q-pages.js`): the lobby's 9-slice pixel frames, pixel-font headings, pixel icons, and a real 3D scene on the left (`src/89t-stage.js`): the mountain shrine for the draw, a forge island with the real tower model for the workshop (it is rebuilt with its upgrade animation and evolves one look every 3 upgrade levels), and the camera on the castle of the live battlefield for the beacon page.
+- **Draw ceremony**: the island shakes harder, the god's eyes and waterfall take the colour of the best result, the camera pushes in on its face, a light leaves its mouth and floats to the altar, then bursts into a pillar with fireworks for SR/SSR. Cards are dealt face down (rarity-coloured backs) and turned one by one; a new tower links to the workshop.
+- **Visible in battle** (`src/89u-show.js`): equipped artifacts orbit the castle as relics in their rarity colour (and flash when they act); the castle flame takes its element's colour; towers carry their workshop progress (bronze/silver/gold pad ring, gold glints for stars); picked-up materials fly to the HUD counter; the HUD shows equipped artifacts and today's quests.
+- **守城者等級 Warden level** (`src/89v-warden.js`): XP from answers, waves, bosses, floors, quests, workshop upgrades and achievements; every level pays out (charms, materials, embers; big rewards every 5) with a celebration in battle and a level-up card in the lobby. The Goals page shows the next five rewards; the run summary lists what the run earned; the lobby always shows the next goal.
+
 ## Daily quests and the endless trial
 
 - **每日任務** (`src/89r-quests.js`): three quests a day from a pool of ten (right answers, bosses, kills, building, upgrading, machines, materials, reactions, streaks, waves), the same three for everyone on that date. Each pays charms, materials or embers; all three give a bonus charm. Progress counts in learning runs.
@@ -126,7 +133,7 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 
 - **Lasting progress** (`src/89p-meta.js`, localStorage `cinderwatch.meta.v1`): materials are kept between runs, so players farm them on any floor.
 - **工坊 Workshop**: three upgrades per tower kind (power, reach and one of its own, e.g. the guard post's forged blades: footmen +8% health and damage a level), paid with materials. Tower stars from duplicate draws add +3% damage each.
-- **山神祈願 Lucky draw** (`src/89q-pages.js`): tap the mountain god, who shakes and roars, then a card reveals a tower, star, artifact, materials or embers (SR or better within 10 draws). Six towers to start; the rest are drawn. Charms come from bosses, every 20 right answers, achievements and a daily gift (more for a streak).
+- **山神祈願 Lucky draw** (`src/89q-pages.js`, `src/89s-shrine.js`): a 3D shrine island in the game's own style (a craggy peak with a mountain-god face, glowing eyes, a waterfall beard, a shrine gate, stone lanterns and pines). Tap it: the camera shakes, the god roars, rocks fall, a pillar of light in the rarity colour rises, and pixel-font cards reveal a tower, star, artifact, materials or embers (SR or better within 10 draws). Six towers to start; the rest are drawn. Charms come from bosses, every 20 right answers, achievements and a daily gift (more for a streak).
 - **Artifacts**: the castle equips up to three (e.g. +3 lives, +6% attack speed, +12% fire damage, a shield that blocks the first leak each wave); they last the whole battle.
 - **烽火育成 page**: the beacon's element (fire burns, ice slows, thunder chains, light pierces a line with +50% against bosses), its skills and the artifact slots, with an animated beacon.
 - **Two-land maps**: a straight gorge splits the board into two big lands with pads on both, crossed by the road once on a bridge in the middle third.

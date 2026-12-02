@@ -5,16 +5,16 @@
 //  - Endless trial: start on any floor you have reached; after each boss the board stays and the
 //    difficulty goes up, so the waves never end. Elites and heavy monsters drop materials twice as often.
 const QUEST_POOL = [
-  ['right', [15, 25, 40], '答對 {n} 題', 'Get {n} questions right', { charms: 1 }],
-  ['boss', [1, 2], '打倒 {n} 個首領', 'Defeat {n} bosses', { charms: 1 }],
-  ['kill', [120, 250], '打倒 {n} 隻怪物', 'Defeat {n} monsters', { ore: 2 }],
-  ['build', [8, 12], '建造 {n} 座塔', 'Build {n} towers', { embers: 25 }],
-  ['upg', [5, 10], '升級塔 {n} 次', 'Upgrade towers {n} times', { ore: 2 }],
-  ['mach', [3, 5], '開動地圖機關 {n} 次', 'Work map machines {n} times', { crystal: 1 }],
-  ['mats', [3, 6], '拾取 {n} 份素材', 'Pick up {n} materials', { charms: 1 }],
-  ['react', [15, 30], '觸發 {n} 次元素反應', 'Set off {n} elemental reactions', { crystal: 1 }],
-  ['streak', [6, 10], '連續答對 {n} 題', 'Get {n} right in a row', { charms: 1 }],
-  ['wave', [10, 20], '一局之內守到第 {n} 波', 'Reach wave {n} in one run', { embers: 30 }],
+  ['right', [15, 25, 40], '答對 {n} 題', 'Get {n} questions right', { charms: 2 }],
+  ['boss', [1, 2], '打倒 {n} 個首領', 'Defeat {n} bosses', { charms: 2, ore: 1 }],
+  ['kill', [120, 250], '打倒 {n} 隻怪物', 'Defeat {n} monsters', { ore: 3 }],
+  ['build', [8, 12], '建造 {n} 座塔', 'Build {n} towers', { embers: 30, ore: 1 }],
+  ['upg', [5, 10], '升級塔 {n} 次', 'Upgrade towers {n} times', { ore: 2, crystal: 1 }],
+  ['mach', [3, 5], '開動地圖機關 {n} 次', 'Work map machines {n} times', { crystal: 1, embers: 20 }],
+  ['mats', [3, 6], '拾取 {n} 份素材', 'Pick up {n} materials', { charms: 1, ore: 2 }],
+  ['react', [15, 30], '觸發 {n} 次元素反應', 'Set off {n} elemental reactions', { crystal: 1, ore: 1 }],
+  ['streak', [6, 10], '連續答對 {n} 題', 'Get {n} right in a row', { charms: 2 }],
+  ['wave', [10, 20], '一局之內守到第 {n} 波', 'Reach wave {n} in one run', { embers: 40, crystal: 1 }],
 ];
 const QUEST = (() => {
   const D = META.D;
@@ -36,8 +36,8 @@ const QUEST = (() => {
   }
   function claim(i) {
     const Q = roll(), q = Q.list[i]; if (!q || q.claimed || q.n < q.goal) return false;
-    q.claimed = true; giveReward(def(q)[4]);
-    if (!Q.bonus && Q.list.every(x => x.claimed)) { Q.bonus = true; META.D.charms++; }
+    q.claimed = true; giveReward(def(q)[4]); WARDEN.add(XP.quest);
+    if (!Q.bonus && Q.list.every(x => x.claimed)) { Q.bonus = true; META.D.charms += 2; }
     metaSave(); return true;
   }
   return { roll, add, claim, text, reward: q => def(q)[4], ready: () => roll().list.filter(q => !q.claimed && q.n >= q.goal).length };

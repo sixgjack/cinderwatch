@@ -102,7 +102,7 @@ function matDrops(m) {
 function pickUp(p) {
   QUEST.add('mats');
   const i = G.pickups.indexOf(p); if (i < 0) return; G.pickups.splice(i, 1); R.scene.remove(p.mesh);
-  G.mats[p.kind] = (G.mats[p.kind] || 0) + 1; metaSave(); ACH.add('mats');
+  G.mats[p.kind] = (G.mats[p.kind] || 0) + 1; metaSave(); ACH.add('mats'); if (G.gain) G.gain[p.kind]++; SHOW.fly.push({ k: p.kind, x: p.x, y: p.mesh.position.y, z: p.z, t: 0 });
   const c = MATS[p.kind].col; fxSpiral(p.x, p.y, p.z, 14, .5, c, 2); sfx('coin', p.x, p.z, .9, 1.2);
   UI.floatText(p.x, p.y + 1.6, p.z, '+1 ' + QZ.L(MATS[p.kind].zh, MATS[p.kind].en), '#d8f0ff', 0, 0);
 }

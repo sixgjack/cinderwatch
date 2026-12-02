@@ -82,7 +82,7 @@ function runNewBoard() {
   RUN.omens = out; recalcMods();
   if (typeof QZ !== 'undefined') QZ.landToast();
 }
-function runReset() { RUN.endless = false; RUN.boons.length = 0; RUN.drafts = 0; G.maxLives = 20 + BEACON.lives() + (artOn('heart') ? 3 : 0); matsReset(); applyPerks(); recalcMods(); }
+function runReset() { RUN.endless = false; gainReset(); RUN.boons.length = 0; RUN.drafts = 0; G.maxLives = 20 + BEACON.lives() + (artOn('heart') ? 3 : 0); matsReset(); applyPerks(); recalcMods(); }
 function takeBoon(id, r) {
   const d = BOON_BY[id]; if (!d) return;
   if (d.once) d.take(d.v[r]);

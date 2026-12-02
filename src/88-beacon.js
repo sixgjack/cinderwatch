@@ -19,7 +19,7 @@ const BEACON = (() => {
   const lv = id => D.lv[id] || 0;
   return {
     SK, MAX, lv, cost: id => COST[lv(id)] || 0, ember: () => D.ember, total: () => D.total,
-    earn(n, at) { if (!QZ.on) return; D.ember += n; D.total += n; save(); if (at) UI.floatText(at.x, at.y + 3.2, at.z, '+' + n + QZ.L(' 精華', ' ember'), '#ffb070', 0, 0); },
+    earn(n, at) { if (!QZ.on) return; D.ember += n; D.total += n; save(); if (G.gain) G.gain.embers += n; if (at) UI.floatText(at.x, at.y + 3.2, at.z, '+' + n + QZ.L(' 精華', ' ember'), '#ffb070', 0, 0); },
     buy(id) { const c = COST[lv(id)]; if (lv(id) >= MAX || D.ember < c) return false; D.ember -= c; D.lv[id] = lv(id) + 1; save(); return true; },
     give(n) { D.ember += n; save(); },
     reset() { D.ember = 0; D.lv = {}; D.total = 0; save(); },

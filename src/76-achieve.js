@@ -40,7 +40,7 @@ const ACH = (() => {
   function check() {
     if (!QZ.on) return;
     let any = false;
-    for (const a of LIST) { if (D.got[a[0]]) continue; let ok = false; try { ok = a[6](); } catch (e) {} if (ok) { D.got[a[0]] = Date.now(); fresh.push(a); any = true; giveCharm(1); } }
+    for (const a of LIST) { if (D.got[a[0]]) continue; let ok = false; try { ok = a[6](); } catch (e) {} if (ok) { D.got[a[0]] = Date.now(); fresh.push(a); any = true; giveCharm(1); WARDEN.add(XP.ach); } }
     if (any) save();
   }
   // Event counters. `max` keeps the best single value instead of a running total.

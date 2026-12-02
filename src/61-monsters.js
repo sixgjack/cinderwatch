@@ -124,7 +124,7 @@ function killMonster(m, kind, dx, dz, tower) {
   if (def.burst) burstAt(m, def.burst);
 }
 function finishBoss(m) {
-  matDrops(m); if (QZ.on) giveCharm(1, true); QUEST.add('boss');
+  matDrops(m); if (QZ.on) { giveCharm(1, true); WARDEN.add(XP.boss); } QUEST.add('boss');
   G.slain++; G.waveKills++; CODEX.slew(m.type);
   shatter(e => rigMonster(e), m, [0, 2.5, 0], { spread: 3.4, up: 1.5, life: 1.5, hold: .25 });
   fxDust(m.x, m.y + .2, m.z, 26, 2.4, { speed: 4.5, life: 1.6 }); fxExplosion(m.x, m.y + 1, m.z, .9); FX.shake = 1.2;
@@ -395,7 +395,7 @@ function updateBat(m, dt) {
   if (e >= 1 && (dist2(b.x, b.z, m.x, m.z) < .8 || (m.endT = (m.endT || 0) + dt) > 3)) leak(m);
 }
 function leak(m) {
-  if (artOn('shield') && !G.shieldUsed && !m.def.boss) { G.shieldUsed = true; const b = G.B.beacon; fxRing(b.x, b.y + .1, b.z, 3, [1.4, 1.8, 2.8], .8, .9); fxSparks(m.x, m.y + .5, m.z, 16, 4, 1.4, 1.8, 2.8, { size: .07 }); UI.floatText(b.x, b.y + 3, b.z, QZ.L('護城盾！', 'Wall shield!'), '#9fd0ff', 0, 1); sfx('clash', b.x, b.z, .9, .4); removeMonster(m); return; }
+  if (artOn('shield') && !G.shieldUsed && !m.def.boss) { G.shieldUsed = true; const b = G.B.beacon; fxRing(b.x, b.y + .1, b.z, 3, [1.4, 1.8, 2.8], .8, .9); fxSparks(m.x, m.y + .5, m.z, 16, 4, 1.4, 1.8, 2.8, { size: .07 }); UI.floatText(b.x, b.y + 3, b.z, QZ.L('護城盾！', 'Wall shield!'), '#9fd0ff', 0, 1); sfx('clash', b.x, b.z, .9, .4); relicFlash('shield'); removeMonster(m); return; }
   if (m.def.thief) { thiefEscape(m); removeMonster(m); return; }
   const B = G.B, n = m.def.lives;
   G.lives = Math.max(0, G.lives - n); G.leaks++; G.waveLeaks++; G.leakTypes[m.type] = (G.leakTypes[m.type] || 0) + n;

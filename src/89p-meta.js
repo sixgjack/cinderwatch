@@ -23,7 +23,7 @@ function dailyGift() {
   const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); D.streak = D.day === y ? Math.min(7, D.streak + 1) : 1; D.day = today;
   const n = 1 + (D.streak >= 3 ? 1 : 0) + (D.streak >= 7 ? 1 : 0); D.charms += n; metaSave(); return n;
 }
-const giveCharm = (n, why) => { META.D.charms += n; metaSave(); if (why && G.B) UI.floatText(G.B.beacon.x, G.B.beacon.y + 4, G.B.beacon.z, '+' + n + QZ.L(' 祈願符', ' charm'), '#ffb8e0', 0, 1); };
+const giveCharm = (n, why) => { META.D.charms += n; metaSave(); if (G.gain && QZ.on) G.gain.charms += n; if (why && G.B) UI.floatText(G.B.beacon.x, G.B.beacon.y + 4, G.B.beacon.z, '+' + n + QZ.L(' 祈願符', ' charm'), '#ffb8e0', 0, 1); };
 
 // ---- Workshop perks ----
 // Each tower kind: [power, reach, own]. own = [zh, en, apply(def, lv)] edits a copy of the base stats.
@@ -62,7 +62,7 @@ function applyPerks() {
 function buyPerk(k, i) {
   const l = perkLv(k, i); if (l >= PERK_MAX || !META.D.owned.includes(k)) return false;
   const c = PERK_COST[l]; if (!matOK(c)) return false;
-  matPay(c); (META.D.perks[k] = META.D.perks[k] || [0, 0, 0])[i] = l + 1; metaSave(); applyPerks(); recalcMods(); ACH.add('perk'); return true;
+  matPay(c); (META.D.perks[k] = META.D.perks[k] || [0, 0, 0])[i] = l + 1; metaSave(); applyPerks(); recalcMods(); ACH.add('perk'); WARDEN.add(XP.perk); return true;
 }
 
 // ---- Artifacts ----
