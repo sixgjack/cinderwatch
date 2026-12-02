@@ -133,6 +133,55 @@ button.qz-opt:hover{border-color:#e8b04a;background:#1f2230}
 .lb-v{text-align:right;line-height:1.2}.lb-v b{color:#ffe2a0}.lb-v small{display:block;color:#8f8676;font-size:12px}
 .lb-mine{border-top:2px dashed #2e2a24;padding-top:8px}
 .lb-ach{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lb-item.lb-hot b{color:#ffb8e0;text-shadow:0 0 8px rgba(255,120,200,.6)}
+.cw-gift{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:46;padding:10px 18px;background:#1a0f1c;border:2px solid #ff9ad0;color:#ffd8ec;font:15px/1.4 'Noto Sans TC',system-ui,sans-serif;text-align:center;animation:cwgift 5s ease both}.cw-gift b{display:block;font-size:17px}.cw-gift small{color:#d8a8c8}
+@keyframes cwgift{0%{opacity:0;transform:translate(-50%,-10px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+#cw-page{position:fixed;inset:0;z-index:45;overflow:auto;background:radial-gradient(ellipse at 50% 0,#2a1a2e 0,#0b0c12 60%);color:#eadfc8;font:15px/1.45 'Noto Sans TC','Noto Sans CJK TC',system-ui,sans-serif}
+#cw-page[hidden]{display:none}
+#cw-page canvas{position:static;image-rendering:pixelated}
+.pg-head{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 18px;background:rgba(10,10,16,.92);border-bottom:2px solid #3a3020}
+.pg-head h2{margin:0;font-size:22px;color:#ffd27a;letter-spacing:.04em}
+.pg-back{background:#262230;color:#eadfc8;border:2px solid #5a4a30;padding:6px 12px;font:inherit;cursor:pointer}.pg-back:hover,.pg-back:focus-visible{border-color:#e8b04a;outline:none}
+.pg-bar{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.pg-bar span{display:flex;align-items:center;gap:4px}.pg-bar canvas{width:20px;height:20px}.pg-bar b{color:#ffd27a}
+.pg-body{max-width:1100px;margin:0 auto;padding:16px}
+.pg-btn{background:#e8b04a;color:#1a1208;border:0;border-bottom:3px solid #9a6a20;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}.pg-btn:hover{filter:brightness(1.1)}.pg-btn:disabled{background:#3a342c;color:#7a7060;border-color:#2a2620;cursor:default}.pg-btn.big{font-size:18px;padding:10px 22px}.pg-btn small{font-weight:400;opacity:.8}
+.pg-note{color:#a89c84;font-size:13px}
+.pg-cost{display:inline-flex;align-items:center;gap:2px;margin-right:8px;font-weight:700}.pg-cost canvas{width:18px;height:18px}.pg-cost.no{color:#ff7a6a}
+.dr-stage{position:relative;max-width:960px;margin:0 auto;aspect-ratio:16/9;overflow:hidden;border:2px solid #5a3a50;box-shadow:0 0 40px rgba(255,120,60,.15);cursor:pointer}
+.dr-art{width:100%;height:100%;display:block}
+.dr-tip{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;color:#ffe2c0;font-size:18px;text-shadow:0 2px 6px #000;animation:drblink 1.6s steps(2) infinite}
+@keyframes drblink{50%{opacity:.45}}
+.dr-flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 30%,var(--beam,#fff) 0,rgba(255,255,255,.9) 20%,transparent 70%)}
+.dr-stage.roar .dr-art{animation:drshake 1.3s ease-in-out}
+@keyframes drshake{0%,100%{transform:none}10%{transform:translate(-6px,3px) rotate(-.6deg)}20%{transform:translate(7px,-4px) rotate(.7deg)}30%{transform:translate(-8px,2px)}40%{transform:translate(8px,4px) rotate(-.5deg)}50%{transform:translate(-5px,-3px)}60%{transform:translate(5px,2px) rotate(.4deg)}70%{transform:translate(-3px,-2px)}85%{transform:translate(2px,1px)}}
+.dr-stage.beam .dr-flash{animation:drbeam .9s ease-out both}
+@keyframes drbeam{0%{opacity:0}40%{opacity:1}100%{opacity:.15}}
+.dr-cards{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:16px;background:rgba(6,4,12,.55)}
+.dr-card{position:relative;width:150px;padding:12px 8px 10px;text-align:center;background:linear-gradient(#1c1626,#0e0c14);border:3px solid var(--c);box-shadow:0 0 22px var(--c);animation:drcard .7s var(--d) cubic-bezier(.2,1.4,.4,1) both}
+.dr-card.r-SSR{animation:drcard .7s var(--d) cubic-bezier(.2,1.4,.4,1) both,drglow 1.2s calc(var(--d) + .7s) ease-in-out infinite alternate}
+@keyframes drcard{0%{opacity:0;transform:rotateY(90deg) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes drglow{to{box-shadow:0 0 44px var(--c),0 0 8px #fff inset}}
+.dr-card i{position:absolute;top:4px;left:6px;font-style:normal;font-weight:800;color:var(--c);font-size:14px}
+.dr-card canvas{width:78px;height:78px;display:block;margin:4px auto}.dr-card b{display:block;color:#fff}.dr-card small{display:block;color:var(--c);font-weight:700}
+.dr-ui{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:14px}.dr-note{flex-basis:100%;text-align:center;color:#a89c84;font-size:13px;margin:4px 0 0}
+.ws{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.ws-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;align-content:start}
+.ws-t{position:relative;background:#14121c;border:2px solid #2a2620;color:#eadfc8;padding:6px 2px;font:inherit;cursor:pointer}.ws-t canvas{width:39px;height:39px;display:block;margin:0 auto}.ws-t small{display:block;font-size:12px}.ws-t i{position:absolute;top:2px;right:4px;font-style:normal;color:#ffd75a;font-size:10px}.ws-t.on{border-color:#e8b04a;background:#221c12}.ws-t.lock{opacity:.35;cursor:default}
+.ws-detail{background:#11131c;border:2px solid #2a2620;padding:14px}
+.ws-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}.ws-h canvas{width:52px;height:52px}.ws-h b{display:block;font-size:20px;color:#ffd27a}.ws-h span{color:#ffd75a;font-size:13px}
+.ws-perk{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #2a2620}.ws-perk b{display:block}.ws-perk small{display:block;color:#a89c84}.ws-buy{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.bp{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px}
+.bp-art{text-align:center;position:sticky;top:80px;align-self:start}.bp-cv{width:240px;height:320px}.bp-art p{color:#a89c84;font-size:13px}
+.bp-side h3{margin:12px 0 6px;color:#ffd27a;font-size:16px}
+.bp-elems{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.bp-el{text-align:left;background:#14121c;border:2px solid #2a2620;color:#eadfc8;padding:8px 10px;font:inherit;cursor:pointer}.bp-el b{color:var(--c)}.bp-el small{display:block;color:#a89c84;font-size:12px}.bp-el.on{border-color:var(--c);box-shadow:0 0 14px var(--c)}.bp-el:disabled{opacity:.4;cursor:default}
+.bp-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bp-slot{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0e0f16;border:2px dashed #3a3428;color:#6a6050}.bp-slot.on{border:2px solid #e8b04a;color:#eadfc8}.bp-slot canvas{width:39px;height:39px}
+.bp-arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:8px}
+.bp-art2{display:flex;gap:8px;align-items:center;text-align:left;background:#14121c;border:2px solid #2a2620;color:#eadfc8;padding:6px 8px;font:inherit;cursor:pointer}.bp-art2 canvas{width:26px;height:26px;flex:none}.bp-art2 i{font-style:normal;color:var(--c);font-size:11px}.bp-art2 small{display:block;color:#a89c84;font-size:12px}.bp-art2.on{border-color:var(--c);box-shadow:0 0 10px var(--c)}.bp-art2.lock{opacity:.35;cursor:default}
+.qs{max-width:720px;margin:0 auto;display:grid;gap:8px}.qs-q{display:flex;gap:12px;align-items:center;background:#11131c;border:2px solid #2a2620;padding:12px 14px}.qs-q.ready{border-color:#e8b04a;box-shadow:0 0 14px rgba(232,176,74,.4)}.qs-q.done{opacity:.55}.qs-q.bonus{border-style:dashed}.qs-t{flex:1;min-width:0}.qs-t b{display:block}.qs-t small{color:#a89c84}.qs-bar{display:block;height:8px;background:#2a2620;margin:6px 0 2px}.qs-bar i{display:block;height:100%;background:linear-gradient(90deg,#e8b04a,#ffd27a)}.qs-rw{display:flex;align-items:center;gap:4px;white-space:nowrap;font-weight:700}.qs-rw canvas{width:20px;height:20px}.qs-auto{color:#a89c84;font-size:12px;white-space:nowrap}
+.mp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.mp-c{background:#11131c;border:2px solid #2a2620;padding:8px}.mp-c canvas{width:100%;height:auto;aspect-ratio:48/26;display:block}.mp-c b{display:block;margin-top:6px;color:#ffd27a}.mp-c small{display:block;color:#a89c84;font-size:12px;min-height:2.6em}.mp-c div{display:flex;gap:6px;margin-top:6px}
+@media (max-width:760px){.ws,.bp{grid-template-columns:1fr}.bp-art{position:static}.bp-cv{width:150px;height:200px}.pg-bar{margin-left:0}.dr-card{width:120px}.dr-card canvas{width:60px;height:60px}}
+
 .cw-intro{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:40;display:flex;gap:12px;align-items:flex-start;width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;background:#0e0f16;border:2px solid #e8b04a;box-shadow:0 0 0 2px #05060a,0 12px 40px rgba(0,0,0,.6);color:#eadfc8;font:15px/1.5 'Noto Sans TC','Noto Sans CJK TC',system-ui,sans-serif}
 .cw-intro canvas{position:static;flex:none;width:26px;height:26px;image-rendering:pixelated;margin-top:3px}.cw-intro b{display:block;color:#ffd27a;font-size:17px;margin-bottom:2px}.cw-intro p{margin:0 0 10px}.cw-intro button{background:#e8b04a;color:#1a1208;border:0;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer}.cw-intro button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .bc-have{margin:4px 0 10px;font-size:15px;color:#ffb070}.bc-have b{font-size:22px}
@@ -1362,15 +1411,38 @@ void main(){
 
 // Two-land maps: the board splits into the land nearer the first half of the road and the land nearer
 // the second half. The border between them meets the road only once, where a bridge crosses the gorge.
-const CHW = 2.4, CHD = -6.5;
-function pickCross(n, ci0) {
-  for (const f of [.5, .46, .54, .42, .58, .38, .62]) { const i = Math.round(f * (n - 1)); if (Math.abs(i - ci0) * PATH_STEP >= 8) return i; }
-  return Math.round(.5 * (n - 1));
+const CHW = 2.8, CHD = -7;
+// Two-land maps: a straight line that cuts the board into two big lands. It must cross the road exactly
+// once (that is where the bridge goes), keep well clear of the road everywhere else and of every pad,
+// and leave the cave on one land and the castle on the other. The best-balanced line wins.
+function findSplitLine(lay) {
+  const P = lay.pts, n = P.length, ci0 = Math.round(lay.cross.s / PATH_STEP), keep = [lay.kx, -11.7], cave = [lay.cave.x, lay.cave.z];
+  let best = null;
+  for (let deg = 0; deg < 180; deg += 4) {
+    const a = deg * Math.PI / 180, nx = Math.cos(a), nz = Math.sin(a), pr = P.map(p => p[0] * nx + p[1] * nz);
+    for (let c = -12; c <= 12; c += .4) {
+      let flips = 0, ic = -1; for (let k = 1; k < n; k++) if ((pr[k - 1] < c) !== (pr[k] < c)) { flips++; ic = k; }
+      if (flips !== 1) continue;
+      if (Math.abs(ic - ci0) * PATH_STEP < 7 || ic < n * .33 || ic > n * .67) continue;
+      let ok = true; for (let k = 0; k < n && ok; k++) if (Math.abs(k - ic) * PATH_STEP > CHW + 3.2 && Math.abs(pr[k] - c) < CHW + 2.2) ok = false;
+      if (!ok) continue;
+      const dK = keep[0] * nx + keep[1] * nz - c, dC = cave[0] * nx + cave[1] * nz - c;
+      if (Math.sign(dK) === Math.sign(dC) || Math.abs(dK) < CHW + 4 || Math.abs(dC) < CHW + 4) continue;
+      if (lay.pads.filter(p => Math.abs(p.x * nx + p.z * nz - c) < CHW + 1.6).length > 1) continue;
+      const pa = lay.pads.filter(p => p.x * nx + p.z * nz < c - CHW - 1.6).length, pb = lay.pads.filter(p => p.x * nx + p.z * nz > c + CHW + 1.6).length; if (pa < 3 || pb < 3) continue;
+      let A = 0, T = 0; for (let x = -BH; x < BH; x += 2) for (let z = -BH; z < BH; z += 2) { T++; if (x * nx + z * nz > c) A++; }
+      const bal = Math.abs(A / T - .5), tx = P[Math.min(n - 1, ic + 3)][0] - P[Math.max(0, ic - 3)][0], tz = P[Math.min(n - 1, ic + 3)][1] - P[Math.max(0, ic - 3)][1], perp = Math.abs(tx * nx + tz * nz) / (Math.hypot(tx, tz) || 1);
+      if (bal > .18) continue;
+      const score = perp - bal * 1.5;
+      if (!best || score > best.score) best = { nx: dK > 0 ? nx : -nx, nz: dK > 0 ? nz : -nz, c: dK > 0 ? c : -c, ic, score };
+    }
+  }
+  return best;
 }
 function buildBoard(seed, index) {
-  let lay = null, ls = seed;
-  while (!lay) { lay = genLayout(ls); ls += 101; }
   const bio = biomeFor(index), RL = bio.relief; applyBiomePalette(bio);
+  let lay = null, ls = seed, LN = null;
+  for (let tries = 0; !lay; tries++) { lay = genLayout(ls); ls += 101; if (lay && bio.split && tries < 60) { LN = findSplitLine(lay); if (!LN) lay = null; } }
   const rng = makeRng(seed * 9176 + 11); soupRng = makeRng(seed * 131 + 5);
   const sd = (seed * 53) % 997;
   const P = lay.pts, n = P.length, L = lay.L, kx = lay.kx, zc = lay.cave.z;
@@ -1397,8 +1469,8 @@ function buildBoard(seed, index) {
   { const need = Math.max(.4, wlc + 1.0 - py[ci0]); for (let i = 0; i < n; i++) py[i] += need * smooth(3.6, .7, Math.abs(i - ci0) * PATH_STEP); }
   const keepY = py[n - 1];
 
-  const icC = bio.split ? pickCross(n, ci0) : -1;
-  const DN = 145, DS = .25, dRoad = new Float32Array(DN * DN), iRoad = new Uint16Array(DN * DN), dStr = new Float32Array(DN * DN), iStr = new Uint16Array(DN * DN), dCh = icC >= 0 ? new Float32Array(DN * DN) : null;
+  const icC = LN ? LN.ic : -1;
+  const DN = 145, DS = .25, dRoad = new Float32Array(DN * DN), iRoad = new Uint16Array(DN * DN), dStr = new Float32Array(DN * DN), iStr = new Uint16Array(DN * DN), dCh = null;
   for (let j = 0; j < DN; j++) for (let i = 0; i < DN; i++) {
     const x = -BH + i * DS, z = -BH + j * DS; let b = 1e9, bi = 0;
     let bA = 1e9, bB = 1e9;
@@ -1418,9 +1490,9 @@ function buildBoard(seed, index) {
   for (const p of pads) p.y0 = py[clamp(Math.round(p.s / PATH_STEP), 0, n - 1)] + .05;
   // Two-land maps: a gorge splits the board into two lands, crossed by the road once on a bridge.
   const CH = icC >= 0 ? { i: icC, ox: px[icC], oz: pz[icC], nx: tx[icC], nz: tz[icC] } : null;
-  const chD = CH ? (x, z) => dfAt(dCh, x, z) : null;
+  const chD = CH ? (x, z) => x * LN.nx + z * LN.nz - LN.c + Math.sin((x * -LN.nz + z * LN.nx) * .35) * .35 : null;
   // How far the gorge may cut here: fully at the bridge, and elsewhere only where it keeps clear of the road.
-  const chCut = (x, z) => { let c = Math.hypot(x - CH.ox, z - CH.oz) < CHW + 2.6 ? 1 : smooth(ROAD_HALF + .5, ROAD_HALF + 1.7, dfAt(dRoad, x, z)); for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < 3) c *= smooth(1.9, 3, d); } return c; };
+  const chCut = (x, z) => { let c = Math.hypot(x - CH.ox, z - CH.oz) < CHW + 3 ? 1 : smooth(ROAD_HALF + .3, ROAD_HALF + 1.2, dfAt(dRoad, x, z)); for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < 3) c *= smooth(1.9, 3, d); } return c; };
   if (CH) for (let k = pads.length - 1; k >= 0; k--) if (Math.abs(chD(pads[k].x, pads[k].z)) < .8 && Math.hypot(pads[k].x - CH.ox, pads[k].z - CH.oz) < CHW + 4) pads.splice(k, 1);
 
   const ponds = [];
@@ -4082,7 +4154,7 @@ function spawnMonster(type, o = {}) {
 }
 function removeMonster(m) { m.dead = true; m.alive = false; if (m.flame) { removeFlame(m.flame); m.flame = null; } if (m.foe) { m.foe = null; } }
 
-function slowMonster(m, f, t) { if (m.elite === 'warded') return; if (m.def.boss) { f *= .4; t *= .6; } if (m.def.slowRes) f *= 1 - m.def.slowRes; m.slowF = Math.max(m.slowF, f); m.slowT = Math.max(m.slowT, t); }
+function slowMonster(m, f, t) { if (m.elite === 'warded') return; if (artOn('jade')) f *= 1.15; if (m.def.boss) { f *= .4; t *= .6; } if (m.def.slowRes) f *= 1 - m.def.slowRes; m.slowF = Math.max(m.slowF, f); m.slowT = Math.max(m.slowT, t); }
 function hitMonster(m, dmg, kind, dx, dz, tower) {
   if (m.under || m.tun || (m.dark && kind !== 'burn' && kind !== 'poison')) return false;
   if (m.dead || m.hp <= 0) return false;
@@ -4118,7 +4190,7 @@ function killMonster(m, kind, dx, dz, tower) {
   if (m.def.thief) thiefCaught(m);
   const B = G.B, def = m.def, t = m.type, dth = def.death; if (tower) tower.kills++;
   if (def.boss) { m.dying = 1.9; m.hp = 0; m.foe = null; G.slowmo = 1.4; sfx('roar', m.x, m.z, 1, 1); return; }
-  G.slain++; G.waveKills++; CODEX.slew(m.type);
+  G.slain++; G.waveKills++; CODEX.slew(m.type); QUEST.add('kill');
   const ix = (dx || 0) * 2.2, iz = (dz || 0) * 2.2, up = kind === 'blast' ? 1.7 : 1, sc = m.scale;
   if (dth === 'bones') { shatter(e => rigMonster(e), m, [ix, 1.2 * up, iz], { spread: kind === 'blast' ? 2.6 : 1.5, up }); sfx('boneRattle', m.x, m.z, .8, rnd()); fxDust(m.x, m.y + .1, m.z, 3, .6, { a: .35 }); }
   else if (dth === 'fur') { shatter(e => rigMonster(e), m, [ix, 2.2 * up, iz], { spread: 1.2, life: .6 }); sfx('ratSqueal', m.x, m.z, .55, rnd()); fxDust(m.x, m.y + .1, m.z, 2, .4, { a: .3 }); }
@@ -4148,7 +4220,7 @@ function killMonster(m, kind, dx, dz, tower) {
   if (def.burst) burstAt(m, def.burst);
 }
 function finishBoss(m) {
-  matDrops(m);
+  matDrops(m); if (QZ.on) giveCharm(1, true); QUEST.add('boss');
   G.slain++; G.waveKills++; CODEX.slew(m.type);
   shatter(e => rigMonster(e), m, [0, 2.5, 0], { spread: 3.4, up: 1.5, life: 1.5, hold: .25 });
   fxDust(m.x, m.y + .2, m.z, 26, 2.4, { speed: 4.5, life: 1.6 }); fxExplosion(m.x, m.y + 1, m.z, .9); FX.shake = 1.2;
@@ -4419,6 +4491,7 @@ function updateBat(m, dt) {
   if (e >= 1 && (dist2(b.x, b.z, m.x, m.z) < .8 || (m.endT = (m.endT || 0) + dt) > 3)) leak(m);
 }
 function leak(m) {
+  if (artOn('shield') && !G.shieldUsed && !m.def.boss) { G.shieldUsed = true; const b = G.B.beacon; fxRing(b.x, b.y + .1, b.z, 3, [1.4, 1.8, 2.8], .8, .9); fxSparks(m.x, m.y + .5, m.z, 16, 4, 1.4, 1.8, 2.8, { size: .07 }); UI.floatText(b.x, b.y + 3, b.z, QZ.L('護城盾！', 'Wall shield!'), '#9fd0ff', 0, 1); sfx('clash', b.x, b.z, .9, .4); removeMonster(m); return; }
   if (m.def.thief) { thiefEscape(m); removeMonster(m); return; }
   const B = G.B, n = m.def.lives;
   G.lives = Math.max(0, G.lives - n); G.leaks++; G.waveLeaks++; G.leakTypes[m.type] = (G.leakTypes[m.type] || 0) + n;
@@ -4472,8 +4545,10 @@ function buildWave(k, level) {
   return q;
 }
 function startWave() {
+  G.shieldUsed = false;
   const pq = takePeek(); G.k = G.k % 5 + 1; G.queue = pq || buildWave(G.k, G.level); if (waveNumber() > G.best) { G.best = waveNumber(); try { localStorage.setItem('cinderwatch.best', '' + G.best); } catch (e) {} } G.waveT = 0; G.spawning = true; G.bossWave = G.k === 5; G.waveKills = 0; G.waveLeaks = 0; G.bossDown = false; G.trickle = 6; G.trickleN = 0;
   thiefMaybe();
+  QUEST.add('wave', waveNumber(), true);
   sfx(G.bossWave ? 'hornBoss' : 'horn', G.B.cave.x, G.B.cave.z, 1.1);
   UI.banner(QZ.L('第 ' + waveNumber() + ' 波', 'Wave ' + waveNumber()) + (G.bossWave ? ' · ' + QZ.mname(bossType()) : ''), G.bossWave ? 3.6 : 2.2, G.bossWave);
 }
@@ -4521,11 +4596,11 @@ function padCoverage(pad, range, air) {
 function buildTower(pad, kind, byPlayer) {
   const cost = tcost(kind, 0); if (pad.tower || G.gold < cost || G.phase !== 'play') return null;
   G.gold -= cost; UI.goldShown = Math.min(UI.goldShown, G.gold);
-  const t = new Tower(pad, kind, G.B.pads.indexOf(pad)); G.towers.push(t); UI.ping(pad.x, pad.y, pad.z, byPlayer); if (byPlayer) CODEX.built(kind); return t;
+  const t = new Tower(pad, kind, G.B.pads.indexOf(pad)); G.towers.push(t); UI.ping(pad.x, pad.y, pad.z, byPlayer); if (byPlayer) { CODEX.built(kind); QUEST.add('build'); } return t;
 }
 function upgradeTower(t, byPlayer) {
   if (!t || t.lvl >= TOWER_MAX || t.state !== 'active' || G.phase !== 'play') return false; const c = tcost(t.kind, t.lvl + 1), mn = matNeed(t.kind, t.lvl + 1); if (G.gold < c || !matOK(mn)) return false;
-  matPay(mn); G.gold -= c; UI.goldShown = Math.min(UI.goldShown, G.gold); t.upgrade(); UI.ping(t.x, t.y, t.z, byPlayer); return true;
+  matPay(mn); G.gold -= c; UI.goldShown = Math.min(UI.goldShown, G.gold); t.upgrade(); UI.ping(t.x, t.y, t.z, byPlayer); if (byPlayer) QUEST.add('upg'); return true;
 }
 function sellTower(t) {
   if (!t || !t.alive || G.phase !== 'play') return false; const refund = Math.round(t.spent * .6);
@@ -4657,10 +4732,10 @@ function updatePhase(dt) {
   LT.beaconLevel = damp(LT.beaconLevel, G.lives / G.maxLives, 3, dt);
   if (B.beaconFlame) { const f = B.beaconFlame, lv = LT.beaconLevel; f.on = LT.beaconOn; f.size = 2.35 * (.42 + .58 * lv) * (1 - .32 * LT.beaconGutter); f.embers = 1 + 2 * lv + 6 * LT.beaconGutter; }
   for (let i = 1; i < B.flames.length; i++) B.flames[i].on = LT.beaconOn;
-  if (G.phase === 'clear') { if (t > 2.6) setPhase('crumble'); }
+  if (G.phase === 'clear') { if (t > 2.6) { if (RUN.endless) endlessNext(); else setPhase('crumble'); } }
   else if (G.phase === 'defeat') {
     for (const tw of G.towers) { tw.em.on = damp(tw.em.on, 0, 1.5 + tw.idx * .15, dt); if (tw.flame) tw.flame.on = tw.em.on; if (tw.flame2) tw.flame2.on = tw.em.on; }
-    if (t > 4.4) { G.level = 0; runReset(); G.press = Math.max(.8, G.press * .85); G.run++; setPhase('crumble'); }
+    if (t > 4.4) { if (RUN.endless) { const w = waveNumber(); if (w > (META.D.bestEndless || 0)) { META.D.bestEndless = w; metaSave(); } } G.level = 0; runReset(); G.press = Math.max(.8, G.press * .85); G.run++; setPhase('crumble'); }
   } else if (G.phase === 'crumble') {
     let done = true;
     for (const p of B.pieces) {
@@ -4692,7 +4767,7 @@ function updatePhase(dt) {
 // Run modifiers: land effects, omens, boons, elite monsters and status effects.
 // Everything multiplies into MOD, which towers, monsters and the economy read.
 const MOD = {};
-function modBase() { return { dmg: 1, rate: 1, range: 1, gold: 1, mSpd: 1, mHp: 1, cost: 1, crit: 0, burn: 0, frost: 0, sunder: 0, jumps: 0, manHp: 1, elite: 1, kdmg: { archer: 1, bombard: 1, spire: 1, guard: 1 } }; }
+function modBase() { return { krange: {}, dmg: 1, rate: 1, range: 1, gold: 1, mSpd: 1, mHp: 1, cost: 1, crit: 0, burn: 0, frost: 0, sunder: 0, jumps: 0, manHp: 1, elite: 1, kdmg: { archer: 1, bombard: 1, spire: 1, guard: 1 } }; }
 Object.assign(MOD, modBase());
 
 const pc = v => Math.round(v) + '%';
@@ -4762,6 +4837,7 @@ function recalcMods() {
   const land = G.B && LAND[G.B.bio.key]; if (land) land.ap(MOD);
   for (const id of RUN.omens) OMEN_BY[id].ap(MOD);
   for (const b of RUN.boons) { const d = BOON_BY[b.id]; if (d && !d.once) d.ap(MOD, d.v[b.r]); }
+  metaMods(MOD);
 }
 function runNewBoard() {
   RUN.land = G.B.bio.key; RUN.draftDue = null; RUN.stormT = rr(6, 10);
@@ -4771,7 +4847,7 @@ function runNewBoard() {
   RUN.omens = out; recalcMods();
   if (typeof QZ !== 'undefined') QZ.landToast();
 }
-function runReset() { RUN.boons.length = 0; RUN.drafts = 0; G.maxLives = 20 + BEACON.lives(); matsReset(); recalcMods(); }
+function runReset() { RUN.endless = false; RUN.boons.length = 0; RUN.drafts = 0; G.maxLives = 20 + BEACON.lives() + (artOn('heart') ? 3 : 0); matsReset(); applyPerks(); recalcMods(); }
 function takeBoon(id, r) {
   const d = BOON_BY[id]; if (!d) return;
   if (d.once) d.take(d.v[r]);
@@ -4801,7 +4877,7 @@ function updateAuras() {
   for (const t of G.towers) t.aura = 0;
   for (const b of G.towers) { if (b.kind !== 'banner' || !b.alive || b.state !== 'active' || b.down > 0) continue; const r = b.range, a = b.def.aura[b.lvl]; for (const t of G.towers) if (t !== b && t.kind !== 'banner' && t.alive && dist2(t.x, t.z, b.x, b.z) < r * r) t.aura = Math.max(t.aura, a); }
 }
-function towerRange(kind, lvl) { return TOWER[kind].range[lvl] * MOD.range * wxRange() * (kind === 'archer' ? MOD.archerRange || 1 : 1); }
+function towerRange(kind, lvl) { return TOWER[kind].range[lvl] * (MOD.krange[kind] || 1) * MOD.range * wxRange() * (kind === 'archer' ? MOD.archerRange || 1 : 1); }
 
 // Elite monsters: from wave 4, a growing share of ordinary monsters carry one affix.
 function rollElite(m, o) {
@@ -7481,6 +7557,8 @@ const QZ = (() => {
     else if (a === 'play') startGame('normal');
     else if (a === 'review') startGame('review');
     else if (a === 'demo') { Q.on = false; UI.setManual(false); hide(); }
+    else if (a === 'page') PAGES.open(el.dataset.page);
+    else if (a === 'endless') startEndless();
     else if (a === 'lobby') { if (Q.on) reportRun(true); Q.on = false; Q.cur = null; UI.setManual(false); show('lobby'); }
     else if (a === 'tab') { const t = el.dataset.tab; Q.drawer = Q.drawer === t ? null : t; Q.resetArm = false; Q.perr = null; Q.outArm = false; if (Q.drawer === 'board') loadBoard(); refocus('.lb-item[data-tab="' + t + '"]'); sfx('uiClick', CAM.x, CAM.z, .6); }
     else if (a === 'close') { const t = Q.drawer; Q.drawer = null; refocus('.lb-item[data-tab="' + t + '"]'); }
@@ -7539,25 +7617,26 @@ const QZ = (() => {
     c.done = true; c.ok = ok; c.resp = resp; Q.pending = null; S.seq++;
     const st = S.stats[q.id] || (S.stats[q.id] = { a: 0, c: 0 }); st.a++; st.n = S.seq; if (ok) { st.c++; st.w = false; } else st.w = true;
     S.total++; r.asked++; Q.recent.push(q.id); if (Q.recent.length > 60) Q.recent.shift();
-    if (ok) { S.right++; BEACON.earn(1); if (!OPEN_ALL) for (const k in UNLOCK) if (UNLOCK[k] === S.right && Q.on) Q.toast = '<b>' + esc(L('新塔解鎖：' + TNAME[k][0] + '！', 'New tower unlocked: ' + TOWER[k].name + '!')) + '</b><span>' + esc(L('按 Q 把它加入出戰塔。', 'Press Q to add it to your loadout.')) + '</span>'; r.right++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); S.bestStreak = Math.max(S.bestStreak, r.streak); if (!OPEN_ALL && Object.values(UNLOCK).includes(S.right)) fxUnlock(); c.bonus = bonusFor(q, r.streak); sfx('coin', CAM.x, CAM.z, .9, 1); }
+    if (ok) { S.right++; BEACON.earn(1); if (S.right % 20 === 0) giveCharm(1, true); QUEST.add('right'); QUEST.add('streak', r.streak + 1, true); if (!OPEN_ALL) for (const k in UNLOCK) if (UNLOCK[k] === S.right && Q.on) Q.toast = '<b>' + esc(L('新塔解鎖：' + TNAME[k][0] + '！', 'New tower unlocked: ' + TOWER[k].name + '!')) + '</b><span>' + esc(L('按 Q 把它加入出戰塔。', 'Press Q to add it to your loadout.')) + '</span>'; r.right++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); S.bestStreak = Math.max(S.bestStreak, r.streak); if (!OPEN_ALL && Object.values(UNLOCK).includes(S.right)) fxUnlock(); c.bonus = bonusFor(q, r.streak); sfx('coin', CAM.x, CAM.z, .9, 1); }
     else { r.streak = 0; r.wrong.push(q.id); sfx('uiDeny', CAM.x, CAM.z, .8); }
     save(); render();
   }
   function finish() {
     const c = Q.cur; Q.cur = null;
-    if (c && c.draft) { if (c.ok && G.phase !== 'defeat') { G.gold += c.bonus; Q.run.gold += c.bonus; } fxAnswer(G.B.beacon, c.ok, Q.run.streak, c.ok ? c.bonus : 0); Q.choices = rollBoons(c.ok ? 3 : 2, draftWeights(c.ok, c.q.d, c.draft.boss)); show('draft'); return; }
+    if (c && c.draft) { if (artOn('book')) c.bonus = Math.round(c.bonus * 1.3); if (c.ok && G.phase !== 'defeat') { G.gold += c.bonus; Q.run.gold += c.bonus; } fxAnswer(G.B.beacon, c.ok, Q.run.streak, c.ok ? c.bonus : 0); Q.choices = rollBoons(c.ok ? 3 : 2, draftWeights(c.ok, c.q.d, c.draft.boss)); show('draft'); return; }
     hide(); if (!c) return;
     if (!c.ok) { fxAnswer(c.spec.at, false, 0, 0); return; }
     c.run();
+    if (artOn('book')) c.bonus = Math.round(c.bonus * 1.3);
     if (G.phase === 'play' && c.bonus) { G.gold += c.bonus; Q.run.gold += c.bonus; fxAnswer(c.spec.at, true, Q.run.streak, c.bonus); }
   }
 
   function update() {
     toastUpdate();
-    if (Q.want !== null && newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; }
+    if (Q.want !== null && newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; applyEndless(); }
     lobbyTick();
     if (Q.on && G.phase === 'play' && G.k > 0 && waveNumber() > S.bestWave) { S.bestWave = waveNumber(); save(); }
-    if (Q.on && G.phase === 'play' && !(Q.run && Q.run.start) && !DEV.on && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
+    if (Q.on && G.phase === 'play' && !(Q.run && Q.run.start) && !DEV.on && !RUN.endless && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
     if (Q.on && G.phase !== 'rise') reportRun(G.phase === 'defeat');
     codexToast(); achToast();
     if (RUN.draftDue && !Q.view && (G.phase === 'play' || G.phase === 'clear')) {
@@ -7570,7 +7649,8 @@ const QZ = (() => {
     if (G.phase === 'play' && Q.defeatShown) Q.defeatShown = false;
   }
 
-  const isUnlocked = k => OPEN_ALL || !!HASH.demo || HASH.unlock === 'all' || !UNLOCK[k] || S.right >= UNLOCK[k];
+  // Towers are owned: six to start with, the rest drawn at 山神祈願 (89p-meta.js).
+  const isUnlocked = k => !!HASH.demo || DEV.on || HASH.unlock === 'all' || META.D.owned.includes(k);
   // The six towers on the quick bar (keys 1-6), topped up with the defaults.
   function loadout() {
     const out = S.loadout.filter(k => TOWER[k] && ALL_KINDS.includes(k) && isUnlocked(k)).slice(0, SLOTS);
@@ -7649,13 +7729,21 @@ const QZ = (() => {
   // run can start from any of them (such runs skip the leaderboard).
   const openLands = () => DEV.on;
   const floorOpen = i => openLands() || i < Math.max(1, S.bestFloor);
-  function startGame(mode) {
+  // The endless trial starts on the floor picked in the dungeon route (any floor reached so far).
+  function startEndless() {
+    const f0 = floorOpen(Q.floorSel) ? Q.floorSel : 0; Q.floorSel = f0; Q.endlessWant = true; startGame('normal', f0);
+  }
+  // Applied once the new run has really begun (runReset clears it).
+  function applyEndless() {
+    if (!Q.endlessWant) return; Q.endlessWant = false; RUN.endless = true; RUN.endlessFrom = G.level; if (Q.run) Q.run.start = G.level + 1;
+  }
+  function startGame(mode, force) {
     if (mode === 'review' && !dueCount()) return;
-    const f0 = openLands() ? Q.floorSel : 0, key = DUNGEON[f0];
+    const f0 = force !== undefined ? force : openLands() ? Q.floorSel : 0, key = DUNGEON[f0];
     Q.on = true; Q.mode = mode; Q.run = newRun(); Q.run.start = f0; Q.wantLevel = f0; LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
     UI.setManual(true); UI.titleT = 0; hide(); sfx('horn', CAM.x, CAM.z, .8);
-    if (f0 === 0 && G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) freshBattle();
-    else { Q.want = landIdx(key); if (newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; } }
+    if (f0 === 0 && G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) { freshBattle(); applyEndless(); }
+    else { Q.want = landIdx(key); if (newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; applyEndless(); } }
     if (mode === 'review') Q.toast = '<b>' + esc(L('錯題特訓', 'Review run')) + '</b><span>' + esc(L('先出你答錯過的 ' + dueCount() + ' 題，清完後轉回一般題目。', 'Your ' + dueCount() + ' missed questions come first, then the usual mix.')) + '</span>';
   }
   function lobbyTick() {}
@@ -7853,7 +7941,7 @@ const QZ = (() => {
         li(L('目標與成就', 'Targets and achievements'), L('弓箭塔、炮台等單體攻擊的塔，可在塔的選單（或按 T）切換目標：最前面、最強、最弱或最近的怪物。大廳的「成就」記錄你的里程碑。', 'Towers that shoot one monster at a time can switch target in their menu (or with T): first, strongest, weakest or nearest. The lobby Achievements page records your milestones.')) +
         li(L('排行榜', 'Leaderboard'), L('登記一個暱稱和 PIN，每局的最深層數、答對題數和最長連對就會上排行榜。換電腦時用同一名字和 PIN 登入。', 'Register a nickname and PIN and each run counts on the leaderboard: deepest floor, right answers and best streak. Sign in with the same name and PIN on another computer.')) +
         li(L('圖鑑', 'Codex'), L('遇見的怪物和建造過的塔會記入圖鑑，未遇見的會一直鎖著。', 'Monsters you meet and towers you build go into the codex. The rest stay locked.')) +
-        li(L('新塔', 'New towers'), OPEN_ALL ? L('測試期間全部 ' + ALL_KINDS.length + ' 座塔已經開放，可在「出戰塔」或畫面下方的快捷列自由選擇 6 座。', 'While testing, all ' + ALL_KINDS.length + ' towers are open: pick any 6 under Towers or on the quick bar.') : L('累計答對越多，解鎖越多新塔（首座在 10 題）。', 'More right answers unlock more towers (the first at 10).')) +
+        li(L('新塔', 'New towers'), OPEN_ALL ? L('測試期間全部 ' + ALL_KINDS.length + ' 座塔已經開放，可在「出戰塔」或快捷列選 6 座。', 'While testing, all ' + ALL_KINDS.length + ' towers are open: pick any 6 under Towers or on the quick bar.') : L('累計答對越多，解鎖越多新塔（首座在 10 題）。', 'More right answers unlock more towers (the first at 10).')) +
         '</ol><div class="lb-keys">' + [['1–6', L('建塔', 'build')], ['U', L('升級／絕技', 'upgrade/ultimate')], ['B', L('首領弱點', 'boss weak point')], ['R', L('修理', 'repair')], ['T', L('目標', 'target')], ['X', L('出售', 'sell')], [L('空白鍵', 'Space'), L('提早召喚', 'call early')], ['Q', L('面板', 'panel')], ['P', L('暫停', 'pause')], ['Tab', L('加速', 'speed')], ['M', L('靜音', 'mute')]].map(([k, v]) => '<span><kbd>' + esc(k) + '</kbd>' + esc(v) + '</span>').join('') + '</div>' +
         '<p class="lb-note">' + L('老師：網址加上 <code>#topics=D,EC</code> 預設課題，<code>#unlock=all</code> 開放全部塔，<code>#lang=en</code> 轉英文。', 'Teachers: add <code>#topics=D,EC</code> to the address to set topics, <code>#unlock=all</code> to open every tower, <code>#lang=en</code> for English.') + '</p>';
     }
@@ -7866,7 +7954,7 @@ const QZ = (() => {
   // ---- Player names and the leaderboard (network side in 73-board.js) ----
   function syncName() { const n = LB.player ? LB.player.name : ''; if (S.name !== n) { S.name = n; save(); } }
   function reportRun(now) {
-    if (!LB.player || !Q.run || Q.run.start || DEV.on) return;
+    if (!LB.player || !Q.run || Q.run.start || DEV.on || RUN.endless) return;
     LB.report({ floor: G.level + 1, wave: Math.max(1, waveNumber()), right: Q.run.right, asked: Q.run.asked, streak: Q.run.bestStreak }, now);
   }
   function loadBoard() {
@@ -7937,7 +8025,7 @@ const QZ = (() => {
     const nextT = OPEN_ALL ? null : Object.keys(UNLOCK).filter(k => S.right < UNLOCK[k]).sort((a, b) => UNLOCK[a] - UNLOCK[b])[0];
     const fi = Q.floorSel, fk = DUNGEON[fi], fopen = floorOpen(fi), fb = BIOMES[landIdx(fk)], ld = LAND[fk], en = S.lang === 'en', b1 = BIOMES[landIdx(DUNGEON[0])];
     const deep = Math.max(1, S.bestFloor), boss = fb.boss[0], bossKnown = CODEX.has('m:' + boss), [cxN, cxAll] = CODEX.count();
-    const item = (act, label, sub, o = {}) => '<button type="button" class="lb-item' + (o.cls || '') + '" data-act="' + act + '"' + (o.tab ? ' data-tab="' + o.tab + '" aria-expanded="' + (Q.drawer === o.tab) + '"' : '') + (o.dis ? ' disabled' : '') + (o.af ? ' autofocus' : '') + '><span class="lb-arrow" aria-hidden="true"></span><span class="lb-il"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (o.badge ? '<span class="lb-pill">' + o.badge + '</span>' : '') + '</button>';
+    const item = (act, label, sub, o = {}) => '<button type="button" class="lb-item' + (o.cls || '') + '" data-act="' + act + '"' + (o.page ? ' data-page="' + o.page + '"' : '') + (o.tab ? ' data-tab="' + o.tab + '" aria-expanded="' + (Q.drawer === o.tab) + '"' : '') + (o.dis ? ' disabled' : '') + (o.af ? ' autofocus' : '') + '><span class="lb-arrow" aria-hidden="true"></span><span class="lb-il"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (o.badge ? '<span class="lb-pill">' + o.badge + '</span>' : '') + '</button>';
     let h = (LOBBY_REEL ? '<div class="lb-bg" aria-hidden="true"><i class="lb-reel-slot"></i></div>' : '') + '<div class="lb-shade" aria-hidden="true"></div><div class="lb-embers" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>';
     h += '<div class="lb-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'EN']].map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
     h += '<div class="lb-col"><header class="lb-logo"><h1 class="lb-h1"><span class="sr">' + L('燼守 Cinderwatch', 'Cinderwatch 燼守') + '</span><canvas class="lb-big" aria-hidden="true"></canvas><canvas class="lb-small" aria-hidden="true"></canvas></h1><p class="lb-tag">' + L('HKDSE ICT 問答守城 · 答對一題，守住一座塔', 'HKDSE ICT quiz defence: one right answer, one more tower') + '</p>';
@@ -7948,7 +8036,12 @@ const QZ = (() => {
     if (nextT) ph += '<p class="lb-next"><canvas data-icon="' + TOWER[nextT].icon + '" width="26" height="26" aria-hidden="true"></canvas><span>' + esc(L('下一座新塔：' + TNAME[nextT][0], 'Next tower: ' + TOWER[nextT].name)) + '</span><b>' + esc(L('還差 ' + (UNLOCK[nextT] - S.right) + ' 題', (UNLOCK[nextT] - S.right) + ' to go')) + '</b></p>';
     ph += '</section>'; h += '<nav class="lb-menu" aria-label="' + L('主選單', 'Main menu') + '">';
     { const f0 = openLands() ? fi : 0, bf = openLands() ? fb : b1; h += item('play', L('開始守城', 'Start defending'), L('由第 ' + (f0 + 1) + ' 層 · ' + landName(bf) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor ' + (f0 + 1) + ', ' + landName(bf) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' }); }
-    h += item('tab', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember(), BEACON.ember() + ' embers'), { tab: 'beacon' });
+    { const qr = QUEST.ready(), ql = QUEST.roll().list, qd = ql.filter(q => q.n >= q.goal).length; h += item('page', L('每日任務', 'Daily quests'), qr ? L(qr + ' 個獎勵可以領取！', qr + ' reward' + (qr > 1 ? 's' : '') + ' to claim!') : L('今日完成 ' + qd + ' / 3', qd + ' of 3 done today'), { page: 'quests', cls: qr ? ' lb-hot' : '' }); }
+    h += item('endless', L('無盡試煉', 'Endless trial'), L('最佳：第 ' + (META.D.bestEndless || 0) + ' 波 · 素材掉落 ×2 · 由地城征途選的樓層出發', 'Best: wave ' + (META.D.bestEndless || 0) + ' · materials ×2 · starts on the floor picked below'));
+    h += item('page', L('山神祈願', 'Mountain shrine'), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
+    h += item('page', L('工坊', 'Workshop'), L('用素材強化每一種塔', 'Upgrade each kind of tower with materials'), { page: 'workshop' });
+    h += item('page', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember() + ' · 屬性、神器、技能', BEACON.ember() + ' embers · element, artifacts, skills'), { page: 'beacon' });
+    if (DEV.on) h += item('page', L('地圖一覽（開發者）', 'All maps (dev)'), L('每一個地圖都可以直接試玩', 'Play any map'), { page: 'maps' });
     h += item('review', L('錯題特訓', 'Review run'), due ? L('先出答錯過的題目', 'Missed questions first') : L('未有答錯的題目', 'No missed questions yet'), { dis: !due, badge: due || '' });
     h += item('tab', L('圖鑑', 'Codex'), L('已發現 ' + cxN + ' / ' + cxAll, cxN + ' of ' + cxAll + ' found'), { tab: 'codex' });
     { const [ga, gb] = ACH.count(); h += item('tab', L('成就', 'Achievements'), L('已獲得 ' + ga + ' / ' + gb, ga + ' of ' + gb + ' earned'), { tab: 'ach' }); }
@@ -8007,7 +8100,7 @@ const QZ = (() => {
   }
 
   return {
-    init, ask, update, blocking, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), reelLive: () => Q.view === 'lobby' && !!Q.reel && Q.reel.on && !Q.reel.err && Q.reel.v.readyState >= 2, landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
+    init, ask, update, blocking, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), refreshLobby: () => { if (Q.view === 'lobby') renderLobby(); }, landScene: (cv, k) => landScene(cv, k), startAt: i => { Q.floorSel = i; startGame('normal'); }, demoAt: k => { Q.on = false; UI.setManual(false); hide(); Q.want = landIdx(k); if (newCampaign(Q.want)) Q.want = null; }, reelLive: () => Q.view === 'lobby' && !!Q.reel && Q.reel.on && !Q.reel.err && Q.reel.v.readyState >= 2, landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
     get on() { return Q.on; }, get run() { return Q.run; }, size: BANK.length,
     tower: (kind, i) => TNAME[kind] ? TNAME[kind][i] : kind,
     // Language helpers for the canvas HUD and banners (the DOM cards use L directly).
@@ -8173,7 +8266,7 @@ const ACH = (() => {
   function check() {
     if (!QZ.on) return;
     let any = false;
-    for (const a of LIST) { if (D.got[a[0]]) continue; let ok = false; try { ok = a[6](); } catch (e) {} if (ok) { D.got[a[0]] = Date.now(); fresh.push(a); any = true; } }
+    for (const a of LIST) { if (D.got[a[0]]) continue; let ok = false; try { ok = a[6](); } catch (e) {} if (ok) { D.got[a[0]] = Date.now(); fresh.push(a); any = true; giveCharm(1); } }
     if (any) save();
   }
   // Event counters. `max` keeps the best single value instead of a running total.
@@ -8215,6 +8308,7 @@ const isCold = m => m.frostT > 0 || mkOn(m, 'ice');
 const isHot = m => m.burnT > 0 || mkOn(m, 'fire');
 const near = (m, r, n) => { const out = []; for (const o of G.mons) { if (o === m || o.dead || o.hp <= 0 || o.under || !o.vis) continue; const d = dist2(o.x, o.z, m.x, m.z); if (d < r * r) out.push([d, o]); } out.sort((a, b) => a[0] - b[0]); return out.slice(0, n).map(a => a[1]); };
 function rxShow(m, k) {
+  QUEST.add('react');
   const R = REACT[k]; RX.n++; ACH.add('react');
   if (G.t - RX.textT > .3) { RX.textT = G.t; UI.floatText(m.x, m.y + m.hitH + .9, m.z, QZ.L(R.zh, R.en) + '!', R.col, 0, 0); }
   fxSparks(m.x, m.y + m.hitH, m.z, 10, 4.5, R.rgb[0], R.rgb[1], R.rgb[2], { size: .07, grav: 4 });
@@ -8278,7 +8372,7 @@ function fireUlt(t) {
   if (!ultReady(t) || G.phase !== 'play') return false;
   const k = ultKey(t), P = ultPower(), top = towerTop(t), foes = ultTargets(t, 1.3);
   if (ULT_NEEDS_FOES[k] && !foes.length) return false;
-  t.ultT = ULT_CD; ACH.add('ult');
+  t.ultT = ULT_CD * (artOn('astro') ? .8 : 1); ACH.add('ult');
   const col = { fire: [2.8, 1, .3], shock: [.7, 1.3, 2.8], ice: [1, 1.9, 2.8], steel: [2.2, 2, 1.6], light: [2.8, 2.5, 1.2], wind: [1.2, 2.4, 1.6], poison: [1, 2.4, .4], guard: [2.4, 2, 1], banner: [2.8, 1.2, .5], alchemy: [2.8, 2.2, .6] }[k];
   fxPillar(t.x, t.y, t.z, col, top + 6, .9, 1.2); fxRing(t.x, t.y + .05, t.z, towerRange(t.kind, t.lvl) * 1.3, col, .8, .6); lightFlash(t.x, t.y + top, t.z, 0xfff0c0, 900, .5, 24);
   UI.floatText(t.x, t.y + top + 1.2, t.z, ultName(t) + '!', '#ffe68a', 0, 1); FX.shake = Math.min(1, FX.shake + .35); sfx('horn', t.x, t.z, .7, .6);
@@ -9269,7 +9363,7 @@ function devInit() {
     '<h4>Spawn</h4><select id="dv-mon">' + opt(bosses.concat(mons)) + '</select><input id="dv-n" type="number" min="1" max="40" value="3" style="width:42px">' + b('spawn', 'Spawn') + '<br>' + b('thief', 'Gold thief') + b('elite', 'Elite') +
     '<h4>Weather / hazard</h4><select id="dv-wx">' + opt(wx) + '</select>' + b('wx', 'Set') + b('hazard', 'Hazard now') +
     '<h4>Towers</h4>' + b('buildall', 'Build every kind') + b('max', 'Max all') + b('ult', 'Ultimates ready') + b('repair', 'Repair all') + b('sellall', 'Sell all') +
-    '<h4>Boss / misc</h4>' + b('expose', 'Expose boss') + b('react', 'Reaction test') + b('tut', 'Replay tutorial') + b('lobby', 'Lobby') + b('ember', '+100 ember') + b('mats', '+3 materials') + b('intro', 'Replay intro cards') + b('nova', 'Nova ready') +
+    '<h4>Boss / misc</h4>' + b('expose', 'Expose boss') + b('react', 'Reaction test') + b('tut', 'Replay tutorial') + b('lobby', 'Lobby') + b('ember', '+100 ember') + b('mats', '+3 materials, +10 charms') + b('intro', 'Replay intro cards') + b('nova', 'Nova ready') +
     '</div>';
   document.body.appendChild(el);
   for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'dblclick', 'contextmenu', 'keydown']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
@@ -9317,7 +9411,7 @@ function devAct(d) {
   else if (d === 'tut') TUT.reset();
   else if (d === 'lobby') QZ.openLobby();
   else if (d === 'ember') BEACON.give(100);
-  else if (d === 'mats') { for (const k of MAT_KEYS) G.mats[k] += 3; }
+  else if (d === 'mats') { for (const k of MAT_KEYS) G.mats[k] += 3; META.D.charms += 10; metaSave(); }
   else if (d === 'intro') INTRO.reset();
   else if (d === 'nova') NOVA.cd = 0;
 }
@@ -9640,6 +9734,7 @@ const novaCD = () => 60 - 6 * BEACON.lv('nova');
 let _bcT = 0;
 function beaconTick(dt) {
   const B = G.B; if (!B || G.phase !== 'play') return;
+  if (LT.beacon && LT.beaconHex !== META.D.elem) { LT.beaconHex = META.D.elem; LT.beacon.color.setHex(BELEM[META.D.elem][6]); }
   if (NOVA.cd > 0) NOVA.cd -= dt;
   _bcT -= dt; if (_bcT > 0) return;
   const b = B.beacon, r = 9, lvl = BEACON.lv('bolt');
@@ -9647,8 +9742,13 @@ function beaconTick(dt) {
   if (!best) { _bcT = .3; return; }
   _bcT = Math.max(1.2, 3 - .3 * lvl);
   const top = [b.x, b.y + 4.2, b.z], to = [best.x, best.y + best.hitH, best.z], dmg = 22 * (1 + .6 * lvl) * (1 + .27 * G.level);
-  fxBolt(top, to, .3, [2.8, 1.2, .3], .12); fxSparks(to[0], to[1], to[2], 8, 3, 2.8, 1.4, .4, { size: .06, grav: 5 }); lightFlash(top[0], top[1], top[2], 0xffa040, 500, .15, 14);
-  hitMonster(best, dmg, 'fire', 0, 0, null); sfx('ignite', b.x, b.z, .35, .8);
+  // The beacon's element (烽火育成 page): fire burns, ice slows, thunder chains, light pierces a line.
+  const e = META.D.elem, E = BELEM[e] || BELEM.fire, col = E[5];
+  fxBolt(top, to, .3, col, e === 'light' ? .2 : .12); fxSparks(to[0], to[1], to[2], 10, 3, col[0], col[1], col[2], { size: .06, grav: 5 }); lightFlash(top[0], top[1], top[2], E[6], 600, .15, 14);
+  if (e === 'fire') { hitMonster(best, dmg, 'fire', 0, 0, null); if (!best.dead && best.elite !== 'warded') { best.burnT = 3; best.burnD = Math.max(best.burnD || 0, dmg * .25); } sfx('ignite', b.x, b.z, .35, .8); }
+  else if (e === 'ice') { hitMonster(best, dmg * .85, 'cold', 0, 0, null); if (!best.dead) { slowMonster(best, .5, 2.5); best.frostT = Math.max(best.frostT || 0, 2.5); } sfx('crumble', b.x, b.z, .3, .9); }
+  else if (e === 'thunder') { let cur = best, hit = [best]; hitMonster(best, dmg * .9, 'bolt', 0, 0, null); for (let j = 0; j < 2; j++) { let nb = null, nd = 16; for (const m of G.mons) { if (m.dead || hit.includes(m) || m.dark || m.tun || m.under) continue; const d2 = dist2(m.x, m.z, cur.x, cur.z); if (d2 < nd) { nd = d2; nb = m; } } if (!nb) break; fxBolt([cur.x, cur.y + cur.hitH, cur.z], [nb.x, nb.y + nb.hitH, nb.z], .25, col, .08); hitMonster(nb, dmg * .6, 'bolt', 0, 0, null); hit.push(nb); cur = nb; } sfx('zap', b.x, b.z, .5, .7); }
+  else { const dx = best.x - b.x, dz = best.z - b.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; for (const m of G.mons) { if (m.dead || m.dark || m.tun || m.under) continue; const ax = m.x - b.x, az = m.z - b.z, along = ax * ux + az * uz, off = Math.abs(ax * uz - az * ux); if (along > 0 && along < r + 3 && off < .9) hitMonster(m, dmg * (m.def.boss ? 1.5 : 1), 'bolt', 0, 0, null); } fxBolt(top, [b.x + ux * (r + 3), best.y + best.hitH, b.z + uz * (r + 3)], .35, col, .22); sfx('charge', b.x, b.z, .4, 1); }
 }
 function fireNova() {
   if (BEACON.lv('nova') < 1 || NOVA.cd > 0 || G.phase !== 'play') return false;
@@ -9748,6 +9848,7 @@ function machineReady(q) {
   return false;
 }
 function runMachine(q) {
+  QUEST.add('mach');
   const top = q.y + q.top;
   if (q.kind === 'lamp') { q.lit = LAMP_T; fxPillar(q.wx, q.y, q.wz, [2.6, 2, .8], 6, .7, .8); fxRing(q.wx, q.y + .05, q.wz, LAMP_R, [2.6, 2, .8], .8, .5); sfx('ignite', q.wx, q.wz, .8, .7); ACH.add('lamp'); }
   else if (q.kind === 'pump') { const was = q.flood > 0 || q.warn > 0; q.flood = 0; q.warn = 0; q.dry = 60; q.spin = 3; sfx('splash', q.wx, q.wz, 1, .3); if (was) UI.banner(QZ.L('洪水排走了', 'The flood drains away'), 2, false); ACH.add('pump'); }
@@ -9889,9 +9990,10 @@ function matNeed(kind, lvl) {
   return n;
 }
 const matOK = n => Object.keys(n).every(k => (G.mats[k] || 0) >= n[k]);
-const matPay = n => { for (const k in n) G.mats[k] -= n[k]; };
+const matPay = n => { for (const k in n) G.mats[k] -= n[k]; metaSave(); };
 const matText = n => Object.keys(n).map(k => QZ.L(MATS[k].zh, MATS[k].en) + ' ×' + n[k]).join(QZ.L('、', ', '));
-function matsReset() { G.mats = { ore: 0, crystal: 0, core: 0 }; for (const p of G.pickups) R.scene.remove(p.mesh); G.pickups.length = 0; }
+// Materials are kept between runs (META in 89p-meta.js); a new run only clears the pick-ups on the ground.
+function matsReset() { for (const p of G.pickups) R.scene.remove(p.mesh); G.pickups.length = 0; }
 let _gemGeo = null;
 function dropMat(kind, x, y, z) {
   if (!_gemGeo) { const S = new Soup(); S.add(gOct(), { s: [.22, .34, .22], c: [1, 1, 1], jit: 0 }); _gemGeo = S.build(); }
@@ -9905,12 +10007,14 @@ function matDrops(m) {
   if (!G.B || G.phase === 'defeat') return;
   const d = m.def, at = (k, i) => dropMat(k, m.x + rr(-.6, .6) * (i ? 1 : .3), m.y, m.z + rr(-.6, .6) * (i ? 1 : .3));
   if (d.boss) { at('core', 0); at('crystal', 1); if (rnd() < .5) at('ore', 2); return; }
-  if (m.elite) { if (rnd() < .08) at('crystal', 0); if (rnd() < .07) at('ore', 1); return; }
-  if ((d.cat === 'armor' || d.hp >= 150) && rnd() < .1) at('ore', 0);
+  const x2 = RUN.endless ? 2 : 1;
+  if (m.elite) { if (rnd() < .08 * x2) at('crystal', 0); if (rnd() < .07 * x2) at('ore', 1); return; }
+  if ((d.cat === 'armor' || d.hp >= 150) && rnd() < .1 * x2) at('ore', 0);
 }
 function pickUp(p) {
+  QUEST.add('mats');
   const i = G.pickups.indexOf(p); if (i < 0) return; G.pickups.splice(i, 1); R.scene.remove(p.mesh);
-  G.mats[p.kind] = (G.mats[p.kind] || 0) + 1; ACH.add('mats');
+  G.mats[p.kind] = (G.mats[p.kind] || 0) + 1; metaSave(); ACH.add('mats');
   const c = MATS[p.kind].col; fxSpiral(p.x, p.y, p.z, 14, .5, c, 2); sfx('coin', p.x, p.z, .9, 1.2);
   UI.floatText(p.x, p.y + 1.6, p.z, '+1 ' + QZ.L(MATS[p.kind].zh, MATS[p.kind].en), '#d8f0ff', 0, 0);
 }
@@ -9923,6 +10027,384 @@ function matsTick(dt) {
     const c = MATS[p.kind].col; FX.add.push(p.x, p.mesh.position.y, p.z, 1.1, 1.1, 0, 0, c[0] * .6, c[1] * .6, c[2] * .6, .6, 2, 0, 0, 0);
     if (!QZ.on && !UI.playerActive()) { p.auto -= dt; if (p.auto <= 0) pickUp(p); }
   }
+}
+
+
+// Round 18: progress that lasts between runs (META, saved on this device).
+//  - Materials are kept between runs, so players farm them (刷素材) on any floor.
+//  - 工坊 Workshop: three small upgrades per tower kind (power, reach and one of its own, e.g. the
+//    guard post's footmen get forged blades), paid with materials.
+//  - 山神祈願 Lucky draw: 祈願符 (charms) draw new towers, stars for towers already owned, artifacts,
+//    materials or embers. Charms come from bosses, every 20 right answers, achievements and a daily gift.
+//  - Artifacts: the castle equips up to three, and their buffs last the whole battle.
+//  - The beacon's attack element: fire (burns), ice (slows), thunder (chains) or light (pierces).
+const META = (() => {
+  const KEY = 'cinderwatch.meta.v1';
+  const D = { mats: { ore: 0, crystal: 0, core: 0 }, charms: 3, owned: ['archer', 'bombard', 'spire', 'guard', 'frost', 'ballista'], stars: {}, perks: {}, arts: [], equip: [], elem: 'fire', elems: ['fire'], day: '', streak: 0, draws: 0, pity: 0 };
+  try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) for (const k in D) if (j[k] !== undefined) D[k] = j[k]; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+  return { D, save };
+})();
+const metaSave = () => META.save();
+G.mats = META.D.mats;
+
+// ---- Daily gift ----
+function dailyGift() {
+  const D = META.D, today = new Date().toISOString().slice(0, 10); if (D.day === today) return 0;
+  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); D.streak = D.day === y ? Math.min(7, D.streak + 1) : 1; D.day = today;
+  const n = 1 + (D.streak >= 3 ? 1 : 0) + (D.streak >= 7 ? 1 : 0); D.charms += n; metaSave(); return n;
+}
+const giveCharm = (n, why) => { META.D.charms += n; metaSave(); if (why && G.B) UI.floatText(G.B.beacon.x, G.B.beacon.y + 4, G.B.beacon.z, '+' + n + QZ.L(' 祈願符', ' charm'), '#ffb8e0', 0, 1); };
+
+// ---- Workshop perks ----
+// Each tower kind: [power, reach, own]. own = [zh, en, apply(def, lv)] edits a copy of the base stats.
+const PERK_MAX = 5, PERK_COST = [{ ore: 1 }, { ore: 2 }, { ore: 2, crystal: 1 }, { ore: 3, crystal: 2 }, { crystal: 3, core: 1 }];
+const BASE_T = {};
+const mulA = (a, f) => a.map(v => v * f), addA = (a, d, int) => a.map(v => (int ? Math.round(v + d) : +(v + d).toFixed(3)));
+const PERK_OWN = {
+  archer: ['連珠箭', 'Quick nock', '攻速 +4%／級', '+4% attack speed a level', (d, l) => { d.rate = mulA(d.rate, 1 - .04 * l); }],
+  guard: ['鍛劍', 'Forged blades', '步兵生命及傷害 +8%／級', 'Footmen +8% health and damage a level', (d, l) => { d.hp = mulA(d.hp, 1 + .08 * l).map(Math.round); d.dmg = mulA(d.dmg, 1 + .08 * l); }],
+  bombard: ['火藥', 'Black powder', '爆炸範圍 +0.12／級', '+0.12 blast radius a level', (d, l) => { d.splash = addA(d.splash, .12 * l); }],
+  spire: ['導雷', 'Conductor', '連鎖 +1（第 2、4 級）', '+1 chain at levels 2 and 4', (d, l) => { d.jumps = addA(d.jumps, Math.floor(l / 2), true); }],
+  frost: ['玄冰', 'Deep ice', '減速 +3%／級', '+3% slow a level', (d, l) => { d.slow = addA(d.slow, .03 * l); }],
+  ballista: ['破甲', 'Piercer', '貫穿 +1／級', '+1 pierce a level', (d, l) => { d.pierce = addA(d.pierce, l, true); }],
+  altar: ['烈焰', 'Wildfire', '攻速 +5%／級', '+5% attack speed a level', (d, l) => { d.rate = mulA(d.rate, 1 - .05 * l); }],
+  banner: ['軍威', 'Rally', '光環 +2%／級', '+2% aura a level', (d, l) => { d.aura = addA(d.aura, .02 * l); }],
+  marksman: ['鷹眼', 'Hawkeye', '攻速 +4%／級', '+4% attack speed a level', (d, l) => { d.rate = mulA(d.rate, 1 - .04 * l); }],
+  bell: ['洪鐘', 'Great bell', '暈眩 +0.08 秒／級', '+0.08 s stun a level', (d, l) => { d.stun = addA(d.stun, .08 * l); }],
+  cauldron: ['劇毒', 'Venom', '毒池 +0.1／級', '+0.1 pool size a level', (d, l) => { d.pool = addA(d.pool, .1 * l); }],
+  prism: ['聚光', 'Focus', '升溫 +0.3／級', '+0.3 ramp a level', (d, l) => { d.ramp = addA(d.ramp, .3 * l); }],
+  gale: ['颶風', 'Hurricane', '吹退 +0.25／級', '+0.25 push a level', (d, l) => { d.push = addA(d.push, .25 * l); }],
+  repeater: ['連弩', 'Rapid fire', '攻速 +3%／級', '+3% attack speed a level', (d, l) => { d.rate = mulA(d.rate, 1 - .03 * l); }],
+  glaive: ['迴旋', 'Spin', '攻速 +4%／級', '+4% attack speed a level', (d, l) => { d.rate = mulA(d.rate, 1 - .04 * l); }],
+  sapper: ['雷管', 'Detonator', '地雷 +1（第 3、5 級）', '+1 mine at levels 3 and 5', (d, l) => { d.mines = addA(d.mines, l >= 5 ? 2 : l >= 3 ? 1 : 0, true); }],
+  meteor: ['星落', 'Starfall', '隕石範圍 +0.15／級', '+0.15 meteor radius a level', (d, l) => { d.radius = addA(d.radius, .15 * l); }],
+  alchemy: ['點金', 'Gilding', '金幣 +8%／級', '+8% gold a level', (d, l) => { d.gold = mulA(d.gold, 1 + .08 * l).map(Math.round); }],
+};
+const perkLv = (k, i) => ((META.D.perks[k] || [])[i] || 0);
+function perkSnapshot() { for (const k of ALL_KINDS) { const d = TOWER[k], b = BASE_T[k] = {}; for (const s in d) if (Array.isArray(d[s]) && typeof d[s][0] === 'number') b[s] = d[s].slice(); } }
+function applyPerks() {
+  for (const k of ALL_KINDS) {
+    const d = TOWER[k], b = BASE_T[k]; if (!b) continue;
+    for (const s in b) d[s] = b[s].slice();
+    const own = PERK_OWN[k], l = perkLv(k, 2); if (own && l) own[4](d, l);
+  }
+}
+function buyPerk(k, i) {
+  const l = perkLv(k, i); if (l >= PERK_MAX || !META.D.owned.includes(k)) return false;
+  const c = PERK_COST[l]; if (!matOK(c)) return false;
+  matPay(c); (META.D.perks[k] = META.D.perks[k] || [0, 0, 0])[i] = l + 1; metaSave(); applyPerks(); recalcMods(); ACH.add('perk'); return true;
+}
+
+// ---- Artifacts ----
+const ARTS = {
+  heart: ['R', 'flame', '烽火之心', 'Beacon heart', '烽火生命 +3', '+3 beacon lives'],
+  drum: ['R', 'banner', '戰鼓', 'War drum', '所有塔攻速 +6%', 'All towers +6% attack speed'],
+  toad: ['R', 'coin', '金蟾', 'Golden toad', '擊殺金幣 +12%', '+12% gold from kills'],
+  jade: ['R', 'frost', '寒玉', 'Cold jade', '減速效果 +15%', 'Slows are 15% stronger'],
+  feather: ['SR', 'altar', '火羽', 'Fire feather', '火系塔傷害 +12%', 'Fire towers +12% damage'],
+  thunder: ['SR', 'spire', '雷符', 'Thunder seal', '電系塔傷害 +12%', 'Shock towers +12% damage'],
+  eye: ['SR', 'marksman', '鷹眼石', 'Hawk stone', '所有塔射程 +6%', 'All towers +6% range'],
+  book: ['SR', 'star', '智慧之書', 'Book of wisdom', '答對的金幣獎勵 +30%', '+30% gold for right answers'],
+  shield: ['SSR', 'helm', '護城盾', 'Wall shield', '每波擋下第一隻衝到烽火的怪物', 'Blocks the first monster to reach the beacon each wave'],
+  astro: ['SSR', 'meteor', '星盤', 'Star dial', '絕技冷卻 -20%', 'Ultimates recharge 20% faster'],
+};
+const artOn = id => META.D.equip.includes(id);
+function equipArt(id) {
+  const E = META.D.equip, i = E.indexOf(id);
+  if (i >= 0) E.splice(i, 1); else if (META.D.arts.includes(id) && E.length < 3) E.push(id); else return false;
+  metaSave(); return true;
+}
+// Folded into MOD by recalcMods (63-mods.js), together with workshop power/reach and tower stars.
+function metaMods(M) {
+  for (const k of ALL_KINDS) { M.kdmg[k] = (M.kdmg[k] || 1) * (1 + .05 * perkLv(k, 0)) * (1 + .03 * (META.D.stars[k] || 0)); M.krange[k] = (M.krange[k] || 1) * (1 + .03 * perkLv(k, 1)); }
+  if (artOn('drum')) M.rate /= 1.06; if (artOn('toad')) M.gold *= 1.12; if (artOn('eye')) M.range *= 1.06;
+  for (const k of ALL_KINDS) { if (artOn('feather') && ELEM[k] === 'fire') M.kdmg[k] *= 1.12; if (artOn('thunder') && ELEM[k] === 'shock') M.kdmg[k] *= 1.12; }
+}
+
+// ---- Lucky draw ----
+const DRAW_T = { R: ['altar', 'cauldron', 'gale', 'bell', 'banner', 'sapper', 'repeater'], SR: ['marksman', 'prism', 'glaive'], SSR: ['meteor', 'alchemy'] };
+const RAR_COL = { N: '#c8c0b0', R: '#7fc8ff', SR: '#d890ff', SSR: '#ffd75a' };
+function drawOnce() {
+  const D = META.D; if (D.charms < 1) return null;
+  D.charms--; D.draws++; D.pity++;
+  let r = Math.random(), out;
+  const pickT = tier => { const list = DRAW_T[tier]; return list[Math.floor(Math.random() * list.length)]; };
+  const pity = D.pity >= 10;
+  if (pity || r < .04) out = { type: 'tower', rar: r < .015 && !pity ? 'SSR' : (pity && Math.random() < .25 ? 'SSR' : 'SR') };
+  else if (r < .08) out = { type: 'art', rar: 'SR' };
+  else if (r < .1) out = { type: 'art', rar: 'SSR' };
+  else if (r < .32) out = { type: 'tower', rar: 'R' };
+  else if (r < .45) out = { type: 'art', rar: 'R' };
+  else if (r < .82) out = { type: 'mat', rar: 'N' };
+  else out = { type: 'ember', rar: 'N' };
+  if (out.rar === 'SR' || out.rar === 'SSR') D.pity = 0;
+  if (out.type === 'tower') {
+    if (out.rar === 'SR' && out.type === 'tower' && Math.random() < .3) out.rar = 'SR';
+    const k = pickT(out.rar); out.kind = k;
+    if (!D.owned.includes(k)) { D.owned.push(k); out.isNew = true; }
+    else if ((D.stars[k] || 0) < 5) { D.stars[k] = (D.stars[k] || 0) + 1; out.star = D.stars[k]; }
+    else { D.mats.crystal++; out.extra = 'crystal'; }
+  } else if (out.type === 'art') {
+    const ids = Object.keys(ARTS).filter(a => ARTS[a][0] === out.rar), a = ids[Math.floor(Math.random() * ids.length)]; out.art = a;
+    if (!D.arts.includes(a)) { D.arts.push(a); out.isNew = true; } else { D.mats.ore += 2; out.extra = 'ore'; }
+  } else if (out.type === 'mat') {
+    const x = Math.random(); out.mat = x < .6 ? 'ore' : x < .9 ? 'crystal' : 'core'; out.n = out.mat === 'ore' ? 2 : 1; D.mats[out.mat] += out.n;
+  } else { out.n = 30; BEACON.give(30); }
+  metaSave(); ACH.add('draw'); return out;
+}
+
+// ---- Beacon element ----
+const BELEM = {
+  fire: ['烈焰', 'Fire', '火箭令怪物燃燒', 'Bolts set monsters on fire', 0, [2.8, 1.2, .3], 0xff8a3a],
+  ice: ['寒冰', 'Ice', '冰矢令怪物大幅減速', 'Shards slow monsters hard', 30, [1, 1.9, 2.8], 0x8fd0ff],
+  thunder: ['雷霆', 'Thunder', '雷擊連鎖三隻怪物', 'Lightning chains to three monsters', 40, [1.2, 1.4, 2.8], 0xa0a8ff],
+  light: ['聖光', 'Light', '光束貫穿一列，對首領傷害 +50%', 'A beam pierces a line; +50% against bosses', 60, [2.8, 2.5, 1.2], 0xfff0c0],
+};
+function unlockElem(e) { const D = META.D, c = BELEM[e][4]; if (D.elems.includes(e) || BEACON.ember() < c) return false; BEACON.give(-c); D.elems.push(e); D.elem = e; metaSave(); return true; }
+function setElem(e) { if (!META.D.elems.includes(e)) return false; META.D.elem = e; metaSave(); return true; }
+
+perkSnapshot(); applyPerks();
+
+
+// Round 18 pages, opened from the lobby: 山神祈願 (lucky draw), 工坊 (workshop), 烽火 (beacon growth,
+// element and artifacts) and, in dev mode, 地圖一覽 (every land, playable). Plain DOM over the lobby.
+const PAGES = (() => {
+  let el = null, cur = null, raf = 0;
+  const L = (a, b) => QZ.L(a, b), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const icon = (name, px = 26) => '<canvas class="pg-ic" data-icon="' + name + '" width="' + px + '" height="' + px + '" aria-hidden="true"></canvas>';
+  function paint(root) {
+    for (const cv of root.querySelectorAll('canvas[data-icon]')) {
+      const c = cv.getContext('2d'), n = cv.dataset.icon, [iw, ih] = PX.iconSize(n), k = Math.max(1, Math.floor(Math.min(cv.width / iw, cv.height / ih)));
+      c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height); PX.icon(c, n, Math.round((cv.width - iw * k) / 2), Math.round((cv.height - ih * k) / 2), k);
+    }
+  }
+  const bar = () => '<div class="pg-bar"><span>' + icon('star', 20) + '<b>' + META.D.charms + '</b> ' + L('祈願符', 'charms') + '</span><span>' + icon('flame', 20) + '<b>' + BEACON.ember() + '</b> ' + L('精華', 'embers') + '</span>' + MAT_KEYS.map(k => '<span>' + icon(MATS[k].icon, 20) + '<b>' + (G.mats[k] || 0) + '</b></span>').join('') + '</div>';
+  const costHTML = n => Object.keys(n).map(k => '<span class="pg-cost' + ((G.mats[k] || 0) >= n[k] ? '' : ' no') + '">' + icon(MATS[k].icon, 18) + '×' + n[k] + '</span>').join('');
+  const TITLE = { quests: ['每日任務', 'Daily quests'], draw: ['山神祈願', 'Mountain shrine'], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽（開發者）', 'All maps (dev)'] };
+  function open(name) {
+    cur = name; if (!el) { el = document.createElement('div'); el.id = 'cw-page'; document.body.appendChild(el); for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'dblclick', 'contextmenu']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true }); el.addEventListener('click', onClick); el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); close(); } e.stopPropagation(); }); }
+    el.hidden = false; el.className = 'pg-' + name; render(); sfx('uiClick', CAM.x, CAM.z, .8);
+  }
+  function close() { if (!el) return; el.hidden = true; cur = null; cancelAnimationFrame(raf); QZ.refreshLobby(); }
+  function render() {
+    let h = '<header class="pg-head"><button type="button" class="pg-back" data-a="close">← ' + L('返回', 'Back') + '</button><h2>' + esc(L(TITLE[cur][0], TITLE[cur][1])) + '</h2>' + bar() + '</header><div class="pg-body">';
+    h += cur === 'quests' ? questsHTML() : cur === 'draw' ? drawHTML() : cur === 'workshop' ? shopHTML() : cur === 'beacon' ? beaconPageHTML() : mapsHTML();
+    el.innerHTML = h + '</div>'; paint(el);
+    if (cur === 'draw') startShrine(); else if (cur === 'beacon') startBeaconArt(); else if (cur === 'maps') for (const cv of el.querySelectorAll('canvas[data-land]')) QZ.landScene(cv, cv.dataset.land);
+    const b = el.querySelector('.pg-back'); if (b) b.focus({ preventScroll: true });
+  }
+
+  // ---- 山神祈願 ----
+  let shop = { sel: null }, drawing = false, results = null;
+  function drawHTML() {
+    const D = META.D, n = D.charms;
+    let h = '<div class="dr-stage"><canvas class="dr-art" width="320" height="180" aria-hidden="true"></canvas><div class="dr-flash"></div>';
+    h += '<p class="dr-tip">' + esc(n ? L('點擊山神祈願', 'Tap the mountain god to draw') : L('祈願符不足', 'No charms left')) + '</p>';
+    if (results) h += '<div class="dr-cards">' + results.map((r, i) => cardHTML(r, i)).join('') + '</div>';
+    h += '</div><div class="dr-ui"><button type="button" class="pg-btn big" data-a="draw1"' + (n >= 1 ? '' : ' disabled') + '>' + esc(L('祈願 ×1', 'Draw ×1')) + ' <small>1 ' + esc(L('符', 'charm')) + '</small></button>';
+    h += '<button type="button" class="pg-btn big" data-a="draw5"' + (n >= 5 ? '' : ' disabled') + '>' + esc(L('祈願 ×5', 'Draw ×5')) + ' <small>5 ' + esc(L('符', 'charms')) + '</small></button>';
+    h += '<p class="dr-note">' + esc(L('再 ' + (10 - D.pity) + ' 次必出 SR 或以上 · 祈願符：打倒首領、每答對 20 題、成就、每日登入', 'SR or better within ' + (10 - D.pity) + ' draws · Charms: bosses, every 20 right answers, achievements, daily login')) + '</p></div>';
+    return h;
+  }
+  function cardHTML(r, i) {
+    let ic = 'star', name = '', tag = '';
+    if (r.type === 'tower') { ic = TOWER[r.kind].icon; name = QZ.tname(r.kind); tag = r.isNew ? L('新塔！', 'New tower!') : r.star ? '★' + r.star : L('+1 魔晶', '+1 crystal'); }
+    else if (r.type === 'art') { const A = ARTS[r.art]; ic = A[1]; name = L(A[2], A[3]); tag = r.isNew ? L('新神器！', 'New artifact!') : L('+2 精鐵', '+2 ore'); }
+    else if (r.type === 'mat') { ic = MATS[r.mat].icon; name = L(MATS[r.mat].zh, MATS[r.mat].en) + ' ×' + r.n; }
+    else { ic = 'flame'; name = L('烽火精華 ×30', 'Embers ×30'); }
+    return '<div class="dr-card r-' + r.rar + '" style="--d:' + (i * .35) + 's;--c:' + RAR_COL[r.rar] + '"><i>' + r.rar + '</i>' + icon(ic, 78) + '<b>' + esc(name) + '</b>' + (tag ? '<small>' + esc(tag) + '</small>' : '') + '</div>';
+  }
+  function doDraw(n) {
+    if (drawing || META.D.charms < n) { sfx('uiDeny', CAM.x, CAM.z, .6); return; }
+    drawing = true; results = null; const st = el.querySelector('.dr-stage'); el.querySelectorAll('.dr-cards').forEach(x => x.remove());
+    st.classList.remove('roar'); void st.offsetWidth; st.classList.add('roar'); shrine.eyes = 1;
+    sfx('roar', CAM.x, CAM.z, 1.2, .05); setTimeout(() => sfx('bossStep', CAM.x, CAM.z, 1, .3), 250); setTimeout(() => sfx('roar', CAM.x, CAM.z, .8, .3), 700); buzzPage([60, 40, 120]);
+    const out = []; for (let i = 0; i < n; i++) { const r = drawOnce(); if (r) out.push(r); }
+    const best = out.some(r => r.rar === 'SSR') ? 'SSR' : out.some(r => r.rar === 'SR') ? 'SR' : 'R';
+    setTimeout(() => { st.classList.add('beam'); st.style.setProperty('--beam', RAR_COL[best]); sfx('charge', CAM.x, CAM.z, 1, best === 'SSR' ? 1 : .6); }, 1300);
+    setTimeout(() => { results = out; drawing = false; render(); const s2 = el.querySelector('.dr-stage'); s2.classList.add('reveal'); sfx(best === 'SSR' ? 'horn' : 'coin', CAM.x, CAM.z, 1, 1); if (best === 'SSR') sfx('buildDone', CAM.x, CAM.z, 1, 1); }, 2200);
+  }
+  const buzzPage = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  // The shrine art: a mountain god with a carved face, painted small and scaled up (pixel look).
+  const shrine = { eyes: 0, t: 0 };
+  function startShrine() {
+    const cv = el.querySelector('.dr-art'); if (!cv) return; const c = cv.getContext('2d'), W = 320, H = 180;
+    let r = 7; const rnd2 = () => (r = (r * 16807) % 2147483647) / 2147483647, stars = Array.from({ length: 60 }, () => [rnd2() * W, rnd2() * 70, rnd2()]);
+    const rocks = []; while (rocks.length < 160) { const x = 160 + (rnd2() - .5) * 220, y = 20 + rnd2() * 150, half = (y - 18) * .95; if (Math.abs(x - 160) < half) rocks.push([x | 0, y | 0, rnd2()]); }
+    const pines = Array.from({ length: 34 }, (_, i) => [i * 10 + rnd2() * 6, 8 + rnd2() * 10]);
+    const ridge = (y0, amp, f, col, seed) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 4) c.lineTo(x, y0 - Math.abs(Math.sin(x * f + seed)) * amp - Math.sin(x * f * 2.3 + seed) * amp * .3); c.lineTo(W, H); c.fill(); };
+    const frame = () => {
+      if (cur !== 'draw' || el.hidden) return; shrine.t += 1 / 60; shrine.eyes = Math.max(0, shrine.eyes - .006); const t = shrine.t;
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120a24'); g.addColorStop(.55, '#3a1a3a'); g.addColorStop(1, '#a04a2a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      for (const [x, y, k] of stars) { c.fillStyle = 'rgba(255,240,220,' + (.3 + .5 * Math.abs(Math.sin(t * 1.5 + k * 9))) + ')'; c.fillRect(x | 0, y | 0, 1, 1); }
+      ridge(120, 30, .021, '#2a1630', 1); ridge(135, 22, .03, '#20122a', 4);
+      // The god: a great peak with a stern face.
+      const cx = 160, top = 18; c.fillStyle = '#3a2a3e'; c.beginPath(); c.moveTo(cx - 120, H); c.lineTo(cx - 40, 60); c.lineTo(cx - 12, top + 6); c.lineTo(cx, top); c.lineTo(cx + 14, top + 8); c.lineTo(cx + 44, 62); c.lineTo(cx + 125, H); c.fill();
+      c.fillStyle = '#4c3850'; c.beginPath(); c.moveTo(cx, top); c.lineTo(cx + 14, top + 8); c.lineTo(cx + 44, 62); c.lineTo(cx + 125, H); c.lineTo(cx + 10, H); c.fill();
+      for (const [px2, py2, k2] of rocks) { c.fillStyle = k2 > .5 ? 'rgba(20,12,26,.35)' : 'rgba(140,110,150,.18)'; c.fillRect(px2, py2, 2 + (k2 * 4 | 0), 1 + (k2 * 2 | 0)); }
+      c.fillStyle = 'rgba(255,170,90,' + (.05 + .25 * shrine.eyes) + ')'; c.beginPath(); c.moveTo(cx - 120, H); c.lineTo(cx, top); c.lineTo(cx + 125, H); c.fill();
+      c.fillStyle = '#e8e0f0'; c.beginPath(); c.moveTo(cx - 12, top + 6); c.lineTo(cx, top); c.lineTo(cx + 14, top + 8); c.lineTo(cx + 6, top + 14); c.lineTo(cx - 4, top + 11); c.fill();
+      c.fillStyle = '#20142a'; c.beginPath(); c.moveTo(cx - 40, 72); c.lineTo(cx - 6, 80); c.lineTo(cx - 8, 84); c.lineTo(cx - 40, 77); c.fill(); c.beginPath(); c.moveTo(cx + 40, 72); c.lineTo(cx + 6, 80); c.lineTo(cx + 8, 84); c.lineTo(cx + 40, 77); c.fill();
+      const eg = .55 + .45 * Math.sin(t * 2) * .3 + shrine.eyes * 1.5, ec = 'rgba(255,' + (200 - shrine.eyes * 80 | 0) + ',80,' + Math.min(1, .6 + shrine.eyes) + ')';
+      for (const sx of [-1, 1]) { c.fillStyle = 'rgba(255,150,60,' + (.15 + .35 * shrine.eyes) + ')'; c.beginPath(); c.ellipse(cx + sx * 22, 88, 14 + 10 * shrine.eyes, 7 + 5 * shrine.eyes, 0, 0, 7); c.fill(); c.fillStyle = ec; c.fillRect(cx + sx * 22 - 6, 86, 12, 4 + (eg > 1 ? 1 : 0)); c.fillStyle = '#fff6d0'; c.fillRect(cx + sx * 22 - 2, 87, 4, 2); }
+      c.fillStyle = '#2a1c30'; c.fillRect(cx - 3, 92, 6, 20); c.fillStyle = '#1a1020'; c.fillRect(cx - 22, 120, 44, 4); c.fillRect(cx - 18, 124, 36, 2);
+      // A beard of falling water and mist.
+      for (let i = 0; i < 14; i++) { const x = cx - 26 + i * 4, y = 128 + ((t * 30 + i * 13) % 30); c.fillStyle = 'rgba(200,220,255,' + (.25 + .2 * Math.sin(i + t * 4)) + ')'; c.fillRect(x, 126, 2, y - 126); }
+      for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(230,220,240,.12)'; const y = 120 + i * 12, x = ((t * (8 + i * 3) + i * 80) % (W + 120)) - 120; c.fillRect(x, y, 120, 5); }
+      c.fillStyle = '#f0e4c8'; c.beginPath(); c.arc(262, 34, 11, 0, 7); c.fill(); c.fillStyle = '#3a1a3a'; c.beginPath(); c.arc(266, 31, 10, 0, 7); c.fill();
+      for (const [px2, ph] of pines) { c.fillStyle = '#140c18'; c.beginPath(); c.moveTo(px2 - 4, H - 8); c.lineTo(px2, H - 8 - ph * 2); c.lineTo(px2 + 4, H - 8); c.fill(); c.fillRect(px2 - 1, H - 8, 2, 8); }
+      // Shrine gate and offering fires.
+      c.fillStyle = '#8a1e1e'; c.fillRect(cx - 40, 140, 5, 40); c.fillRect(cx + 35, 140, 5, 40); c.fillRect(cx - 48, 136, 96, 5); c.fillRect(cx - 44, 146, 88, 3);
+      for (const sx of [-1, 1]) { const fx = cx + sx * 62, fl = 4 + Math.sin(t * 12 + sx) * 1.5; c.fillStyle = '#5a4a40'; c.fillRect(fx - 3, 168, 6, 12); c.fillStyle = '#ffb040'; c.fillRect(fx - 2, 168 - fl, 4, fl); c.fillStyle = '#fff0a0'; c.fillRect(fx - 1, 168 - fl * .6, 2, fl * .6); }
+      raf = requestAnimationFrame(frame);
+    };
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    cv.onclick = () => doDraw(1);
+  }
+
+  // ---- 每日任務 ----
+  function rewardHTML(r) { const parts = []; if (r.charms) parts.push(icon('star', 20) + '×' + r.charms); if (r.embers) parts.push(icon('flame', 20) + '×' + r.embers); for (const k of MAT_KEYS) if (r[k]) parts.push(icon(MATS[k].icon, 20) + '×' + r[k]); return '<span class="qs-rw">' + parts.join(' ') + '</span>'; }
+  function questsHTML() {
+    const Q = QUEST.roll(), done = Q.list.filter(q => q.claimed).length;
+    let h = '<div class="qs"><p class="pg-note">' + esc(L('每日 0 時換新任務 · 只計學習模式 · 連續登入第 ' + (META.D.streak || 1) + ' 天', 'New quests every day · learning runs only · day ' + (META.D.streak || 1) + ' in a row')) + '</p>';
+    Q.list.forEach((q, i) => { const pc = Math.round(q.n / q.goal * 100), can = !q.claimed && q.n >= q.goal; h += '<div class="qs-q' + (q.claimed ? ' done' : can ? ' ready' : '') + '"><div class="qs-t"><b>' + esc(QUEST.text(q)) + '</b><span class="qs-bar"><i style="width:' + pc + '%"></i></span><small>' + q.n + ' / ' + q.goal + '</small></div>' + rewardHTML(QUEST.reward(q)) + '<button type="button" class="pg-btn" data-a="claim" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' + esc(q.claimed ? L('已領取', 'Claimed') : L('領取', 'Claim')) + '</button></div>'; });
+    h += '<div class="qs-q bonus' + (Q.bonus ? ' done' : '') + '"><div class="qs-t"><b>' + esc(L('完成全部 3 個任務', 'Finish all 3 quests')) + '</b><span class="qs-bar"><i style="width:' + Math.round(done / 3 * 100) + '%"></i></span><small>' + done + ' / 3</small></div>' + rewardHTML({ charms: 1 }) + '<span class="qs-auto">' + esc(Q.bonus ? L('已獲得', 'Received') : L('自動發放', 'Given automatically')) + '</span></div>';
+    return h + '</div>';
+  }
+
+  // ---- 工坊 ----
+  function shopHTML() {
+    const D = META.D, sel = shop.sel && D.owned.includes(shop.sel) ? shop.sel : D.owned[0]; shop.sel = sel;
+    let h = '<div class="ws"><div class="ws-list">';
+    for (const k of ALL_KINDS) { const own = D.owned.includes(k), st = D.stars[k] || 0; h += '<button type="button" class="ws-t' + (k === sel ? ' on' : '') + (own ? '' : ' lock') + '" data-a="sel" data-k="' + k + '"' + (own ? '' : ' disabled') + '>' + icon(TOWER[k].icon, 39) + '<small>' + esc(QZ.tname(k)) + '</small>' + (st ? '<i>' + '★'.repeat(st) + '</i>' : '') + '</button>'; }
+    h += '</div><div class="ws-detail">';
+    const st = D.stars[sel] || 0, own = PERK_OWN[sel];
+    h += '<div class="ws-h">' + icon(TOWER[sel].icon, 52) + '<div><b>' + esc(QZ.tname(sel)) + '</b><span>' + '★'.repeat(st) + '☆'.repeat(5 - st) + ' · ' + esc(L('每顆星傷害 +3%（祈願重複抽到）', '+3% damage per star (from duplicate draws)')) + '</span></div></div>';
+    const rows = [[L('強化', 'Power'), L('傷害 +5%／級', '+5% damage a level')], [L('精準', 'Reach'), L('射程 +3%／級', '+3% range a level')], [L(own[0], own[1]), L(own[2], own[3])]];
+    rows.forEach(([nm, fx], i) => {
+      const lv = perkLv(sel, i), max = lv >= PERK_MAX, c = max ? null : PERK_COST[lv], can = !max && matOK(c);
+      h += '<div class="ws-perk"><div><b>' + esc(nm) + '</b><small>' + esc(fx) + '</small><span class="bc-pips">' + '<i class="on"></i>'.repeat(lv) + '<i></i>'.repeat(PERK_MAX - lv) + '</span></div><div class="ws-buy">' + (max ? '' : costHTML(c)) + '<button type="button" class="pg-btn" data-a="perk" data-k="' + sel + '" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' + esc(max ? L('滿級', 'Max') : L('升級', 'Upgrade')) + '</button></div></div>';
+    });
+    h += '<p class="pg-note">' + esc(L('素材在任何樓層都可以「刷」：打倒首領、精英和重型怪物，點擊掉下的素材。工坊的升級永久有效。', 'Farm materials on any floor: beat bosses, elites and heavy monsters and click the drops. Workshop upgrades are permanent.')) + '</p>';
+    return h + '</div></div>';
+  }
+
+  // ---- 烽火育成 ----
+  function beaconPageHTML() {
+    const D = META.D;
+    let h = '<div class="bp"><div class="bp-art"><canvas class="bp-cv" width="120" height="160" aria-hidden="true"></canvas><p>' + esc(L('烽火的屬性決定它的攻擊', 'The element sets how the beacon attacks')) + '</p></div><div class="bp-side">';
+    h += '<h3>' + esc(L('屬性', 'Element')) + '</h3><div class="bp-elems">';
+    for (const e in BELEM) { const E = BELEM[e], has = D.elems.includes(e), on = D.elem === e; h += '<button type="button" class="bp-el' + (on ? ' on' : '') + '" style="--c:rgb(' + E[5].map(v => Math.min(255, v * 90 | 0)).join(',') + ')" data-a="' + (has ? 'elem' : 'unelem') + '" data-k="' + e + '"' + (!has && BEACON.ember() < E[4] ? ' disabled' : '') + '><b>' + esc(L(E[0], E[1])) + '</b><small>' + esc(has ? L(E[2], E[3]) : L('解鎖：' + E[4] + ' 精華', 'Unlock: ' + E[4] + ' embers')) + '</small></button>'; }
+    h += '</div><h3>' + esc(L('神器（最多裝備 3 件）', 'Artifacts (equip up to 3)')) + '</h3><div class="bp-slots">';
+    for (let i = 0; i < 3; i++) { const a = D.equip[i]; h += '<div class="bp-slot' + (a ? ' on' : '') + '">' + (a ? icon(ARTS[a][1], 39) + '<b>' + esc(L(ARTS[a][2], ARTS[a][3])) + '</b>' : '<span>' + esc(L('空位', 'Empty')) + '</span>') + '</div>'; }
+    h += '</div><div class="bp-arts">';
+    for (const a in ARTS) { const A = ARTS[a], has = D.arts.includes(a), on = D.equip.includes(a); h += '<button type="button" class="bp-art2' + (on ? ' on' : '') + (has ? '' : ' lock') + '" style="--c:' + RAR_COL[A[0]] + '" data-a="art" data-k="' + a + '"' + (has ? '' : ' disabled') + '>' + icon(A[1], 26) + '<span><b>' + esc(L(A[2], A[3])) + ' <i>' + A[0] + '</i></b><small>' + esc(has ? L(A[4], A[5]) : L('從山神祈願獲得', 'Found at the shrine')) + '</small></span></button>'; }
+    h += '</div><h3>' + esc(L('技能', 'Skills')) + '</h3>' + beaconHTML(L, esc).replace(/^<p class="lb-note">.*?<\/p><p class="bc-have">.*?<\/p>/, '').replace(/data-act="bup"/g, 'data-a="bup"');
+    return h + '</div></div>';
+  }
+  function startBeaconArt() {
+    const cv = el.querySelector('.bp-cv'); if (!cv) return; const c = cv.getContext('2d'), W = 120, H = 160; let t = 0;
+    const frame = () => {
+      if (cur !== 'beacon' || el.hidden) return; t += 1 / 60; const col = BELEM[META.D.elem][5], rgb = (k, a) => 'rgba(' + col.map(v => Math.min(255, v * 90 * k | 0)).join(',') + ',' + a + ')';
+      c.clearRect(0, 0, W, H); const g = c.createRadialGradient(60, 40, 4, 60, 40, 70); g.addColorStop(0, rgb(1, .55)); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#3a3440'; c.fillRect(34, 70, 52, 82); c.fillStyle = '#4a4450'; c.fillRect(34, 70, 26, 82); for (let y = 76; y < 150; y += 8) { c.fillStyle = '#2a2430'; c.fillRect(34, y, 52, 1); }
+      c.fillStyle = '#5a5460'; c.fillRect(28, 62, 64, 10); for (let x = 28; x < 92; x += 10) c.fillRect(x, 56, 6, 6);
+      c.fillStyle = '#20182a'; c.fillRect(54, 120, 12, 32); c.fillStyle = rgb(1, .9); c.fillRect(56, 98, 8, 10);
+      for (let i = 0; i < 9; i++) { const fx = 46 + i * 3.5, fh = 16 + 10 * Math.abs(Math.sin(t * 7 + i * 1.7)); c.fillStyle = rgb(1, .9); c.fillRect(fx | 0, 58 - fh, 3, fh); c.fillStyle = 'rgba(255,255,230,.85)'; c.fillRect((fx + 1) | 0, 58 - fh * .5, 1, fh * .5); }
+      for (let i = 0; i < 6; i++) { const y = (60 - ((t * 30 + i * 20) % 60)), x = 50 + Math.sin(t * 3 + i * 2) * 14; c.fillStyle = rgb(1.2, .7 * (y / 60)); c.fillRect(x | 0, y | 0, 2, 2); }
+      raf = requestAnimationFrame(frame);
+    };
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  }
+
+  // ---- 地圖一覽 (dev) ----
+  function mapsHTML() {
+    const fe = i => Object.keys(FEAT).filter(k => FEAT[k] === i).map(k => ({ rune: L('符文', 'runes'), gate: L('閘門', 'gate'), pump: L('洪水', 'floods'), mud: L('泥沼', 'mud'), nest: L('巢穴', 'nests'), tunnel: L('地道', 'tunnels'), ice: L('冰面', 'ice'), lamp: L('黑暗', 'darkness'), night: L('夜晚', 'night') }[k])).join(L('、', ', '));
+    let h = '<div class="mp">';
+    DUNGEON.forEach((k, i) => { const b = BIOMES.find(x => x.key === k); h += '<div class="mp-c"><canvas data-land="' + k + '" aria-hidden="true"></canvas><b>' + esc(L('第 ' + (i + 1) + ' 層 · ', 'F' + (i + 1) + ' · ') + QZ.land(b)) + '</b><small>' + esc((b.split ? L('兩塊大陸 · ', 'two lands · ') : '') + (b.dark ? L('黑暗 · ', 'dark · ') : '') + (fe(i) ? L('新：', 'new: ') + fe(i) : '')) + '</small><div><button type="button" class="pg-btn" data-a="play" data-i="' + i + '">' + esc(L('試玩', 'Play')) + '</button><button type="button" class="pg-btn" data-a="ai" data-k="' + k + '">AI</button></div></div>'; });
+    return h + '</div>';
+  }
+
+  function onClick(e) {
+    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, k = b.dataset.k;
+    if (a === 'close') return close();
+    if (a === 'claim') { if (QUEST.claim(+b.dataset.i)) { sfx('coin', CAM.x, CAM.z, 1, 1.2); buzzPage(30); } else sfx('uiDeny', CAM.x, CAM.z, .6); return render(); }
+    if (a === 'draw1') return doDraw(1);
+    if (a === 'draw5') return doDraw(5);
+    if (a === 'sel') { shop.sel = k; sfx('uiHover', CAM.x, CAM.z, .7); return render(); }
+    if (a === 'perk') { if (buyPerk(k, +b.dataset.i)) { sfx('buildDone', CAM.x, CAM.z, .9, .8); } else sfx('uiDeny', CAM.x, CAM.z, .6); return render(); }
+    if (a === 'elem') { setElem(k); sfx('ignite', CAM.x, CAM.z, .8, .8); return render(); }
+    if (a === 'unelem') { if (unlockElem(k)) sfx('charge', CAM.x, CAM.z, 1, .8); else sfx('uiDeny', CAM.x, CAM.z, .6); return render(); }
+    if (a === 'art') { if (equipArt(k)) sfx('clash', CAM.x, CAM.z, .7, .8); else sfx('uiDeny', CAM.x, CAM.z, .6); recalcMods(); return render(); }
+    if (a === 'bup') { if (BEACON.buy(k)) sfx('coin', CAM.x, CAM.z, .9, 1); else sfx('uiDeny', CAM.x, CAM.z, .5); return render(); }
+    if (a === 'play') { close(); QZ.startAt(+b.dataset.i); return; }
+    if (a === 'ai') { close(); QZ.demoAt(k); return; }
+  }
+  // A small notice for the daily charms, shown over the lobby.
+  function gift() {
+    const n = dailyGift(); if (!n) return;
+    const g = document.createElement('div'); g.className = 'cw-gift'; g.innerHTML = '<b>' + esc(L('每日祈願符 +' + n, 'Daily charms +' + n)) + '</b><small>' + esc(L('連續登入第 ' + META.D.streak + ' 天', 'Day ' + META.D.streak + ' in a row')) + '</small>'; document.body.appendChild(g); setTimeout(() => g.remove(), 5000);
+  }
+  return { open, close, isOpen: () => !!el && !el.hidden, gift };
+})();
+window.addEventListener('load', () => setTimeout(() => { if (QZ.inLobby()) PAGES.gift(); }, 2500));
+
+
+// Round 19: daily quests (每日任務) and the endless trial (無盡試煉).
+//  - Every day three quests are picked from the pool (the same three for everyone on that date). Progress
+//    counts in learning runs; finishing all three gives a bonus charm.
+//  - Endless trial: start on any floor you have reached; after each boss the board stays and the
+//    difficulty goes up, so the waves never end. Elites and heavy monsters drop materials twice as often.
+const QUEST_POOL = [
+  ['right', [15, 25, 40], '答對 {n} 題', 'Get {n} questions right', { charms: 1 }],
+  ['boss', [1, 2], '打倒 {n} 個首領', 'Defeat {n} bosses', { charms: 1 }],
+  ['kill', [120, 250], '打倒 {n} 隻怪物', 'Defeat {n} monsters', { ore: 2 }],
+  ['build', [8, 12], '建造 {n} 座塔', 'Build {n} towers', { embers: 25 }],
+  ['upg', [5, 10], '升級塔 {n} 次', 'Upgrade towers {n} times', { ore: 2 }],
+  ['mach', [3, 5], '開動地圖機關 {n} 次', 'Work map machines {n} times', { crystal: 1 }],
+  ['mats', [3, 6], '拾取 {n} 份素材', 'Pick up {n} materials', { charms: 1 }],
+  ['react', [15, 30], '觸發 {n} 次元素反應', 'Set off {n} elemental reactions', { crystal: 1 }],
+  ['streak', [6, 10], '連續答對 {n} 題', 'Get {n} right in a row', { charms: 1 }],
+  ['wave', [10, 20], '一局之內守到第 {n} 波', 'Reach wave {n} in one run', { embers: 30 }],
+];
+const QUEST = (() => {
+  const D = META.D;
+  const today = () => new Date().toISOString().slice(0, 10);
+  function roll() {
+    const day = today(); if (D.quests && D.quests.day === day) return D.quests;
+    let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const ids = QUEST_POOL.map((_, i) => i), pick = [];
+    while (pick.length < 3) { h = (h * 1103515245 + 12345) >>> 0; const i = ids.splice(h % ids.length, 1)[0]; pick.push(i); }
+    D.quests = { day, list: pick.map(i => { const P = QUEST_POOL[i]; h = (h * 1103515245 + 12345) >>> 0; return { k: P[0], goal: P[1][h % P[1].length], n: 0, claimed: false }; }), bonus: false };
+    metaSave(); return D.quests;
+  }
+  const def = q => QUEST_POOL.find(p => p[0] === q.k);
+  const text = q => { const P = def(q); return QZ.L(P[2], P[3]).replace('{n}', q.goal); };
+  function add(k, n = 1, max) {
+    if (!QZ.on) return; const Q = roll(); let changed = false;
+    for (const q of Q.list) { if (q.k !== k || q.n >= q.goal) continue; const was = q.n; q.n = Math.min(q.goal, max ? Math.max(q.n, n) : q.n + n); if (q.n !== was) changed = true; if (q.n >= q.goal && was < q.goal) { UI.banner(QZ.L('任務完成：', 'Quest done: ') + text(q), 2.6, false); sfx('coin', CAM.x, CAM.z, 1, 1.2); } }
+    if (changed) metaSave();
+  }
+  function claim(i) {
+    const Q = roll(), q = Q.list[i]; if (!q || q.claimed || q.n < q.goal) return false;
+    q.claimed = true; giveReward(def(q)[4]);
+    if (!Q.bonus && Q.list.every(x => x.claimed)) { Q.bonus = true; META.D.charms++; }
+    metaSave(); return true;
+  }
+  return { roll, add, claim, text, reward: q => def(q)[4], ready: () => roll().list.filter(q => !q.claimed && q.n >= q.goal).length };
+})();
+function giveReward(r) { if (r.charms) META.D.charms += r.charms; if (r.embers) BEACON.give(r.embers); for (const k of MAT_KEYS) if (r[k]) META.D.mats[k] += r[k]; metaSave(); }
+
+// ---- Endless trial ----
+function endlessNext() {
+  // Called when a boss falls in the endless trial: the board stays, the difficulty rises.
+  G.level++; G.advance = false; G.k = 0; G.spawning = false; G.bossWave = false; G.nextIn = 8; G.queue = [];
+  G.bountyMul = 1 + .18 * G.level; G.dmgMul = 1.55 + .2 * G.level;
+  const w = waveNumber(); if (w > (META.D.bestEndless || 0)) { META.D.bestEndless = w; metaSave(); }
+  G.phase = 'play'; G.phaseT = 0;
+  UI.banner(QZ.L('無盡試煉 · 第 ' + (G.level - RUN.endlessFrom + 1) + ' 輪', 'Endless trial · round ' + (G.level - RUN.endlessFrom + 1)), 3, false);
+  fxRing(G.B.beacon.x, G.B.beacon.y + .1, G.B.beacon.z, 6, [2.8, 1.4, .5], 1, .8); sfx('horn', CAM.x, CAM.z, .9, .7);
 }
 
 
@@ -10100,7 +10582,7 @@ function boot() {
   document.addEventListener('visibilitychange', () => { AU.setPaused(document.hidden); UI.dropTouches(); if (!document.hidden) { _last = performance.now(); UI.keepAwake(); } });
   window.addEventListener('blur', () => UI.dropTouches());
   for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => setTimeout(resizeRenderer, 60));
-  window.__cw = { G, R, CAM, UI, QZ, CODEX, NOVA, fireNova, BEACON, zoneAt, fireUlt, ultReady, exposeBoss, tryWeak, weakAvailable, RX, ACH, TOWER_MAX, upgradeTower, buildTower, sellTower, hitTower, repairTower, hitMonster, destroyTower, WX_STATE, setLandWeather, HZ_FN, RUN, MOD, BIOMES, makeElite, takeBoon, rollBoons, recalcMods, skyBolt, LT, FX, AI, PX, MON, step, setPhase, spawnMonster, hitMonster, MAT, tick(dt, render) { R.frameDt = dt; step(dt); R.fade = 1; applyCamera(); if (render) { renderFrame(); CODEX.capture(); } UI.draw(); }, bench(n = 40) { const gl = R.renderer.getContext(), px = new Uint8Array(4); applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t0 = performance.now(); for (let i = 0; i < n; i++) { applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - t0) / n).toFixed(2); }, build(i, kind, lvl) { const pad = G.B.pads[i]; if (pad.tower) return; G.gold += 999; const t = buildTower(pad, kind, false); for (let k = 0; k < 90; k++) step(1 / 30); for (let l = 0; l < (lvl || 0); l++) { G.gold += 999; upgradeTower(t); for (let k = 0; k < 90; k++) step(1 / 30); } return t.kind + t.lvl; } };
+  window.__cw = { G, R, CAM, UI, QZ, CODEX, NOVA, fireNova, BEACON, QUEST, META, PAGES, endlessNext, zoneAt, fireUlt, ultReady, exposeBoss, tryWeak, weakAvailable, RX, ACH, TOWER_MAX, upgradeTower, buildTower, sellTower, hitTower, repairTower, hitMonster, destroyTower, WX_STATE, setLandWeather, HZ_FN, RUN, MOD, BIOMES, makeElite, takeBoon, rollBoons, recalcMods, skyBolt, LT, FX, AI, PX, MON, step, setPhase, spawnMonster, hitMonster, MAT, tick(dt, render) { R.frameDt = dt; step(dt); R.fade = 1; applyCamera(); if (render) { renderFrame(); CODEX.capture(); } UI.draw(); }, bench(n = 40) { const gl = R.renderer.getContext(), px = new Uint8Array(4); applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t0 = performance.now(); for (let i = 0; i < n; i++) { applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - t0) / n).toFixed(2); }, build(i, kind, lvl) { const pad = G.B.pads[i]; if (pad.tower) return; G.gold += 999; const t = buildTower(pad, kind, false); for (let k = 0; k < 90; k++) step(1 / 30); for (let l = 0; l < (lvl || 0); l++) { G.gold += 999; upgradeTower(t); for (let k = 0; k < 90; k++) step(1 / 30); } return t.kind + t.lvl; } };
   if (HASH.k) G.k = +HASH.k;
   if (HASH.ff) { const n = Math.round(+HASH.ff * 30); for (let i = 0; i < n; i++) step(1 / 30); CAM.sx = CAM.fx; CAM.sz = CAM.fz; R.fade = 1; }
   if (HASH.phase) setPhase(HASH.phase);

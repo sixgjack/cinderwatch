@@ -2,7 +2,7 @@
 // Run modifiers: land effects, omens, boons, elite monsters and status effects.
 // Everything multiplies into MOD, which towers, monsters and the economy read.
 const MOD = {};
-function modBase() { return { dmg: 1, rate: 1, range: 1, gold: 1, mSpd: 1, mHp: 1, cost: 1, crit: 0, burn: 0, frost: 0, sunder: 0, jumps: 0, manHp: 1, elite: 1, kdmg: { archer: 1, bombard: 1, spire: 1, guard: 1 } }; }
+function modBase() { return { krange: {}, dmg: 1, rate: 1, range: 1, gold: 1, mSpd: 1, mHp: 1, cost: 1, crit: 0, burn: 0, frost: 0, sunder: 0, jumps: 0, manHp: 1, elite: 1, kdmg: { archer: 1, bombard: 1, spire: 1, guard: 1 } }; }
 Object.assign(MOD, modBase());
 
 const pc = v => Math.round(v) + '%';
@@ -72,6 +72,7 @@ function recalcMods() {
   const land = G.B && LAND[G.B.bio.key]; if (land) land.ap(MOD);
   for (const id of RUN.omens) OMEN_BY[id].ap(MOD);
   for (const b of RUN.boons) { const d = BOON_BY[b.id]; if (d && !d.once) d.ap(MOD, d.v[b.r]); }
+  metaMods(MOD);
 }
 function runNewBoard() {
   RUN.land = G.B.bio.key; RUN.draftDue = null; RUN.stormT = rr(6, 10);
@@ -81,7 +82,7 @@ function runNewBoard() {
   RUN.omens = out; recalcMods();
   if (typeof QZ !== 'undefined') QZ.landToast();
 }
-function runReset() { RUN.boons.length = 0; RUN.drafts = 0; G.maxLives = 20 + BEACON.lives(); matsReset(); recalcMods(); }
+function runReset() { RUN.endless = false; RUN.boons.length = 0; RUN.drafts = 0; G.maxLives = 20 + BEACON.lives() + (artOn('heart') ? 3 : 0); matsReset(); applyPerks(); recalcMods(); }
 function takeBoon(id, r) {
   const d = BOON_BY[id]; if (!d) return;
   if (d.once) d.take(d.v[r]);
@@ -111,7 +112,7 @@ function updateAuras() {
   for (const t of G.towers) t.aura = 0;
   for (const b of G.towers) { if (b.kind !== 'banner' || !b.alive || b.state !== 'active' || b.down > 0) continue; const r = b.range, a = b.def.aura[b.lvl]; for (const t of G.towers) if (t !== b && t.kind !== 'banner' && t.alive && dist2(t.x, t.z, b.x, b.z) < r * r) t.aura = Math.max(t.aura, a); }
 }
-function towerRange(kind, lvl) { return TOWER[kind].range[lvl] * MOD.range * wxRange() * (kind === 'archer' ? MOD.archerRange || 1 : 1); }
+function towerRange(kind, lvl) { return TOWER[kind].range[lvl] * (MOD.krange[kind] || 1) * MOD.range * wxRange() * (kind === 'archer' ? MOD.archerRange || 1 : 1); }
 
 // Elite monsters: from wave 4, a growing share of ordinary monsters carry one affix.
 function rollElite(m, o) {

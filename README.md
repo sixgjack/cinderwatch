@@ -117,6 +117,21 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 - **Gold thief**: from wave 2, now and then a golden rat dashes down the road. Catch it for a pile of gold; if it escapes it steals some gold (never a life).
 - **Tutorial**: in learning mode, an arrow points once at each control as it becomes useful: a pad, the quick bar, the wave call, upgrading, the boss weak point and an ultimate. Resetting progress replays it.
 
+## Daily quests and the endless trial
+
+- **每日任務** (`src/89r-quests.js`): three quests a day from a pool of ten (right answers, bosses, kills, building, upgrading, machines, materials, reactions, streaks, waves), the same three for everyone on that date. Each pays charms, materials or embers; all three give a bonus charm. Progress counts in learning runs.
+- **無盡試煉**: starts on the floor picked in the dungeon route (any floor reached). After each boss the board stays and the difficulty rises; elites and heavy monsters drop materials twice as often. The best wave is saved; endless runs don't count for the leaderboard or deepest floor.
+
+## Workshop, lucky draw, artifacts and the beacon page
+
+- **Lasting progress** (`src/89p-meta.js`, localStorage `cinderwatch.meta.v1`): materials are kept between runs, so players farm them on any floor.
+- **工坊 Workshop**: three upgrades per tower kind (power, reach and one of its own, e.g. the guard post's forged blades: footmen +8% health and damage a level), paid with materials. Tower stars from duplicate draws add +3% damage each.
+- **山神祈願 Lucky draw** (`src/89q-pages.js`): tap the mountain god, who shakes and roars, then a card reveals a tower, star, artifact, materials or embers (SR or better within 10 draws). Six towers to start; the rest are drawn. Charms come from bosses, every 20 right answers, achievements and a daily gift (more for a streak).
+- **Artifacts**: the castle equips up to three (e.g. +3 lives, +6% attack speed, +12% fire damage, a shield that blocks the first leak each wave); they last the whole battle.
+- **烽火育成 page**: the beacon's element (fire burns, ice slows, thunder chains, light pierces a line with +50% against bosses), its skills and the artifact slots, with an animated beacon.
+- **Two-land maps**: a straight gorge splits the board into two big lands with pads on both, crossed by the road once on a bridge in the middle third.
+- **Dev map gallery**: in dev mode the lobby has 地圖一覽 — every land, with "Play" (a learning run from that floor) and "AI".
+
 ## Features revealed floor by floor, intro cards and materials
 
 - **One new thing per floor** (`FEAT` in `src/89m-materials.js`): floors 1-2 are plain; 3 two lands, the bridge gate and rune pads; 4 floods (pump) and mud; 5 nests; 6 tunnels; 7 ice; 8 darkness with lamp posts (Gloomwood); 9 and later, night can fall on other lands. Dev mode shows everything everywhere.

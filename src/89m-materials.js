@@ -78,9 +78,10 @@ function matNeed(kind, lvl) {
   return n;
 }
 const matOK = n => Object.keys(n).every(k => (G.mats[k] || 0) >= n[k]);
-const matPay = n => { for (const k in n) G.mats[k] -= n[k]; };
+const matPay = n => { for (const k in n) G.mats[k] -= n[k]; metaSave(); };
 const matText = n => Object.keys(n).map(k => QZ.L(MATS[k].zh, MATS[k].en) + ' ×' + n[k]).join(QZ.L('、', ', '));
-function matsReset() { G.mats = { ore: 0, crystal: 0, core: 0 }; for (const p of G.pickups) R.scene.remove(p.mesh); G.pickups.length = 0; }
+// Materials are kept between runs (META in 89p-meta.js); a new run only clears the pick-ups on the ground.
+function matsReset() { for (const p of G.pickups) R.scene.remove(p.mesh); G.pickups.length = 0; }
 let _gemGeo = null;
 function dropMat(kind, x, y, z) {
   if (!_gemGeo) { const S = new Soup(); S.add(gOct(), { s: [.22, .34, .22], c: [1, 1, 1], jit: 0 }); _gemGeo = S.build(); }
@@ -94,12 +95,14 @@ function matDrops(m) {
   if (!G.B || G.phase === 'defeat') return;
   const d = m.def, at = (k, i) => dropMat(k, m.x + rr(-.6, .6) * (i ? 1 : .3), m.y, m.z + rr(-.6, .6) * (i ? 1 : .3));
   if (d.boss) { at('core', 0); at('crystal', 1); if (rnd() < .5) at('ore', 2); return; }
-  if (m.elite) { if (rnd() < .08) at('crystal', 0); if (rnd() < .07) at('ore', 1); return; }
-  if ((d.cat === 'armor' || d.hp >= 150) && rnd() < .1) at('ore', 0);
+  const x2 = RUN.endless ? 2 : 1;
+  if (m.elite) { if (rnd() < .08 * x2) at('crystal', 0); if (rnd() < .07 * x2) at('ore', 1); return; }
+  if ((d.cat === 'armor' || d.hp >= 150) && rnd() < .1 * x2) at('ore', 0);
 }
 function pickUp(p) {
+  QUEST.add('mats');
   const i = G.pickups.indexOf(p); if (i < 0) return; G.pickups.splice(i, 1); R.scene.remove(p.mesh);
-  G.mats[p.kind] = (G.mats[p.kind] || 0) + 1; ACH.add('mats');
+  G.mats[p.kind] = (G.mats[p.kind] || 0) + 1; metaSave(); ACH.add('mats');
   const c = MATS[p.kind].col; fxSpiral(p.x, p.y, p.z, 14, .5, c, 2); sfx('coin', p.x, p.z, .9, 1.2);
   UI.floatText(p.x, p.y + 1.6, p.z, '+1 ' + QZ.L(MATS[p.kind].zh, MATS[p.kind].en), '#d8f0ff', 0, 0);
 }

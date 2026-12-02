@@ -40,8 +40,10 @@ function buildWave(k, level) {
   return q;
 }
 function startWave() {
+  G.shieldUsed = false;
   const pq = takePeek(); G.k = G.k % 5 + 1; G.queue = pq || buildWave(G.k, G.level); if (waveNumber() > G.best) { G.best = waveNumber(); try { localStorage.setItem('cinderwatch.best', '' + G.best); } catch (e) {} } G.waveT = 0; G.spawning = true; G.bossWave = G.k === 5; G.waveKills = 0; G.waveLeaks = 0; G.bossDown = false; G.trickle = 6; G.trickleN = 0;
   thiefMaybe();
+  QUEST.add('wave', waveNumber(), true);
   sfx(G.bossWave ? 'hornBoss' : 'horn', G.B.cave.x, G.B.cave.z, 1.1);
   UI.banner(QZ.L('第 ' + waveNumber() + ' 波', 'Wave ' + waveNumber()) + (G.bossWave ? ' · ' + QZ.mname(bossType()) : ''), G.bossWave ? 3.6 : 2.2, G.bossWave);
 }
@@ -89,11 +91,11 @@ function padCoverage(pad, range, air) {
 function buildTower(pad, kind, byPlayer) {
   const cost = tcost(kind, 0); if (pad.tower || G.gold < cost || G.phase !== 'play') return null;
   G.gold -= cost; UI.goldShown = Math.min(UI.goldShown, G.gold);
-  const t = new Tower(pad, kind, G.B.pads.indexOf(pad)); G.towers.push(t); UI.ping(pad.x, pad.y, pad.z, byPlayer); if (byPlayer) CODEX.built(kind); return t;
+  const t = new Tower(pad, kind, G.B.pads.indexOf(pad)); G.towers.push(t); UI.ping(pad.x, pad.y, pad.z, byPlayer); if (byPlayer) { CODEX.built(kind); QUEST.add('build'); } return t;
 }
 function upgradeTower(t, byPlayer) {
   if (!t || t.lvl >= TOWER_MAX || t.state !== 'active' || G.phase !== 'play') return false; const c = tcost(t.kind, t.lvl + 1), mn = matNeed(t.kind, t.lvl + 1); if (G.gold < c || !matOK(mn)) return false;
-  matPay(mn); G.gold -= c; UI.goldShown = Math.min(UI.goldShown, G.gold); t.upgrade(); UI.ping(t.x, t.y, t.z, byPlayer); return true;
+  matPay(mn); G.gold -= c; UI.goldShown = Math.min(UI.goldShown, G.gold); t.upgrade(); UI.ping(t.x, t.y, t.z, byPlayer); if (byPlayer) QUEST.add('upg'); return true;
 }
 function sellTower(t) {
   if (!t || !t.alive || G.phase !== 'play') return false; const refund = Math.round(t.spent * .6);
@@ -225,10 +227,10 @@ function updatePhase(dt) {
   LT.beaconLevel = damp(LT.beaconLevel, G.lives / G.maxLives, 3, dt);
   if (B.beaconFlame) { const f = B.beaconFlame, lv = LT.beaconLevel; f.on = LT.beaconOn; f.size = 2.35 * (.42 + .58 * lv) * (1 - .32 * LT.beaconGutter); f.embers = 1 + 2 * lv + 6 * LT.beaconGutter; }
   for (let i = 1; i < B.flames.length; i++) B.flames[i].on = LT.beaconOn;
-  if (G.phase === 'clear') { if (t > 2.6) setPhase('crumble'); }
+  if (G.phase === 'clear') { if (t > 2.6) { if (RUN.endless) endlessNext(); else setPhase('crumble'); } }
   else if (G.phase === 'defeat') {
     for (const tw of G.towers) { tw.em.on = damp(tw.em.on, 0, 1.5 + tw.idx * .15, dt); if (tw.flame) tw.flame.on = tw.em.on; if (tw.flame2) tw.flame2.on = tw.em.on; }
-    if (t > 4.4) { G.level = 0; runReset(); G.press = Math.max(.8, G.press * .85); G.run++; setPhase('crumble'); }
+    if (t > 4.4) { if (RUN.endless) { const w = waveNumber(); if (w > (META.D.bestEndless || 0)) { META.D.bestEndless = w; metaSave(); } } G.level = 0; runReset(); G.press = Math.max(.8, G.press * .85); G.run++; setPhase('crumble'); }
   } else if (G.phase === 'crumble') {
     let done = true;
     for (const p of B.pieces) {

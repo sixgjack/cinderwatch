@@ -25,6 +25,7 @@ const isCold = m => m.frostT > 0 || mkOn(m, 'ice');
 const isHot = m => m.burnT > 0 || mkOn(m, 'fire');
 const near = (m, r, n) => { const out = []; for (const o of G.mons) { if (o === m || o.dead || o.hp <= 0 || o.under || !o.vis) continue; const d = dist2(o.x, o.z, m.x, m.z); if (d < r * r) out.push([d, o]); } out.sort((a, b) => a[0] - b[0]); return out.slice(0, n).map(a => a[1]); };
 function rxShow(m, k) {
+  QUEST.add('react');
   const R = REACT[k]; RX.n++; ACH.add('react');
   if (G.t - RX.textT > .3) { RX.textT = G.t; UI.floatText(m.x, m.y + m.hitH + .9, m.z, QZ.L(R.zh, R.en) + '!', R.col, 0, 0); }
   fxSparks(m.x, m.y + m.hitH, m.z, 10, 4.5, R.rgb[0], R.rgb[1], R.rgb[2], { size: .07, grav: 4 });
@@ -88,7 +89,7 @@ function fireUlt(t) {
   if (!ultReady(t) || G.phase !== 'play') return false;
   const k = ultKey(t), P = ultPower(), top = towerTop(t), foes = ultTargets(t, 1.3);
   if (ULT_NEEDS_FOES[k] && !foes.length) return false;
-  t.ultT = ULT_CD; ACH.add('ult');
+  t.ultT = ULT_CD * (artOn('astro') ? .8 : 1); ACH.add('ult');
   const col = { fire: [2.8, 1, .3], shock: [.7, 1.3, 2.8], ice: [1, 1.9, 2.8], steel: [2.2, 2, 1.6], light: [2.8, 2.5, 1.2], wind: [1.2, 2.4, 1.6], poison: [1, 2.4, .4], guard: [2.4, 2, 1], banner: [2.8, 1.2, .5], alchemy: [2.8, 2.2, .6] }[k];
   fxPillar(t.x, t.y, t.z, col, top + 6, .9, 1.2); fxRing(t.x, t.y + .05, t.z, towerRange(t.kind, t.lvl) * 1.3, col, .8, .6); lightFlash(t.x, t.y + top, t.z, 0xfff0c0, 900, .5, 24);
   UI.floatText(t.x, t.y + top + 1.2, t.z, ultName(t) + '!', '#ffe68a', 0, 1); FX.shake = Math.min(1, FX.shake + .35); sfx('horn', t.x, t.z, .7, .6);

@@ -266,6 +266,8 @@ const QZ = (() => {
     else if (a === 'play') startGame('normal');
     else if (a === 'review') startGame('review');
     else if (a === 'demo') { Q.on = false; UI.setManual(false); hide(); }
+    else if (a === 'page') PAGES.open(el.dataset.page);
+    else if (a === 'endless') startEndless();
     else if (a === 'lobby') { if (Q.on) reportRun(true); Q.on = false; Q.cur = null; UI.setManual(false); show('lobby'); }
     else if (a === 'tab') { const t = el.dataset.tab; Q.drawer = Q.drawer === t ? null : t; Q.resetArm = false; Q.perr = null; Q.outArm = false; if (Q.drawer === 'board') loadBoard(); refocus('.lb-item[data-tab="' + t + '"]'); sfx('uiClick', CAM.x, CAM.z, .6); }
     else if (a === 'close') { const t = Q.drawer; Q.drawer = null; refocus('.lb-item[data-tab="' + t + '"]'); }
@@ -324,25 +326,26 @@ const QZ = (() => {
     c.done = true; c.ok = ok; c.resp = resp; Q.pending = null; S.seq++;
     const st = S.stats[q.id] || (S.stats[q.id] = { a: 0, c: 0 }); st.a++; st.n = S.seq; if (ok) { st.c++; st.w = false; } else st.w = true;
     S.total++; r.asked++; Q.recent.push(q.id); if (Q.recent.length > 60) Q.recent.shift();
-    if (ok) { S.right++; BEACON.earn(1); if (!OPEN_ALL) for (const k in UNLOCK) if (UNLOCK[k] === S.right && Q.on) Q.toast = '<b>' + esc(L('新塔解鎖：' + TNAME[k][0] + '！', 'New tower unlocked: ' + TOWER[k].name + '!')) + '</b><span>' + esc(L('按 Q 把它加入出戰塔。', 'Press Q to add it to your loadout.')) + '</span>'; r.right++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); S.bestStreak = Math.max(S.bestStreak, r.streak); if (!OPEN_ALL && Object.values(UNLOCK).includes(S.right)) fxUnlock(); c.bonus = bonusFor(q, r.streak); sfx('coin', CAM.x, CAM.z, .9, 1); }
+    if (ok) { S.right++; BEACON.earn(1); if (S.right % 20 === 0) giveCharm(1, true); QUEST.add('right'); QUEST.add('streak', r.streak + 1, true); if (!OPEN_ALL) for (const k in UNLOCK) if (UNLOCK[k] === S.right && Q.on) Q.toast = '<b>' + esc(L('新塔解鎖：' + TNAME[k][0] + '！', 'New tower unlocked: ' + TOWER[k].name + '!')) + '</b><span>' + esc(L('按 Q 把它加入出戰塔。', 'Press Q to add it to your loadout.')) + '</span>'; r.right++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); S.bestStreak = Math.max(S.bestStreak, r.streak); if (!OPEN_ALL && Object.values(UNLOCK).includes(S.right)) fxUnlock(); c.bonus = bonusFor(q, r.streak); sfx('coin', CAM.x, CAM.z, .9, 1); }
     else { r.streak = 0; r.wrong.push(q.id); sfx('uiDeny', CAM.x, CAM.z, .8); }
     save(); render();
   }
   function finish() {
     const c = Q.cur; Q.cur = null;
-    if (c && c.draft) { if (c.ok && G.phase !== 'defeat') { G.gold += c.bonus; Q.run.gold += c.bonus; } fxAnswer(G.B.beacon, c.ok, Q.run.streak, c.ok ? c.bonus : 0); Q.choices = rollBoons(c.ok ? 3 : 2, draftWeights(c.ok, c.q.d, c.draft.boss)); show('draft'); return; }
+    if (c && c.draft) { if (artOn('book')) c.bonus = Math.round(c.bonus * 1.3); if (c.ok && G.phase !== 'defeat') { G.gold += c.bonus; Q.run.gold += c.bonus; } fxAnswer(G.B.beacon, c.ok, Q.run.streak, c.ok ? c.bonus : 0); Q.choices = rollBoons(c.ok ? 3 : 2, draftWeights(c.ok, c.q.d, c.draft.boss)); show('draft'); return; }
     hide(); if (!c) return;
     if (!c.ok) { fxAnswer(c.spec.at, false, 0, 0); return; }
     c.run();
+    if (artOn('book')) c.bonus = Math.round(c.bonus * 1.3);
     if (G.phase === 'play' && c.bonus) { G.gold += c.bonus; Q.run.gold += c.bonus; fxAnswer(c.spec.at, true, Q.run.streak, c.bonus); }
   }
 
   function update() {
     toastUpdate();
-    if (Q.want !== null && newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; }
+    if (Q.want !== null && newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; applyEndless(); }
     lobbyTick();
     if (Q.on && G.phase === 'play' && G.k > 0 && waveNumber() > S.bestWave) { S.bestWave = waveNumber(); save(); }
-    if (Q.on && G.phase === 'play' && !(Q.run && Q.run.start) && !DEV.on && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
+    if (Q.on && G.phase === 'play' && !(Q.run && Q.run.start) && !DEV.on && !RUN.endless && G.level + 1 > S.bestFloor) { S.bestFloor = G.level + 1; save(); }
     if (Q.on && G.phase !== 'rise') reportRun(G.phase === 'defeat');
     codexToast(); achToast();
     if (RUN.draftDue && !Q.view && (G.phase === 'play' || G.phase === 'clear')) {
@@ -355,7 +358,8 @@ const QZ = (() => {
     if (G.phase === 'play' && Q.defeatShown) Q.defeatShown = false;
   }
 
-  const isUnlocked = k => OPEN_ALL || !!HASH.demo || HASH.unlock === 'all' || !UNLOCK[k] || S.right >= UNLOCK[k];
+  // Towers are owned: six to start with, the rest drawn at 山神祈願 (89p-meta.js).
+  const isUnlocked = k => !!HASH.demo || DEV.on || HASH.unlock === 'all' || META.D.owned.includes(k);
   // The six towers on the quick bar (keys 1-6), topped up with the defaults.
   function loadout() {
     const out = S.loadout.filter(k => TOWER[k] && ALL_KINDS.includes(k) && isUnlocked(k)).slice(0, SLOTS);
@@ -434,13 +438,21 @@ const QZ = (() => {
   // run can start from any of them (such runs skip the leaderboard).
   const openLands = () => DEV.on;
   const floorOpen = i => openLands() || i < Math.max(1, S.bestFloor);
-  function startGame(mode) {
+  // The endless trial starts on the floor picked in the dungeon route (any floor reached so far).
+  function startEndless() {
+    const f0 = floorOpen(Q.floorSel) ? Q.floorSel : 0; Q.floorSel = f0; Q.endlessWant = true; startGame('normal', f0);
+  }
+  // Applied once the new run has really begun (runReset clears it).
+  function applyEndless() {
+    if (!Q.endlessWant) return; Q.endlessWant = false; RUN.endless = true; RUN.endlessFrom = G.level; if (Q.run) Q.run.start = G.level + 1;
+  }
+  function startGame(mode, force) {
     if (mode === 'review' && !dueCount()) return;
-    const f0 = openLands() ? Q.floorSel : 0, key = DUNGEON[f0];
+    const f0 = force !== undefined ? force : openLands() ? Q.floorSel : 0, key = DUNGEON[f0];
     Q.on = true; Q.mode = mode; Q.run = newRun(); Q.run.start = f0; Q.wantLevel = f0; LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
     UI.setManual(true); UI.titleT = 0; hide(); sfx('horn', CAM.x, CAM.z, .8);
-    if (f0 === 0 && G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) freshBattle();
-    else { Q.want = landIdx(key); if (newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; } }
+    if (f0 === 0 && G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) { freshBattle(); applyEndless(); }
+    else { Q.want = landIdx(key); if (newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; applyEndless(); } }
     if (mode === 'review') Q.toast = '<b>' + esc(L('錯題特訓', 'Review run')) + '</b><span>' + esc(L('先出你答錯過的 ' + dueCount() + ' 題，清完後轉回一般題目。', 'Your ' + dueCount() + ' missed questions come first, then the usual mix.')) + '</span>';
   }
   function lobbyTick() {}
@@ -638,7 +650,7 @@ const QZ = (() => {
         li(L('目標與成就', 'Targets and achievements'), L('弓箭塔、炮台等單體攻擊的塔，可在塔的選單（或按 T）切換目標：最前面、最強、最弱或最近的怪物。大廳的「成就」記錄你的里程碑。', 'Towers that shoot one monster at a time can switch target in their menu (or with T): first, strongest, weakest or nearest. The lobby Achievements page records your milestones.')) +
         li(L('排行榜', 'Leaderboard'), L('登記一個暱稱和 PIN，每局的最深層數、答對題數和最長連對就會上排行榜。換電腦時用同一名字和 PIN 登入。', 'Register a nickname and PIN and each run counts on the leaderboard: deepest floor, right answers and best streak. Sign in with the same name and PIN on another computer.')) +
         li(L('圖鑑', 'Codex'), L('遇見的怪物和建造過的塔會記入圖鑑，未遇見的會一直鎖著。', 'Monsters you meet and towers you build go into the codex. The rest stay locked.')) +
-        li(L('新塔', 'New towers'), OPEN_ALL ? L('測試期間全部 ' + ALL_KINDS.length + ' 座塔已經開放，可在「出戰塔」或畫面下方的快捷列自由選擇 6 座。', 'While testing, all ' + ALL_KINDS.length + ' towers are open: pick any 6 under Towers or on the quick bar.') : L('累計答對越多，解鎖越多新塔（首座在 10 題）。', 'More right answers unlock more towers (the first at 10).')) +
+        li(L('新塔', 'New towers'), OPEN_ALL ? L('測試期間全部 ' + ALL_KINDS.length + ' 座塔已經開放，可在「出戰塔」或快捷列選 6 座。', 'While testing, all ' + ALL_KINDS.length + ' towers are open: pick any 6 under Towers or on the quick bar.') : L('累計答對越多，解鎖越多新塔（首座在 10 題）。', 'More right answers unlock more towers (the first at 10).')) +
         '</ol><div class="lb-keys">' + [['1–6', L('建塔', 'build')], ['U', L('升級／絕技', 'upgrade/ultimate')], ['B', L('首領弱點', 'boss weak point')], ['R', L('修理', 'repair')], ['T', L('目標', 'target')], ['X', L('出售', 'sell')], [L('空白鍵', 'Space'), L('提早召喚', 'call early')], ['Q', L('面板', 'panel')], ['P', L('暫停', 'pause')], ['Tab', L('加速', 'speed')], ['M', L('靜音', 'mute')]].map(([k, v]) => '<span><kbd>' + esc(k) + '</kbd>' + esc(v) + '</span>').join('') + '</div>' +
         '<p class="lb-note">' + L('老師：網址加上 <code>#topics=D,EC</code> 預設課題，<code>#unlock=all</code> 開放全部塔，<code>#lang=en</code> 轉英文。', 'Teachers: add <code>#topics=D,EC</code> to the address to set topics, <code>#unlock=all</code> to open every tower, <code>#lang=en</code> for English.') + '</p>';
     }
@@ -651,7 +663,7 @@ const QZ = (() => {
   // ---- Player names and the leaderboard (network side in 73-board.js) ----
   function syncName() { const n = LB.player ? LB.player.name : ''; if (S.name !== n) { S.name = n; save(); } }
   function reportRun(now) {
-    if (!LB.player || !Q.run || Q.run.start || DEV.on) return;
+    if (!LB.player || !Q.run || Q.run.start || DEV.on || RUN.endless) return;
     LB.report({ floor: G.level + 1, wave: Math.max(1, waveNumber()), right: Q.run.right, asked: Q.run.asked, streak: Q.run.bestStreak }, now);
   }
   function loadBoard() {
@@ -722,7 +734,7 @@ const QZ = (() => {
     const nextT = OPEN_ALL ? null : Object.keys(UNLOCK).filter(k => S.right < UNLOCK[k]).sort((a, b) => UNLOCK[a] - UNLOCK[b])[0];
     const fi = Q.floorSel, fk = DUNGEON[fi], fopen = floorOpen(fi), fb = BIOMES[landIdx(fk)], ld = LAND[fk], en = S.lang === 'en', b1 = BIOMES[landIdx(DUNGEON[0])];
     const deep = Math.max(1, S.bestFloor), boss = fb.boss[0], bossKnown = CODEX.has('m:' + boss), [cxN, cxAll] = CODEX.count();
-    const item = (act, label, sub, o = {}) => '<button type="button" class="lb-item' + (o.cls || '') + '" data-act="' + act + '"' + (o.tab ? ' data-tab="' + o.tab + '" aria-expanded="' + (Q.drawer === o.tab) + '"' : '') + (o.dis ? ' disabled' : '') + (o.af ? ' autofocus' : '') + '><span class="lb-arrow" aria-hidden="true"></span><span class="lb-il"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (o.badge ? '<span class="lb-pill">' + o.badge + '</span>' : '') + '</button>';
+    const item = (act, label, sub, o = {}) => '<button type="button" class="lb-item' + (o.cls || '') + '" data-act="' + act + '"' + (o.page ? ' data-page="' + o.page + '"' : '') + (o.tab ? ' data-tab="' + o.tab + '" aria-expanded="' + (Q.drawer === o.tab) + '"' : '') + (o.dis ? ' disabled' : '') + (o.af ? ' autofocus' : '') + '><span class="lb-arrow" aria-hidden="true"></span><span class="lb-il"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (o.badge ? '<span class="lb-pill">' + o.badge + '</span>' : '') + '</button>';
     let h = (LOBBY_REEL ? '<div class="lb-bg" aria-hidden="true"><i class="lb-reel-slot"></i></div>' : '') + '<div class="lb-shade" aria-hidden="true"></div><div class="lb-embers" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>';
     h += '<div class="lb-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'EN']].map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
     h += '<div class="lb-col"><header class="lb-logo"><h1 class="lb-h1"><span class="sr">' + L('燼守 Cinderwatch', 'Cinderwatch 燼守') + '</span><canvas class="lb-big" aria-hidden="true"></canvas><canvas class="lb-small" aria-hidden="true"></canvas></h1><p class="lb-tag">' + L('HKDSE ICT 問答守城 · 答對一題，守住一座塔', 'HKDSE ICT quiz defence: one right answer, one more tower') + '</p>';
@@ -733,7 +745,12 @@ const QZ = (() => {
     if (nextT) ph += '<p class="lb-next"><canvas data-icon="' + TOWER[nextT].icon + '" width="26" height="26" aria-hidden="true"></canvas><span>' + esc(L('下一座新塔：' + TNAME[nextT][0], 'Next tower: ' + TOWER[nextT].name)) + '</span><b>' + esc(L('還差 ' + (UNLOCK[nextT] - S.right) + ' 題', (UNLOCK[nextT] - S.right) + ' to go')) + '</b></p>';
     ph += '</section>'; h += '<nav class="lb-menu" aria-label="' + L('主選單', 'Main menu') + '">';
     { const f0 = openLands() ? fi : 0, bf = openLands() ? fb : b1; h += item('play', L('開始守城', 'Start defending'), L('由第 ' + (f0 + 1) + ' 層 · ' + landName(bf) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor ' + (f0 + 1) + ', ' + landName(bf) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' }); }
-    h += item('tab', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember(), BEACON.ember() + ' embers'), { tab: 'beacon' });
+    { const qr = QUEST.ready(), ql = QUEST.roll().list, qd = ql.filter(q => q.n >= q.goal).length; h += item('page', L('每日任務', 'Daily quests'), qr ? L(qr + ' 個獎勵可以領取！', qr + ' reward' + (qr > 1 ? 's' : '') + ' to claim!') : L('今日完成 ' + qd + ' / 3', qd + ' of 3 done today'), { page: 'quests', cls: qr ? ' lb-hot' : '' }); }
+    h += item('endless', L('無盡試煉', 'Endless trial'), L('最佳：第 ' + (META.D.bestEndless || 0) + ' 波 · 素材掉落 ×2 · 由地城征途選的樓層出發', 'Best: wave ' + (META.D.bestEndless || 0) + ' · materials ×2 · starts on the floor picked below'));
+    h += item('page', L('山神祈願', 'Mountain shrine'), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
+    h += item('page', L('工坊', 'Workshop'), L('用素材強化每一種塔', 'Upgrade each kind of tower with materials'), { page: 'workshop' });
+    h += item('page', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember() + ' · 屬性、神器、技能', BEACON.ember() + ' embers · element, artifacts, skills'), { page: 'beacon' });
+    if (DEV.on) h += item('page', L('地圖一覽（開發者）', 'All maps (dev)'), L('每一個地圖都可以直接試玩', 'Play any map'), { page: 'maps' });
     h += item('review', L('錯題特訓', 'Review run'), due ? L('先出答錯過的題目', 'Missed questions first') : L('未有答錯的題目', 'No missed questions yet'), { dis: !due, badge: due || '' });
     h += item('tab', L('圖鑑', 'Codex'), L('已發現 ' + cxN + ' / ' + cxAll, cxN + ' of ' + cxAll + ' found'), { tab: 'codex' });
     { const [ga, gb] = ACH.count(); h += item('tab', L('成就', 'Achievements'), L('已獲得 ' + ga + ' / ' + gb, ga + ' of ' + gb + ' earned'), { tab: 'ach' }); }
@@ -792,7 +809,7 @@ const QZ = (() => {
   }
 
   return {
-    init, ask, update, blocking, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), reelLive: () => Q.view === 'lobby' && !!Q.reel && Q.reel.on && !Q.reel.err && Q.reel.v.readyState >= 2, landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
+    init, ask, update, blocking, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), refreshLobby: () => { if (Q.view === 'lobby') renderLobby(); }, landScene: (cv, k) => landScene(cv, k), startAt: i => { Q.floorSel = i; startGame('normal'); }, demoAt: k => { Q.on = false; UI.setManual(false); hide(); Q.want = landIdx(k); if (newCampaign(Q.want)) Q.want = null; }, reelLive: () => Q.view === 'lobby' && !!Q.reel && Q.reel.on && !Q.reel.err && Q.reel.v.readyState >= 2, landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
     get on() { return Q.on; }, get run() { return Q.run; }, size: BANK.length,
     tower: (kind, i) => TNAME[kind] ? TNAME[kind][i] : kind,
     // Language helpers for the canvas HUD and banners (the DOM cards use L directly).

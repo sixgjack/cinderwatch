@@ -42,15 +42,38 @@ void main(){
 
 // Two-land maps: the board splits into the land nearer the first half of the road and the land nearer
 // the second half. The border between them meets the road only once, where a bridge crosses the gorge.
-const CHW = 2.4, CHD = -6.5;
-function pickCross(n, ci0) {
-  for (const f of [.5, .46, .54, .42, .58, .38, .62]) { const i = Math.round(f * (n - 1)); if (Math.abs(i - ci0) * PATH_STEP >= 8) return i; }
-  return Math.round(.5 * (n - 1));
+const CHW = 2.8, CHD = -7;
+// Two-land maps: a straight line that cuts the board into two big lands. It must cross the road exactly
+// once (that is where the bridge goes), keep well clear of the road everywhere else and of every pad,
+// and leave the cave on one land and the castle on the other. The best-balanced line wins.
+function findSplitLine(lay) {
+  const P = lay.pts, n = P.length, ci0 = Math.round(lay.cross.s / PATH_STEP), keep = [lay.kx, -11.7], cave = [lay.cave.x, lay.cave.z];
+  let best = null;
+  for (let deg = 0; deg < 180; deg += 4) {
+    const a = deg * Math.PI / 180, nx = Math.cos(a), nz = Math.sin(a), pr = P.map(p => p[0] * nx + p[1] * nz);
+    for (let c = -12; c <= 12; c += .4) {
+      let flips = 0, ic = -1; for (let k = 1; k < n; k++) if ((pr[k - 1] < c) !== (pr[k] < c)) { flips++; ic = k; }
+      if (flips !== 1) continue;
+      if (Math.abs(ic - ci0) * PATH_STEP < 7 || ic < n * .33 || ic > n * .67) continue;
+      let ok = true; for (let k = 0; k < n && ok; k++) if (Math.abs(k - ic) * PATH_STEP > CHW + 3.2 && Math.abs(pr[k] - c) < CHW + 2.2) ok = false;
+      if (!ok) continue;
+      const dK = keep[0] * nx + keep[1] * nz - c, dC = cave[0] * nx + cave[1] * nz - c;
+      if (Math.sign(dK) === Math.sign(dC) || Math.abs(dK) < CHW + 4 || Math.abs(dC) < CHW + 4) continue;
+      if (lay.pads.filter(p => Math.abs(p.x * nx + p.z * nz - c) < CHW + 1.6).length > 1) continue;
+      const pa = lay.pads.filter(p => p.x * nx + p.z * nz < c - CHW - 1.6).length, pb = lay.pads.filter(p => p.x * nx + p.z * nz > c + CHW + 1.6).length; if (pa < 3 || pb < 3) continue;
+      let A = 0, T = 0; for (let x = -BH; x < BH; x += 2) for (let z = -BH; z < BH; z += 2) { T++; if (x * nx + z * nz > c) A++; }
+      const bal = Math.abs(A / T - .5), tx = P[Math.min(n - 1, ic + 3)][0] - P[Math.max(0, ic - 3)][0], tz = P[Math.min(n - 1, ic + 3)][1] - P[Math.max(0, ic - 3)][1], perp = Math.abs(tx * nx + tz * nz) / (Math.hypot(tx, tz) || 1);
+      if (bal > .18) continue;
+      const score = perp - bal * 1.5;
+      if (!best || score > best.score) best = { nx: dK > 0 ? nx : -nx, nz: dK > 0 ? nz : -nz, c: dK > 0 ? c : -c, ic, score };
+    }
+  }
+  return best;
 }
 function buildBoard(seed, index) {
-  let lay = null, ls = seed;
-  while (!lay) { lay = genLayout(ls); ls += 101; }
   const bio = biomeFor(index), RL = bio.relief; applyBiomePalette(bio);
+  let lay = null, ls = seed, LN = null;
+  for (let tries = 0; !lay; tries++) { lay = genLayout(ls); ls += 101; if (lay && bio.split && tries < 60) { LN = findSplitLine(lay); if (!LN) lay = null; } }
   const rng = makeRng(seed * 9176 + 11); soupRng = makeRng(seed * 131 + 5);
   const sd = (seed * 53) % 997;
   const P = lay.pts, n = P.length, L = lay.L, kx = lay.kx, zc = lay.cave.z;
@@ -77,8 +100,8 @@ function buildBoard(seed, index) {
   { const need = Math.max(.4, wlc + 1.0 - py[ci0]); for (let i = 0; i < n; i++) py[i] += need * smooth(3.6, .7, Math.abs(i - ci0) * PATH_STEP); }
   const keepY = py[n - 1];
 
-  const icC = bio.split ? pickCross(n, ci0) : -1;
-  const DN = 145, DS = .25, dRoad = new Float32Array(DN * DN), iRoad = new Uint16Array(DN * DN), dStr = new Float32Array(DN * DN), iStr = new Uint16Array(DN * DN), dCh = icC >= 0 ? new Float32Array(DN * DN) : null;
+  const icC = LN ? LN.ic : -1;
+  const DN = 145, DS = .25, dRoad = new Float32Array(DN * DN), iRoad = new Uint16Array(DN * DN), dStr = new Float32Array(DN * DN), iStr = new Uint16Array(DN * DN), dCh = null;
   for (let j = 0; j < DN; j++) for (let i = 0; i < DN; i++) {
     const x = -BH + i * DS, z = -BH + j * DS; let b = 1e9, bi = 0;
     let bA = 1e9, bB = 1e9;
@@ -98,9 +121,9 @@ function buildBoard(seed, index) {
   for (const p of pads) p.y0 = py[clamp(Math.round(p.s / PATH_STEP), 0, n - 1)] + .05;
   // Two-land maps: a gorge splits the board into two lands, crossed by the road once on a bridge.
   const CH = icC >= 0 ? { i: icC, ox: px[icC], oz: pz[icC], nx: tx[icC], nz: tz[icC] } : null;
-  const chD = CH ? (x, z) => dfAt(dCh, x, z) : null;
+  const chD = CH ? (x, z) => x * LN.nx + z * LN.nz - LN.c + Math.sin((x * -LN.nz + z * LN.nx) * .35) * .35 : null;
   // How far the gorge may cut here: fully at the bridge, and elsewhere only where it keeps clear of the road.
-  const chCut = (x, z) => { let c = Math.hypot(x - CH.ox, z - CH.oz) < CHW + 2.6 ? 1 : smooth(ROAD_HALF + .5, ROAD_HALF + 1.7, dfAt(dRoad, x, z)); for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < 3) c *= smooth(1.9, 3, d); } return c; };
+  const chCut = (x, z) => { let c = Math.hypot(x - CH.ox, z - CH.oz) < CHW + 3 ? 1 : smooth(ROAD_HALF + .3, ROAD_HALF + 1.2, dfAt(dRoad, x, z)); for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < 3) c *= smooth(1.9, 3, d); } return c; };
   if (CH) for (let k = pads.length - 1; k >= 0; k--) if (Math.abs(chD(pads[k].x, pads[k].z)) < .8 && Math.hypot(pads[k].x - CH.ox, pads[k].z - CH.oz) < CHW + 4) pads.splice(k, 1);
 
   const ponds = [];

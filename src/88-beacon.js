@@ -31,6 +31,7 @@ const novaCD = () => 60 - 6 * BEACON.lv('nova');
 let _bcT = 0;
 function beaconTick(dt) {
   const B = G.B; if (!B || G.phase !== 'play') return;
+  if (LT.beacon && LT.beaconHex !== META.D.elem) { LT.beaconHex = META.D.elem; LT.beacon.color.setHex(BELEM[META.D.elem][6]); }
   if (NOVA.cd > 0) NOVA.cd -= dt;
   _bcT -= dt; if (_bcT > 0) return;
   const b = B.beacon, r = 9, lvl = BEACON.lv('bolt');
@@ -38,8 +39,13 @@ function beaconTick(dt) {
   if (!best) { _bcT = .3; return; }
   _bcT = Math.max(1.2, 3 - .3 * lvl);
   const top = [b.x, b.y + 4.2, b.z], to = [best.x, best.y + best.hitH, best.z], dmg = 22 * (1 + .6 * lvl) * (1 + .27 * G.level);
-  fxBolt(top, to, .3, [2.8, 1.2, .3], .12); fxSparks(to[0], to[1], to[2], 8, 3, 2.8, 1.4, .4, { size: .06, grav: 5 }); lightFlash(top[0], top[1], top[2], 0xffa040, 500, .15, 14);
-  hitMonster(best, dmg, 'fire', 0, 0, null); sfx('ignite', b.x, b.z, .35, .8);
+  // The beacon's element (烽火育成 page): fire burns, ice slows, thunder chains, light pierces a line.
+  const e = META.D.elem, E = BELEM[e] || BELEM.fire, col = E[5];
+  fxBolt(top, to, .3, col, e === 'light' ? .2 : .12); fxSparks(to[0], to[1], to[2], 10, 3, col[0], col[1], col[2], { size: .06, grav: 5 }); lightFlash(top[0], top[1], top[2], E[6], 600, .15, 14);
+  if (e === 'fire') { hitMonster(best, dmg, 'fire', 0, 0, null); if (!best.dead && best.elite !== 'warded') { best.burnT = 3; best.burnD = Math.max(best.burnD || 0, dmg * .25); } sfx('ignite', b.x, b.z, .35, .8); }
+  else if (e === 'ice') { hitMonster(best, dmg * .85, 'cold', 0, 0, null); if (!best.dead) { slowMonster(best, .5, 2.5); best.frostT = Math.max(best.frostT || 0, 2.5); } sfx('crumble', b.x, b.z, .3, .9); }
+  else if (e === 'thunder') { let cur = best, hit = [best]; hitMonster(best, dmg * .9, 'bolt', 0, 0, null); for (let j = 0; j < 2; j++) { let nb = null, nd = 16; for (const m of G.mons) { if (m.dead || hit.includes(m) || m.dark || m.tun || m.under) continue; const d2 = dist2(m.x, m.z, cur.x, cur.z); if (d2 < nd) { nd = d2; nb = m; } } if (!nb) break; fxBolt([cur.x, cur.y + cur.hitH, cur.z], [nb.x, nb.y + nb.hitH, nb.z], .25, col, .08); hitMonster(nb, dmg * .6, 'bolt', 0, 0, null); hit.push(nb); cur = nb; } sfx('zap', b.x, b.z, .5, .7); }
+  else { const dx = best.x - b.x, dz = best.z - b.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; for (const m of G.mons) { if (m.dead || m.dark || m.tun || m.under) continue; const ax = m.x - b.x, az = m.z - b.z, along = ax * ux + az * uz, off = Math.abs(ax * uz - az * ux); if (along > 0 && along < r + 3 && off < .9) hitMonster(m, dmg * (m.def.boss ? 1.5 : 1), 'bolt', 0, 0, null); } fxBolt(top, [b.x + ux * (r + 3), best.y + best.hitH, b.z + uz * (r + 3)], .35, col, .22); sfx('charge', b.x, b.z, .4, 1); }
 }
 function fireNova() {
   if (BEACON.lv('nova') < 1 || NOVA.cd > 0 || G.phase !== 'play') return false;

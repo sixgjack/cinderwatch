@@ -32,7 +32,7 @@ function devInit() {
     '<h4>Spawn</h4><select id="dv-mon">' + opt(bosses.concat(mons)) + '</select><input id="dv-n" type="number" min="1" max="40" value="3" style="width:42px">' + b('spawn', 'Spawn') + '<br>' + b('thief', 'Gold thief') + b('elite', 'Elite') +
     '<h4>Weather / hazard</h4><select id="dv-wx">' + opt(wx) + '</select>' + b('wx', 'Set') + b('hazard', 'Hazard now') +
     '<h4>Towers</h4>' + b('buildall', 'Build every kind') + b('max', 'Max all') + b('ult', 'Ultimates ready') + b('repair', 'Repair all') + b('sellall', 'Sell all') +
-    '<h4>Boss / misc</h4>' + b('expose', 'Expose boss') + b('react', 'Reaction test') + b('tut', 'Replay tutorial') + b('lobby', 'Lobby') + b('ember', '+100 ember') + b('mats', '+3 materials') + b('intro', 'Replay intro cards') + b('nova', 'Nova ready') +
+    '<h4>Boss / misc</h4>' + b('expose', 'Expose boss') + b('react', 'Reaction test') + b('tut', 'Replay tutorial') + b('lobby', 'Lobby') + b('ember', '+100 ember') + b('mats', '+3 materials, +10 charms') + b('intro', 'Replay intro cards') + b('nova', 'Nova ready') +
     '</div>';
   document.body.appendChild(el);
   for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'dblclick', 'contextmenu', 'keydown']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
@@ -80,7 +80,7 @@ function devAct(d) {
   else if (d === 'tut') TUT.reset();
   else if (d === 'lobby') QZ.openLobby();
   else if (d === 'ember') BEACON.give(100);
-  else if (d === 'mats') { for (const k of MAT_KEYS) G.mats[k] += 3; }
+  else if (d === 'mats') { for (const k of MAT_KEYS) G.mats[k] += 3; META.D.charms += 10; metaSave(); }
   else if (d === 'intro') INTRO.reset();
   else if (d === 'nova') NOVA.cd = 0;
 }

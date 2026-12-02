@@ -58,7 +58,7 @@ function spawnMonster(type, o = {}) {
 }
 function removeMonster(m) { m.dead = true; m.alive = false; if (m.flame) { removeFlame(m.flame); m.flame = null; } if (m.foe) { m.foe = null; } }
 
-function slowMonster(m, f, t) { if (m.elite === 'warded') return; if (m.def.boss) { f *= .4; t *= .6; } if (m.def.slowRes) f *= 1 - m.def.slowRes; m.slowF = Math.max(m.slowF, f); m.slowT = Math.max(m.slowT, t); }
+function slowMonster(m, f, t) { if (m.elite === 'warded') return; if (artOn('jade')) f *= 1.15; if (m.def.boss) { f *= .4; t *= .6; } if (m.def.slowRes) f *= 1 - m.def.slowRes; m.slowF = Math.max(m.slowF, f); m.slowT = Math.max(m.slowT, t); }
 function hitMonster(m, dmg, kind, dx, dz, tower) {
   if (m.under || m.tun || (m.dark && kind !== 'burn' && kind !== 'poison')) return false;
   if (m.dead || m.hp <= 0) return false;
@@ -94,7 +94,7 @@ function killMonster(m, kind, dx, dz, tower) {
   if (m.def.thief) thiefCaught(m);
   const B = G.B, def = m.def, t = m.type, dth = def.death; if (tower) tower.kills++;
   if (def.boss) { m.dying = 1.9; m.hp = 0; m.foe = null; G.slowmo = 1.4; sfx('roar', m.x, m.z, 1, 1); return; }
-  G.slain++; G.waveKills++; CODEX.slew(m.type);
+  G.slain++; G.waveKills++; CODEX.slew(m.type); QUEST.add('kill');
   const ix = (dx || 0) * 2.2, iz = (dz || 0) * 2.2, up = kind === 'blast' ? 1.7 : 1, sc = m.scale;
   if (dth === 'bones') { shatter(e => rigMonster(e), m, [ix, 1.2 * up, iz], { spread: kind === 'blast' ? 2.6 : 1.5, up }); sfx('boneRattle', m.x, m.z, .8, rnd()); fxDust(m.x, m.y + .1, m.z, 3, .6, { a: .35 }); }
   else if (dth === 'fur') { shatter(e => rigMonster(e), m, [ix, 2.2 * up, iz], { spread: 1.2, life: .6 }); sfx('ratSqueal', m.x, m.z, .55, rnd()); fxDust(m.x, m.y + .1, m.z, 2, .4, { a: .3 }); }
@@ -124,7 +124,7 @@ function killMonster(m, kind, dx, dz, tower) {
   if (def.burst) burstAt(m, def.burst);
 }
 function finishBoss(m) {
-  matDrops(m);
+  matDrops(m); if (QZ.on) giveCharm(1, true); QUEST.add('boss');
   G.slain++; G.waveKills++; CODEX.slew(m.type);
   shatter(e => rigMonster(e), m, [0, 2.5, 0], { spread: 3.4, up: 1.5, life: 1.5, hold: .25 });
   fxDust(m.x, m.y + .2, m.z, 26, 2.4, { speed: 4.5, life: 1.6 }); fxExplosion(m.x, m.y + 1, m.z, .9); FX.shake = 1.2;
@@ -395,6 +395,7 @@ function updateBat(m, dt) {
   if (e >= 1 && (dist2(b.x, b.z, m.x, m.z) < .8 || (m.endT = (m.endT || 0) + dt) > 3)) leak(m);
 }
 function leak(m) {
+  if (artOn('shield') && !G.shieldUsed && !m.def.boss) { G.shieldUsed = true; const b = G.B.beacon; fxRing(b.x, b.y + .1, b.z, 3, [1.4, 1.8, 2.8], .8, .9); fxSparks(m.x, m.y + .5, m.z, 16, 4, 1.4, 1.8, 2.8, { size: .07 }); UI.floatText(b.x, b.y + 3, b.z, QZ.L('護城盾！', 'Wall shield!'), '#9fd0ff', 0, 1); sfx('clash', b.x, b.z, .9, .4); removeMonster(m); return; }
   if (m.def.thief) { thiefEscape(m); removeMonster(m); return; }
   const B = G.B, n = m.def.lives;
   G.lives = Math.max(0, G.lives - n); G.leaks++; G.waveLeaks++; G.leakTypes[m.type] = (G.leakTypes[m.type] || 0) + n;
