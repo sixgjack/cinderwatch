@@ -274,7 +274,6 @@ button.qz-opt:hover{border-color:#e8b04a;background:#1f2230}
 .gp-card{width:172px;height:222px}
 .gp-card.flip .front{animation:gpface .45s ease-out both}
 @keyframes gpface{0%{filter:brightness(2.4) saturate(1.5)}100%{filter:none}}
-.gp-tap::after{content:'';position:absolute;left:50%;top:34%;width:150px;height:150px;border:2px solid #ffd27a;border-radius:50%;pointer-events:none;animation:gppulse 1.8s infinite}
 @keyframes gppulse{0%{transform:translate(-50%,-50%) scale(.85);opacity:.75}70%{transform:translate(-50%,-50%) scale(1.4);opacity:0}100%{opacity:0}}
 @keyframes gpblink{50%{opacity:.35}}
 .gp-bottom{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:0 10px}
@@ -282,6 +281,7 @@ button.qz-opt:hover{border-color:#e8b04a;background:#1f2230}
 .gp-bottom .gp-note{flex-basis:100%;text-align:center;margin:0}
 .gp-cards{position:absolute;left:0;right:0;top:96px;bottom:84px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;perspective:900px;padding:0 10px}
 .gp-card{position:relative;width:168px;height:216px;padding:0;border:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .55s steps(8);animation:gpdeal .5s var(--d) steps(5) both}
+.gp-cards{align-content:flex-end;align-items:flex-end;bottom:88px}
 .gp-card canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;backface-visibility:hidden;box-shadow:0 0 0 2px #05060a,0 0 22px var(--c)}
 .gp-card .front{transform:rotateY(180deg)}
 .gp-card.flip{transform:rotateY(180deg)}.gp-card.still{animation:none;transition:none}
@@ -300,7 +300,7 @@ button.qz-opt:hover{border-color:#e8b04a;background:#1f2230}
 .qz-gain{border:2px solid #3a3020;background:#14121a;padding:8px 10px;margin:10px 0}.qz-gain b{color:#ffd27a}.qz-gain div{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0}.qz-gain span{display:inline-flex;align-items:center;gap:4px;font-weight:800}.qz-gain canvas{width:26px;height:26px;image-rendering:pixelated}.qz-gain small{font-weight:400;color:#a79e8a}.qz-gain p{margin:0;color:#a79e8a;font-size:13px}
 .lb-item.lb-goal{border:9px solid transparent;border-image:var(--plateHi) 3 fill / 9px;padding:0 8px 0 30px;margin:2px 0 6px;min-height:40px}.lb-item.lb-goal b{font-size:14px!important;color:#ffe2a0}
 .lb-warden{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:13px;color:#a79e8a}.lb-warden b{color:#ffe68a;font-size:15px}.lb-warden .gp-bar{flex:1;margin:0}
-@media (max-width:760px){.gp-stage .gp-panel{top:auto;height:52vh}.gp-stage .gp-shade{background:linear-gradient(0deg,rgba(2,3,8,.7) 0,rgba(2,3,8,.3) 55%,rgba(2,3,8,0) 70%)}.gp-card{width:120px;height:154px}.gp-cards{gap:8px}.gp-chips{margin-left:0}}
+@media (max-width:760px){.gp-stage .gp-panel{top:auto;height:52vh}.gp-stage .gp-shade{background:linear-gradient(0deg,rgba(2,3,8,.7) 0,rgba(2,3,8,.3) 55%,rgba(2,3,8,0) 70%)}.gp-card{width:112px;height:144px}.gp-cards{gap:8px}.gp-chips{margin-left:0}}
 
 .lb-item.lb-hot b{color:#ffb8e0;text-shadow:0 0 8px rgba(255,120,200,.6)}
 
@@ -1624,14 +1624,17 @@ function buildBoard(seed, index) {
   const CH = icC >= 0 ? { i: icC, ox: px[icC], oz: pz[icC], nx: tx[icC], nz: tz[icC] } : null;
   const chD = CH ? (x, z) => x * LN.nx + z * LN.nz - LN.c + Math.sin((x * -LN.nz + z * LN.nx) * .35) * .35 : null;
   // How far the gorge may cut here: fully at the bridge, and elsewhere only where it keeps clear of the road.
-  const chCut = (x, z) => { let c = Math.hypot(x - CH.ox, z - CH.oz) < CHW + 3 ? 1 : smooth(ROAD_HALF + .3, ROAD_HALF + 1.2, dfAt(dRoad, x, z)); for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < 3) c *= smooth(1.9, 3, d); } return c; };
-  if (CH) for (let k = pads.length - 1; k >= 0; k--) if (Math.abs(chD(pads[k].x, pads[k].z)) < .8 && Math.hypot(pads[k].x - CH.ox, pads[k].z - CH.oz) < CHW + 4) pads.splice(k, 1);
+  // The gorge cuts right through the board, top to bottom and edge to edge, so the map is two separate
+  // blocks of land joined only by the bridge. A pad too near the edge is dropped.
+  const chCut = () => 1, inVoid = (x, z) => !!CH && Math.abs(chD(x, z)) < CHW;
+  if (CH) for (let k = pads.length - 1; k >= 0; k--) if (Math.abs(chD(pads[k].x, pads[k].z)) < CHW + 1.5) pads.splice(k, 1);
 
   const ponds = [];
   for (let t = 0; t < 700 && ponds.length < bio.ponds; t++) {
     const r = rng.range(1.2, 2.3), x = rng.range(-BH + 3.4 + r, BH - 3.4 - r), z = rng.range(-BH + 3.4 + r, BH - 3.4 - r);
     if (dfAt(dRoad, x, z) < ROAD_HALF + 2.6 + r || dfAt(dStr, x, z) < 3.9 + r) continue;
     if (x < -12 + r || z < -12 + r || (Math.abs(x - kx) < 6.5 + r && z < -8.5 + r)) continue;
+    if (CH && Math.abs(chD(x, z)) < CHW + r + 1.6) continue;
     if (pads.some(p => Math.hypot(x - p.x, z - p.z) < 3.1 + r) || ponds.some(q => Math.hypot(x - q.x, z - q.z) < r + q.r + 3.2)) continue;
     let y = 1e9; for (let k = 0; k < 24; k++) { const a = k / 12 * TAU, d = r + (k < 12 ? 1.3 : 2.1); y = Math.min(y, hBase(x + Math.cos(a) * d, z + Math.sin(a) * d)); }
     ponds.push({ x, z, r, y: Math.min(y, hBase(x, z)) - .22 });
@@ -1660,7 +1663,7 @@ function buildBoard(seed, index) {
     c = Math.max(c, c2) + 1.5 * smooth(11, 1, Math.hypot(x + BH, z + BH)) * smooth(7, 2.5, Math.min(x + BH, z + BH));
     if (c > .02) { const v = c / 1.2, f = Math.floor(v); c = (f + smooth(.45, .9, v - f)) * 1.2; }
     if (x < -12.2) c *= 1 - smooth(2.6, 1.6, Math.abs(z - zc)) * smooth(-12.2, -13.2, x);
-    if (CH) { const d = Math.abs(chD(x, z)); if (d < CHW + 1.3) { const k = smooth(CHW + 1.3, CHW - .2, d) * chCut(x, z); h = lerp(h + c, CHD, k); c = 0; if (k > .05) { _cl = 1; return h; } } }
+    if (CH) { const d = Math.abs(chD(x, z)); if (d < CHW) { _cl = 1; return CHD; } c *= smooth(CHW, CHW + 1.6, d); }
     _cl = c; return h + c;
   };
 
@@ -1702,6 +1705,7 @@ function buildBoard(seed, index) {
     const S = chunks[Math.floor(j / CPC) * NCH + Math.floor(i / CPC)].soup;
     const oa = j * NV + i, a = vtx(oa), b = vtx(oa + 1), c = vtx(oa + NV + 1), d = vtx(oa + NV);
     const cl = Math.max(VC[oa], VC[oa + 1], VC[oa + NV], VC[oa + NV + 1]);
+    if (CH && inVoid(a[0], a[2]) && inVoid(b[0], b[2]) && inVoid(c[0], c[2]) && inVoid(d[0], d[2])) continue;
     const tris = ((i + j) & 1) ? [[a, d, c], [a, c, b]] : [[a, d, b], [b, d, c]];
     for (const t of tris) {
       _sa.set(t[1][0] - t[0][0], t[1][1] - t[0][1], t[1][2] - t[0][2]); _sb.set(t[2][0] - t[0][0], t[2][1] - t[0][1], t[2][2] - t[0][2]); _sn.crossVectors(_sa, _sb).normalize();
@@ -1720,6 +1724,7 @@ function buildBoard(seed, index) {
   const inset = (y, k, t) => insetBase(y, k) + (vnoise(t * .8, k * 3.1, sd + 45) - .5) * .14;
   const wallReach = (top, y) => { const l0 = top - .32; if (y >= l0) return 0; let j = 0; while (LV[j] > l0 - .3) j++; while (LV[j] >= y) j++; return .07 - insetBase(LV[j] + .4, j + 1); };
   const wallColumn = (S, ax, az, ay, bx, bz, by, ox, oz, outer, t0, t1) => {
+    if (CH && inVoid(ax, az) && inVoid(bx, bz)) return;
     if (!outer) { facing(S, [ax, ay, az], [ax, -4.6, az], [bx, -4.6, bz], [bx, by, bz], ox, oz, mulC(COL.stoneD, .7), L_ROCK, 1); return; }
     const bot = t => -5.0 - 2.2 * fbm(t * .45, 1.7, sd + 43, 2) - (h2(Math.floor(t * 2), 5, sd + 44) > .8 ? 1.3 : 0);
     const botA = bot(t0), botB = bot(t1);
@@ -1752,7 +1757,7 @@ function buildBoard(seed, index) {
       wallColumn(S, VX[o1], VZ[o1], VY[o1], VX[o2], VZ[o2], VY[o2], 1, 0, ch.i === NCH - 1, VZ[o1] + 150, VZ[o2] + 150);
     }
     const inx = (ch.i === 0 ? 2.1 : 0) - (ch.i === NCH - 1 ? 2.1 : 0), inz = (ch.j === 0 ? 2.1 : 0) - (ch.j === NCH - 1 ? 2.1 : 0), edge = inx || inz;
-    S.rock(edge ? 2.3 : 3.3, ch.cx + inx, edge ? -6.4 : -4.8, ch.cz + inz, mulC(COL.stoneD, .7), { sq: edge ? .9 : .62, d: 1, jit: .1 });
+    if (!CH || Math.abs(chD(ch.cx + inx, ch.cz + inz)) > CHW + (edge ? 2.5 : 3.5)) S.rock(edge ? 2.3 : 3.3, ch.cx + inx, edge ? -6.4 : -4.8, ch.cz + inz, mulC(COL.stoneD, .7), { sq: edge ? .9 : .62, d: 1, jit: .1 });
   }
 
   const OFF = [-1.62, -1.25, -.85, -.45, 0, .45, .85, 1.25, 1.62];
@@ -3765,9 +3770,9 @@ class Tower {
   }
   get range() { return towerRange(this.kind, this.lvl) * (this.pad && this.pad.rune === 'range' ? 1.15 : 1); }
   get form() { return FORM[this.lvl]; }
-  w(l, out) { out.x = this.x + l[0] * this.cs + l[2] * this.sn; out.y = this.y + l[1]; out.z = this.z - l[0] * this.sn + l[2] * this.cs; return out; }
+  w(l, out) { const s = this.sc || 1; out.x = this.x + (l[0] * this.cs + l[2] * this.sn) * s; out.y = this.y + l[1] * s; out.z = this.z + (-l[0] * this.sn + l[2] * this.cs) * s; return out; }
   begin() {
-    const bp = blueprint(this.kind, this.lvl); this.bp = bp; this.mounts = bp.mounts; this.bt = 0; this.state = this.lvl ? 'upgrade' : 'build';
+    const bp = blueprint(this.kind, this.lvl); this.bp = bp; this.mounts = bp.mounts; this.bt = 0; this.sc = TIER_SCALE[this.lvl] || 1; this.group.scale.setScalar(this.sc); this.state = this.lvl ? 'upgrade' : 'build';
     this.clearModel(true);
     const n = bp.pieces.length, gap = Math.min(.2, 1.45 / n);
     bp.pieces.forEach((p, i) => {
@@ -5262,7 +5267,7 @@ function siegeTarget(m) {
   for (const t of G.towers) { if (!t.alive || t.state !== 'active' || (t.down > 0 && !crush)) continue; const d = dist2(t.x, t.z, m.x, m.z); if (d < bd) { bd = d; best = t; } }
   return best;
 }
-const towerTop = t => (t.mounts && t.mounts.top) || 3;
+const towerTop = t => ((t.mounts && t.mounts.top) || 3) * (t.sc || 1);
 // A knocked-out tower that keeps taking damage collapses: past 60% of its health in extra damage,
 // or at once when a boss or wallbreaker hits it (crush).
 function hitTower(t, dmg, quiet, crush) {
@@ -5370,10 +5375,14 @@ function impJam(m, dt) {
 function siegeSplash(x, z, r, dmg) { for (const t of G.towers) if (t.alive && t.state === 'active' && dist2(t.x, t.z, x, z) < r * r) hitTower(t, dmg, true); }
 
 
+// Each level changes the tower's whole silhouette: it grows (TIER_SCALE), and gains a ring wall (3), four
+// corner turrets (4), flying buttresses with banners (5), then a golden dais, crown and beam (6).
 // Six upgrade levels. Each tower's own stats cover levels 1-3; levels 4-6 carry on along its curve
 // (extendLevels). The three hand-built model forms map to levels 1 / 2-3 / 4-6 (FORM), and every level
 // adds its own dressing on top (tierPieces, makeTierFX), so each upgrade is easy to spot.
 const TOWER_MAX = 5;
+// Every level is also bigger than the last: the whole tower grows, up to 28% bigger at the top level.
+const TIER_SCALE = [1, 1.04, 1.09, 1.15, 1.21, 1.28];
 const FORM = [0, 1, 1, 2, 2, 2];
 const LVL_MUL = { cost: 1.32, dmg: 1.33, hp: 1.33, light: 1.08, gold: 1.28 };
 const LVL_STEP = { slow: [.035, .7], slowT: [.12, 3], stun: [.12, 2], push: [.3, 4.5], ramp: [.35, 6], aura: [.05, .5], pierce: [2, 20], jumps: [1, 10],
@@ -5431,12 +5440,43 @@ function tierPieces(piece, level, mounts) {
       S.box(.04, .24, .22, x, h - .67, z + .52, T.cloth, { l: L_CLOTH, r: [.5, 0, 0] });
     }
   });
-  if (level >= 3) piece('tier-gems', 10, S => {
-    for (let k = 0; k < 4; k++) {
-      const a = (k + .5) / 4 * TAU + PI / 4, x = Math.cos(a) * (R + .05), z = Math.sin(a) * (R + .05);
-      S.cyl(.1, .45, x, .22, z, COL.stoneD, { n: 6, l: L_MASON }); S.cyl(.13, .06, x, .46, z, T.trim, { n: 6, l: L_METAL, emis: .2 });
-      S.add(gOct(), { s: [.13, .24, .13], p: [x, .7, z], c: [T.gem[0] * .5, T.gem[1] * .5, T.gem[2] * .5], emis: 1, jit: 0 });
+  // Level 3: a crenellated ring wall goes up round the pad.
+  if (level >= 2) piece('tier-wall', 9, S => {
+    const Rw = 1.5, n = 20, wc = level >= 5 ? mixC(COL.stoneL, [1, .86, .5], .3) : COL.stone;
+    for (let k = 0; k < n; k++) {
+      const a = (k + .5) / n * TAU, x = Math.cos(a) * Rw, z = Math.sin(a) * Rw; if (Math.abs(angDiff(a, HPI)) < .48) continue;
+      S.box(.48, .34, .17, x, .17, z, wc, { l: L_MASON, r: [0, -a + HPI, 0] }); if (k % 2) S.box(.3, .2, .17, x, .44, z, COL.stoneL, { l: L_MASON, r: [0, -a + HPI, 0] });
     }
+  });
+  // Level 4: four corner turrets with pointed roofs and a gem on each. They grow taller at levels 5 and 6.
+  const TH = [0, 0, 0, 1.5, 2.1, 2.7][level], Rt = 1.52, tst = level >= 5 ? mixC(COL.stoneL, [1, .9, .6], .25) : COL.stoneL;
+  if (level >= 3) piece('tier-turrets', 10, S => {
+    const rh = .62 + level * .08, roof = level >= 5 ? T.trim : (T.cloth || COL.slate);
+    for (let k = 0; k < 4; k++) {
+      const a = k * HPI + PI / 4, cx = Math.cos(a), cz = Math.sin(a), x = cx * Rt, z = cz * Rt;
+      S.cyl(.32, .22, x, .11, z, COL.stoneD, { n: 8, l: L_MASON }); S.cyl(.22, TH, x, TH / 2 + .2, z, tst, { n: 8, l: L_MASON }); S.cyl(.31, .16, x, TH + .24, z, COL.stoneD, { n: 8, l: L_MASON });
+      for (let q = 0; q < 4; q++) S.box(.1, .14, .1, x + Math.cos(q * HPI) * .24, TH + .39, z + Math.sin(q * HPI) * .24, COL.stoneL, { l: L_MASON });
+      S.cone(.34, rh, x, TH + .32 + rh / 2, z, roof, { n: 8, l: level >= 5 ? L_METAL : L_SLATE, emis: level >= 5 ? .16 : 0 });
+      S.add(gOct(), { s: [.12, .22, .12], p: [x, TH + .55 + rh, z], c: [T.gem[0] * .5, T.gem[1] * .5, T.gem[2] * .5], emis: 1, jit: 0 });
+      S.box(.09, .28, .04, x + cx * .21, TH * .62, z + cz * .21, [2.2, 1.5, .5], { l: L_PLAIN, emis: .8, jit: 0, r: [0, -a + HPI, 0] });
+      for (const y of level >= 4 ? [TH * .35, TH * .8] : [TH * .5]) S.cyl(.235, .06, x, y + .2, z, T.trim, { n: 8, l: L_METAL, emis: .18 });
+    }
+  });
+  // Level 5: flying buttresses arch from the turrets to the tower, with long banners under them.
+  if (level >= 4) piece('tier-arches', 11, S => {
+    const hy = Math.min((mounts.top || 3) * .78, TH + 1.0);
+    for (let k = 0; k < 4; k++) {
+      const a = k * HPI + PI / 4, cx = Math.cos(a), cz = Math.sin(a);
+      const P0 = [cx * Rt * .9, TH * .85, cz * Rt * .9], P1 = [cx * Rt * .62, TH + .45, cz * Rt * .62], P2 = [cx * .42, hy, cz * .42];
+      S.seg(P0, P1, .1, .085, tst, { l: L_MASON, n: 5 }); S.seg(P1, P2, .085, .06, tst, { l: L_MASON, n: 5 });
+      S.sph(.11, P1[0], P1[1] + .05, P1[2], T.trim, { l: L_METAL, w: 6, h: 4, smooth: false, emis: .3 });
+      S.box(.04, .85, .36, cx * Rt * .74, TH * .52, cz * Rt * .74, T.cloth, { l: L_CLOTH, sway: .4, r: [0, -a, 0] }); S.box(.045, .09, .36, cx * Rt * .74, TH * .52 + .4, cz * Rt * .74, T.trim, { l: L_METAL, emis: .2, r: [0, -a, 0] });
+    }
+  });
+  // Level 6: a wide golden dais under everything, with glowing studs round its edge.
+  if (level >= 5) piece('tier-dais', 0, S => {
+    S.cyl(2.0, .09, 0, .045, 0, mixC(COL.stoneL, [1, .86, .5], .35), { n: 16, l: L_MASON }); S.cyl(2.03, .04, 0, .1, 0, T.trim, { n: 16, l: L_METAL, emis: .25, open: true });
+    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; S.box(.14, .1, .14, Math.cos(a) * 1.86, .14, Math.sin(a) * 1.86, [2.4, 1.9, .7], { l: L_PLAIN, emis: .9, jit: 0, r: [0, -a, 0] }); }
   });
   mounts.tier = level;
 }
@@ -5449,10 +5489,12 @@ function makeTierFX(t) {
   for (let i = 0; i < n; i++) { const S = new Soup(); S.add(gOct(), { s: [.09, .16, .09], c: [1, 1, 1], jit: 0 }); const m = new THREE.Mesh(S.build(), mat); g.add(m); g.userData.runes.push(m); }
   if (lv >= 5) {
     const top = (t.mounts.top || 3) + .55;
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(.62, .05, 6, 28), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.9, .8), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(.95, .06, 6, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.9, .8), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.rotation.x = HPI; halo.position.y = top; g.add(halo); g.userData.halo = halo;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1.08, 1.5, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.2, .4), transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.0, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.2, .4), transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     ring.rotation.x = -HPI; ring.position.y = .06; g.add(ring); g.userData.ring = ring;
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(.06, .34, 5.5, 10, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.7, .6), transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    beam.position.y = top + 2.6; g.add(beam); g.userData.beam = beam;
   }
   t.tierFx = g; t.group.add(g);
 }
@@ -5462,6 +5504,7 @@ function updateTierFX(t, dt) {
   u.runes.forEach((m, i) => { const a = sp + i / n * TAU; m.position.set(Math.cos(a) * 1.45, 1.1 + Math.sin(G.t * 2 + i) * .18, Math.sin(a) * 1.45); m.rotation.y = G.t * 2 + i; m.visible = on > .5; });
   if (u.halo) { u.halo.rotation.z = G.t * .8; u.halo.position.y = (t.mounts.top || 3) + .55 + Math.sin(G.t * 1.7) * .08; u.halo.material.opacity = .9 * on; }
   if (u.ring) u.ring.material.opacity = (.22 + .14 * Math.sin(G.t * 3)) * on;
+  if (u.beam) u.beam.material.opacity = (.16 + .08 * Math.sin(G.t * 2.3)) * on;
   if (t.lvl >= 5 && on === 1 && rnd() < dt * 6) { const a = rnd() * TAU; fxPart(t.x + Math.cos(a) * 1.3, t.y + .2, t.z + Math.sin(a) * 1.3, 0, rr(.8, 1.6), 0, rr(.7, 1.2), rr(.04, .07), 2.6, 2, .7, { drag: .4 }); }
 }
 // The moment a level lands: a column of light, a ring on the pad, sparks, and the new level number.
@@ -7845,7 +7888,7 @@ const QZ = (() => {
     if (G.phase === 'play' && Q.defeatShown) Q.defeatShown = false;
   }
 
-  // Towers are owned: six to start with, the rest drawn at 寶藏洞窟 (89p-meta.js).
+  // Towers are owned: six to start with, the rest drawn at 山神祈願 (89p-meta.js).
   const isUnlocked = k => !!HASH.demo || DEV.on || HASH.unlock === 'all' || META.D.owned.includes(k);
   // The six towers on the quick bar (keys 1-6), topped up with the defaults.
   function loadout() {
@@ -8237,7 +8280,7 @@ const QZ = (() => {
     { const g = nextGoal(); h += item('page', '▶ ' + L(g[0], g[1]), '', { page: g[2], cls: ' lb-goal' }); }
     { const qr = QUEST.ready(), ql = QUEST.roll().list, qd = ql.filter(q => q.n >= q.goal).length; h += item('page', L('目標與任務', 'Goals & quests'), qr ? L(qr + ' 個任務獎勵可以領取！', qr + ' quest reward' + (qr > 1 ? 's' : '') + ' to claim!') : L('守城者 Lv ' + META.D.wlv + ' · 今日任務 ' + qd + ' / 3', 'Warden Lv ' + META.D.wlv + ' · quests ' + qd + ' of 3'), { page: 'goals', cls: qr ? ' lb-hot' : '' }); }
     h += item('endless', L('無盡試煉', 'Endless trial'), L('最佳：第 ' + (META.D.bestEndless || 0) + ' 波 · 素材掉落 ×2 · 由地城征途選的樓層出發', 'Best: wave ' + (META.D.bestEndless || 0) + ' · materials ×2 · starts on the floor picked below'));
-    h += item('page', L('寶藏洞窟', 'Cave of Wonders'), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
+    h += item('page', L('山神祈願', "Mountain God's Blessing"), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
     h += item('page', L('工坊', 'Workshop'), L('用素材強化每一種塔', 'Upgrade each kind of tower with materials'), { page: 'workshop' });
     h += item('page', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember() + ' · 屬性、神器、技能', BEACON.ember() + ' embers · element, artifacts, skills'), { page: 'beacon' });
     if (DEV.on) h += item('page', L('地圖一覽（開發者）', 'All maps (dev)'), L('每一個地圖都可以直接試玩', 'Play any map'), { page: 'maps' });
@@ -9875,7 +9918,7 @@ function splitSeam(X) {
   let lights = 0;
   for (let gx = -BH + .6; gx < BH - .5; gx += .8) for (let gz = -BH + .6; gz < BH - .5; gz += .8) {
     const d = Math.abs(B.chD(gx, gz)), cut = B.chCut(gx, gz);
-    if (d < .55 && cut > .7) {
+    if (false) {
       const T = new Soup(); T.box(.95, .06, .95, 0, 0, 0, river[0], { l: L_PLAIN, emis: river[1], jit: 0 });
       if (rng() < .25) T.rock(rng.range(.2, .45), rr(-.3, .3), .08, rr(-.3, .3), mixC(COL.stoneD, [.08, .07, .07], .5));
       B.put(T, gx, gz, { y: CHD + .25, ry: 0, ao: null });
@@ -9893,7 +9936,7 @@ function splitSeam(X) {
     T.box(.48, .22, wH * 2, u, top - .16, 0, wood ? (Math.round(u * 2) % 2 ? COL.wood : COL.woodD) : c2, mat);
     for (const sd of [-1, 1]) { T.box(.5, .12, .14, u, top + .55, sd * wH, c1, mat); if (Math.round(u * 2) % 2 === 0) T.box(.12, .6, .12, u, top + .25, sd * wH, c2, mat); }
   }
-  for (const u of [-CHW * .45, CHW * .45]) for (const sd of [-1, 1]) { const bot = CHD - y0 - .3, top = yd(u) - .25; T.box(.4, top - bot, .4, u, (top + bot) / 2, sd * (wH - .2), c2, { l: wood ? L_WOOD : L_MASON }); }
+  for (const u of [-CHW * .45, CHW * .45]) for (const sd of [-1, 1]) { const top = yd(u) - .25, e = Math.sign(u) * (span - .4); T.seg([e, top - 2.6, sd * (wH - .2)], [u * .3, top, sd * (wH - .2)], .2, .16, c2, { l: wood ? L_WOOD : L_MASON, n: 5 }); }
   for (const u of [-span - .2, span + .2]) for (const sd of [-1, 1]) { const t = yd(u); T.box(.55, 1.8, .55, u, t + .7, sd * (wH + .1), c1, mat); T.box(.7, .15, .7, u, t + 1.65, sd * (wH + .1), c2, mat); }
   if (!wood) for (const sd of [-1, 1]) for (let k2 = 0; k2 <= 10; k2++) { const u = -span + k2 * span * .2, sag = .45 * (1 - (u / span) ** 2); T.box(.36, .05, .05, u, yd(u) + 1.45 - sag, sd * (wH + .1), COL.iron, { l: L_METAL }); }
   B.put(T, x, z, { y: y0, ry: -ang, ao: null });
@@ -10254,7 +10297,7 @@ function matsTick(dt) {
 //  - Materials are kept between runs, so players farm them (刷素材) on any floor.
 //  - 工坊 Workshop: three small upgrades per tower kind (power, reach and one of its own, e.g. the
 //    guard post's footmen get forged blades), paid with materials.
-//  - 寶藏洞窟 Lucky draw: 祈願符 (charms) draw new towers, stars for towers already owned, artifacts,
+//  - 山神祈願 Lucky draw: 祈願符 (charms) draw new towers, stars for towers already owned, artifacts,
 //    materials or embers. Charms come from bosses, every 20 right answers, achievements and a daily gift.
 //  - Artifacts: the castle equips up to three, and their buffs last the whole battle.
 //  - The beacon's attack element: fire (burns), ice (slows), thunder (chains) or light (pierces).
@@ -10390,7 +10433,7 @@ perkSnapshot(); applyPerks();
 // Lobby pages, drawn in the game's own style: pixel plates and buttons (the lobby's 9-slice frames),
 // pixel-font headings, and a real 3D scene on the left:
 //  - 目標 Goals: warden level and its reward track, daily quests, login streak;
-//  - 寶藏洞窟 Lucky draw: the Cave of Wonders and the draw ceremony, cards turned one by one;
+//  - 山神祈願 Lucky draw: the mountain god's shrine and the draw ceremony, cards turned one by one;
 //  - 工坊 Workshop: the forge, with the real tower model rebuilt as its upgrades add up;
 //  - 烽火育成 Beacon: the castle on the battlefield, its element, artifacts and skills;
 //  - 地圖一覽 All maps (dev).
@@ -10398,7 +10441,7 @@ const PAGES = (() => {
   let el = null, cur = null;
   const L = (a, b) => QZ.L(a, b), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const STAGE_OF = { draw: 'shrine', workshop: 'forge', beacon: 'keep' };
-  const TITLE = { goals: ['目標', 'Goals'], draw: ['寶藏洞窟', 'Cave of Wonders'], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽', 'All maps'] };
+  const TITLE = { goals: ['目標', 'Goals'], draw: ['山神祈願', "Mountain God's Blessing"], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽', 'All maps'] };
   // The lobby's pixel frames, shared with every overlay.
   function shareFrames() { const lob = document.getElementById('lobby'); if (!lob) return; const cs = getComputedStyle(lob); for (const v of ['--plate', '--plateHi', '--prim', '--primHi', '--btn', '--btnOn']) { const x = cs.getPropertyValue(v); if (x) document.documentElement.style.setProperty(v, x); } }
   // Pixel text and icons are canvases, painted after each render.
@@ -10463,7 +10506,7 @@ const PAGES = (() => {
     return h;
   }
 
-  // ---- 寶藏洞窟 (lucky draw) ----
+  // ---- 山神祈願 (lucky draw) ----
   const draw = { results: null, flipped: [], busy: false };
   function drawHTML() {
     const D = META.D, n = D.charms;
@@ -10473,7 +10516,7 @@ const PAGES = (() => {
       const all = draw.flipped.every(Boolean), newT = draw.results.find(r => r.type === 'tower' && r.isNew && draw.flipped[draw.results.indexOf(r)]);
       h += '<div class="gp-bottom">' + (all ? (newT ? '<button type="button" class="gp-prim" data-a="goshop" data-k="' + newT.kind + '">' + esc(L('到工坊看新塔', 'See the new tower')) + '</button>' : '') + '<button type="button" class="gp-btn" data-a="done">' + esc(L('完成', 'Done')) + '</button>' : '<button type="button" class="gp-prim" data-a="flipall">' + esc(L('全部翻開', 'Turn them all')) + '</button>') + '</div>';
     } else if (!draw.busy) {
-      h += '<div class="gp-tip">' + px(n ? L('點擊寶藏洞窟', 'TAP THE CAVE OF WONDERS') : L('祈願符不足', 'NO CHARMS LEFT'), 3, n ? '#ffe2c0' : '#a79e8a') + '</div>';
+      h += '<div class="gp-tip">' + px(n ? L('點擊山神', 'TAP THE MOUNTAIN GOD') : L('祈願符不足', 'NO CHARMS LEFT'), 3, n ? '#ffe2c0' : '#a79e8a') + '</div>';
       h += '<div class="gp-pity"><span>' + esc(L('保底', 'Pity')) + '</span><i><b style="width:' + Math.round(sat(D.pity / 10) * 100) + '%"></b></i><small>' + esc(L('再 ' + (10 - D.pity) + ' 次必出 SR', 'SR within ' + (10 - D.pity))) + '</small></div>';
       h += '<div class="gp-bottom"><span class="gp-charms">' + icon('star', 2) + '<b>' + n + '</b></span><button type="button" class="gp-prim" data-a="draw1"' + (n >= 1 ? '' : ' disabled') + '>' + esc(L('祈願 ×1', 'Draw ×1')) + '</button><button type="button" class="gp-prim gp-prim5" data-a="draw5"' + (n >= 5 ? '' : ' disabled') + '>' + esc(L('祈願 ×5', 'Draw ×5')) + '</button>';
       h += '<p class="gp-note">' + esc(L('祈願符：首領、每 20 題、成就、任務、升級、每日登入', 'Charms: bosses, every 20 answers, achievements, quests, level-ups, daily login')) + '</p></div>';
@@ -10563,12 +10606,12 @@ const PAGES = (() => {
   function onClick(e) {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, k = b.dataset.k;
     if (a === 'close') return close();
-    if (a === 'tap') { if (draw.busy) return shrineSkip(); if (draw.results) { const i = draw.flipped.indexOf(false); if (i >= 0) return flip(i); draw.results = null; return render(); } return doDraw(1); }
+    if (a === 'tap') { if (draw.busy) return shrineSkip(); if (draw.results) { const i = draw.flipped.indexOf(false); if (i >= 0) return flip(i); draw.results = null; shrineRest(); return render(); } return doDraw(1); }
     if (a === 'draw1') return doDraw(1);
     if (a === 'draw5') return doDraw(5);
     if (a === 'flip') return flip(+b.dataset.i);
     if (a === 'flipall') { draw.results.forEach((_, i) => setTimeout(() => flip(i), i * 220)); return; }
-    if (a === 'done') { draw.results = null; return render(); }
+    if (a === 'done') { draw.results = null; shrineRest(); return render(); }
     if (a === 'goshop') { shop.sel = k; return open('workshop'); }
     if (a === 'claim') { if (QUEST.claim(+b.dataset.i)) { sfx('coin', CAM.x, CAM.z, 1, 1.2); buzzPage(30); } else sfx('uiDeny', CAM.x, CAM.z, .6); return render(); }
     if (a === 'sel') { shop.sel = k; stageShowTower(k); sfx('uiHover', CAM.x, CAM.z, .7); return render(); }
@@ -10654,53 +10697,120 @@ function endlessNext() {
 }
 
 
-// The Cave of Wonders for the lucky draw: a colossal stone beast half-buried in the dunes, its maw
-// glowing with treasure-light, reached by steps and watched by braziers. Built in the game's own 3D
-// style; while the draw page is open the camera looks at it, and the draw ceremony plays at the mouth.
-const SHRINE = { g: null, X: 150, Z: 150, eyeMat: null, fallMat: null };
+// The mountain god's shrine for the lucky draw (山神祈願), built in the game's own 3D style. The god is
+// the mountain itself: a mossy stone giant with a carved face, a jaw that drops open when it roars, and
+// two great hands cupped in front of it where the prize appears. Waterfalls run off its shoulders, a
+// shrine gate and stone lanterns stand before it. While the draw page is open the camera looks at it.
+//  - SHRINE.head / SHRINE.jaw / SHRINE.eyes are separate so the ceremony can move them (89t-stage.js).
+//  - eyeMat, mouthMat and the waterfalls' colour take the colour of the best prize as a hint.
+const SHRINE = { g: null, X: 150, Z: 150, eyeMat: null, mouthMat: null, fallU: null, head: null, jaw: null, eyes: [], lamps: [], falls: [],
+  HEAD: [0, 5.1, -.9], MOUTH: [0, 6.2, 2.1], HAND: [0, 1.5, 4.2], FACE: [0, 7.6, 1.7] };
 function buildShrine() {
   if (SHRINE.g) return SHRINE.g;
-  const S = new Soup(), rng = makeRng(2027);
-  const rockD = C(0x4a3a34), rock = C(0x6a5444), rockL = C(0x8c7260), sand = C(0xc09a66), sandD = C(0x8f6a44), gold = C(0xd8a840), tooth = C(0xf2e6cc), dark = C(0x1a100c);
-  const HZ = -3.2, FZ = -0.2;
-  // The island of sand, with rock teeth hanging underneath.
-  S.cyl(10.5, .5, 0, -.25, 0, sand, { n: 16, l: L_DIRT }); S.cyl(10.8, 1.6, 0, -1.25, 0, sandD, { n: 16, l: L_DIRT });
-  for (let k = 0; k < 22; k++) { const a = k / 22 * TAU + rng() * .2, r = rng.range(2, 9.5), h = rng.range(2, 5); S.cone(rng.range(1.2, 2.4), h, Math.cos(a) * r, -2 - h / 2, Math.sin(a) * r, k % 3 ? rockD : rock, { n: 5, l: L_ROCK, r: [PI, rng() * 3, 0] }); }
-  for (let k = 0; k < 9; k++) { const a = rng() * TAU, r = rng.range(5.5, 9.6); S.rock(rng.range(.9, 2.1), Math.cos(a) * r, -.05, Math.sin(a) * r, mixC(sand, sandD, rng())); }
-  // Dune ridges around the back, leaving the front open.
-  for (let k = 0; k < 6; k++) { const a = rng() * TAU, r = rng.range(6, 9.4), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 1 && Math.abs(x) < 6) continue; S.rock(rng.range(1.2, 2.6), x, .05, z, mixC(sand, sandD, rng() * .7)); }
-  // The head, half-buried, facing +Z: skull, face slab, mane of rock spikes.
-  S.box(7.4, 5.4, 4.4, 0, 6.6, HZ, rock, { l: L_ROCK });
-  S.box(5.2, 4.0, 1.0, 0, 6.4, HZ + 2.2, rock, { l: L_ROCK });
-  for (let k = 0; k < 18; k++) { const a = -PI * .55 + k / 17 * PI * 1.1, x = Math.cos(a) * 4.9, y = 6.4 + Math.sin(a) * 4.3; S.cone(rng.range(.6, 1.1), rng.range(1.5, 2.6), x, y, HZ - 1.4, k % 2 ? rockD : rock, { n: 5, l: L_ROCK, r: [PI * .5, 0, a - PI * .5] }); }
-  // Brow ridges, eyes' sockets, cheeks, snout and nostrils.
-  for (const sx of [-1, 1]) { S.box(3.0, .85, 1.3, sx * 1.9, 7.75, FZ - .5, rockL, { l: L_ROCK, r: [0, 0, sx * .14] }); S.box(.6, .5, .6, sx * 3.2, 7.3, FZ - .9, rockD, { l: L_ROCK }); S.box(1.1, 2.2, 1.6, sx * 3.1, 5.6, FZ - .7, rock, { l: L_ROCK, r: [0, 0, sx * .1] }); }
-  S.box(4.4, 1.7, 2.0, 0, 5.6, FZ + .3, rock, { l: L_ROCK });
-  for (const sx of [-1, 1]) S.box(.6, .45, .4, sx * .95, 5.45, FZ + .4, dark, { l: L_PLAIN, jit: 0 });
-  // The open maw: lips, dark throat, teeth top and bottom, gold piled inside.
-  S.box(4.2, .65, .7, 0, 4.92, FZ + .1, rock, { l: L_ROCK });
-  S.box(4.8, 1.05, 1.7, 0, 2.32, FZ - .1, rock, { l: L_ROCK });
-  S.box(3.9, 2.3, 2.2, 0, 3.55, FZ - 1.35, dark, { l: L_PLAIN, jit: 0 });
-  for (let k = 0; k < 5; k++) { const x = -1.6 + k * .8; S.cone(.18, .55, x, 4.5, FZ + .25, tooth, { n: 4, l: L_PLAIN, jit: 0 }); S.cone(.16, .45, x, 2.78, FZ + .2, tooth, { n: 4, l: L_PLAIN, jit: 0, r: [PI, 0, 0] }); }
-  for (let k = 0; k < 16; k++) S.box(.16, .09, .16, rr(-1.5, 1.5), 2.72 + rr(0, .22), FZ - 1.5 + rr(-.4, .4), gold, { l: L_METAL, emis: .25, jit: 0, r: [0, rng() * 3, 0] });
-  // Ears.
-  for (const sx of [-1, 1]) { S.cone(.9, 1.5, sx * 3.3, 9.5, HZ + .3, rock, { n: 5, l: L_ROCK, r: [0, 0, sx * -.3] }); S.cone(.45, .8, sx * 3.3, 9.7, HZ + 1.0, rockD, { n: 4, l: L_ROCK, r: [0, 0, sx * -.3] }); }
-  // Steps up to the mouth, and the offering altar.
-  for (let k = 0; k < 4; k++) S.box(2.8, .18, .9, 0, .09, 5.4 - k * .85, sandD, { l: L_MASON });
-  S.box(1.5, .6, .9, 0, .3, 3.3, rockD, { l: L_MASON }); S.box(1.2, .12, .7, 0, .66, 3.3, gold, { l: L_METAL, emis: .15 });
-  // Pines all round, leaving the front open.
-  for (let k = 0; k < 14; k++) { const a = rng() * TAU, r = rng.range(6.5, 9.8), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 2.5 && Math.abs(x) < 5.5) continue; const T = new Soup(); PROP.pine(T, rng, rng.range(2.2, 3.6)); S.merge(T, { p: [x, 0, z], ry: rng() * TAU }); }
-  // Braziers before the mouth.
+  const S = new Soup(), rng = makeRng(2031);
+  const rockD = C(0x3f3d4c), rock = C(0x62607a), rockL = C(0x85839a), face = C(0xa29fae), snow = C(0xeef2fa), moss = C(0x4c7a34), mossD = C(0x345a26);
+  const grass = C(0x3f6a2c), grassD = C(0x2c4a20), earth = C(0x4a3a2a), red = C(0xd23a24), redD = C(0x8a2018), wood = C(0x4a3020), stone = C(0x8a8478), stoneD = C(0x5a564e);
+  const ivory = C(0xf0e6c8), straw = C(0xd8b66a), paper = [.96, .94, .86], dark = [.02, .015, .02], water = [.3, .55, .85], gold = C(0xd8a840);
+  // ---- The island: grass top, earth rim, rock teeth hanging underneath ----
+  S.cyl(11, .5, 0, -.25, 0, grass, { n: 18, l: L_DIRT }); S.cyl(11.3, 1.8, 0, -1.35, 0, earth, { n: 18, l: L_DIRT });
+  for (let k = 0; k < 24; k++) { const a = k / 24 * TAU + rng() * .2, r = rng.range(2, 10), h = rng.range(2.5, 7); S.cone(rng.range(1.2, 2.4), h, Math.cos(a) * r, -2.1 - h / 2, Math.sin(a) * r, k % 3 ? rockD : rock, { n: 5, l: L_ROCK, r: [PI, rng() * 3, 0] }); }
+  for (let k = 0; k < 36; k++) { const a = rng() * TAU, r = rng.range(8.6, 10.8); S.rock(rng.range(.25, .6), Math.cos(a) * r, .1, Math.sin(a) * r, mixC(rockD, rockL, rng())); }
+  for (let k = 0; k < 70; k++) { const a = rng() * TAU, r = rng.range(3, 10.4), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 3 && Math.abs(x) < 2.6) continue; S.box(.08, rng.range(.15, .4), .08, x, .14, z, mixC(grassD, moss, rng()), { l: L_PLAIN, sway: .5 }); }
+  // ---- The mountain behind: a main peak with crags stacked up it, two lower peaks, snow on top ----
+  const MZ = -4.8;
+  S.cone(7.4, 13.5, 0, 6.2, MZ, rockD, { n: 9, l: L_ROCK });
+  for (let i = 0; i < 12; i++) { const y = i * 1.05 + .2, R0 = 7 * (1 - i / 12.5), n = Math.max(3, 13 - i); for (let j = 0; j < n; j++) { const a = j / n * TAU + rng() * .4; if (Math.sin(a) > .3 && y < 10.4) continue; S.rock(rng.range(.9, 1.8) * (1 - i / 17), Math.cos(a) * R0 * rng.range(.75, 1), y, MZ + Math.sin(a) * R0 * rng.range(.75, 1), mixC(rockD, rockL, rng() * .7)); } }
+  S.cone(2.5, 3, 0, 11.6, MZ, snow, { n: 9, l: L_PLAIN }); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; S.rock(.55, Math.cos(a) * 1.8, 10.5, MZ + Math.sin(a) * 1.8, snow); }
+  for (const sx of [-1, 1]) {
+    S.cone(3.7, 9.4, sx * 6.9, 4.4, -3.0, rockD, { n: 7, l: L_ROCK });
+    for (let k = 0; k < 9; k++) { const a = rng() * TAU, y = rng.range(.3, 5.5), r = 3.5 * (1 - y / 9.4); if (Math.sin(a) > .5 && Math.abs(Math.cos(a)) < .5) continue; S.rock(rng.range(.7, 1.3), sx * 6.9 + Math.cos(a) * r, y, -3 + Math.sin(a) * r, mixC(rockD, rockL, rng() * .7)); }
+    S.cone(.95, 1.5, sx * 6.9, 8.45, -3.0, snow, { n: 7, l: L_PLAIN }); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + rng(); S.rock(.42, sx * 6.9 + Math.cos(a) * .9, 7.5 - rng() * .5, -3 + Math.sin(a) * .9, snow, { sq: .6 }); }
+  }
+  // ---- The body: chest, shoulders with snow and pines, and the two arms reaching forward ----
+  S.rock(3.7, 0, 2.9, -2.5, rock, { sq: 1.0, r: [0, .4, 0] });
+  for (const sx of [-1, 1]) {
+    S.rock(2.5, sx * 4.2, 5.0, -2.5, rock, { sq: .85 }); for (let k = 0; k < 4; k++) S.rock(rng.range(.55, .85), sx * (3.9 + k * .45), 6.75 - k * .12, -3.1 + (k % 2) * .5, snow, { sq: .55 }); S.rock(1.0, sx * 3.5, 6.1, -1.5, moss, { sq: .5 });
+    for (let k = 0; k < 2; k++) { const T = new Soup(); PROP.pine(T, rng, rng.range(1.5, 2.1)); S.merge(T, { p: [sx * (4.2 + k * .9), 6.7 - k * .3, -2.9 - k * .4], ry: rng() * TAU }); }
+    S.seg([sx * 4.9, 4.7, -1.9], [sx * 5.7, 1.4, 1.3], 1.3, 1.1, rock, { l: L_ROCK, n: 7 });
+    S.rock(1.3, sx * 5.75, 1.2, 1.45, rockD, { sq: .9 }); S.rock(.8, sx * 5.4, 2.4, .9, moss, { sq: .5 });
+    S.seg([sx * 5.7, 1.15, 1.5], [sx * 2.1, 1.0, 3.9], 1.05, .85, rock, { l: L_ROCK, n: 7 });
+    S.rock(.6, sx * 3.9, 1.85, 2.9, moss, { sq: .45 });
+    // The hand: a tilted palm, low curled fingers along the front, a thumb on the outside.
+    S.box(2.3, .55, 2.3, sx * 1.15, 1.0, 4.2, rockL, { l: L_ROCK, r: [0, 0, sx * .2] });
+    for (let i = 0; i < 4; i++) S.box(.5, .7, .62, sx * (.34 + i * .55), 1.22 + i * .09, 5.42 - i * .1, i % 2 ? face : rockL, { l: L_ROCK, r: [-.32, 0, sx * .12] });
+    S.box(.58, 1.15, .7, sx * 2.5, 1.7, 3.9, face, { l: L_ROCK, r: [0, 0, sx * .42] });
+  }
+  // The offering bowl in the cupped hands.
+  S.cyl(1.0, .22, 0, 1.3, 4.2, gold, { n: 12, l: L_METAL, emis: .12 }); S.cyl(.78, .06, 0, 1.43, 4.2, [1.0, .68, .24], { n: 12, l: L_PLAIN, emis: .3, jit: 0 });
+  // ---- The way up: stone path, shrine gate, lanterns, cairns ----
+  for (let k = 0; k < 5; k++) S.box(2.6 - (k % 2) * .2, .14, .82, rng.range(-.1, .1), .07, 6.3 + k * .92, k % 2 ? stone : stoneD, { l: L_MASON });
+  const TZ = 9.3;
+  for (const sx of [-1, 1]) { S.cyl(.27, 6.2, sx * 4.0, 3.1, TZ, red, { n: 8, l: L_WOOD }); S.cyl(.38, .45, sx * 4.0, .22, TZ, stoneD, { n: 8, l: L_MASON }); }
+  S.box(10.2, .34, .8, 0, 6.6, TZ, wood, { l: L_WOOD }); S.box(9.5, .38, .56, 0, 6.24, TZ, red, { l: L_WOOD }); S.box(8.4, .26, .34, 0, 5.3, TZ, redD, { l: L_WOOD }); S.box(.8, .68, .16, 0, 5.77, TZ + .1, wood, { l: L_WOOD }); S.box(.56, .44, .04, 0, 5.77, TZ + .21, gold, { l: L_METAL, emis: .2 });
+  // A straw rope with paper streamers hangs under the gate's beam.
+  { const P = []; for (let k = 0; k <= 8; k++) { const u = k / 8; P.push([lerp(-3.8, 3.8, u), 6.0 - Math.sin(u * PI) * .3, TZ + .34]); }
+    for (let k = 0; k < 8; k++) S.seg(P[k], P[k + 1], .16, .16, k % 2 ? straw : mulC(straw, .8), { l: L_CLOTH, n: 5 });
+    for (const k of [1, 2, 3, 5, 6, 7]) { const p = P[k]; S.box(.24, .3, .04, p[0], p[1] - .32, p[2] + .06, paper, { l: L_CLOTH, jit: 0, sway: .5 }); S.box(.24, .3, .04, p[0] + .11, p[1] - .6, p[2] + .08, paper, { l: L_CLOTH, jit: 0, sway: .8 }); } }
   SHRINE.lamps = [];
-  for (const sx of [-1, 1]) { const x = sx * 3.4, z = 4.6; S.box(.7, .2, .7, x, .1, z, rockD, { l: L_MASON }); S.cyl(.16, 1.1, x, .65, z, rockL, { n: 6, l: L_MASON }); S.box(.6, .5, .6, x, 1.45, z, rockL, { l: L_MASON }); S.box(.34, .26, .34, x, 1.45, z, [2.4, 1.3, .4], { l: L_PLAIN, emis: .9, jit: 0 }); S.cone(.6, .5, x, 1.95, z, rockD, { n: 4, l: L_MASON }); SHRINE.lamps.push([x, 1.45, z]); }
-  const g = new THREE.Group(), m = new THREE.Mesh(S.build(), MAT.world); m.castShadow = true; m.receiveShadow = true; g.add(m);
-  // Eyes and the treasure-light in the maw are separate meshes so they can pulse.
-  const eye = SHRINE.eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 1.8, .5) });
-  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(1.15, .32, .16), eye); e.position.set(sx * 1.7, 7.2, FZ - .34); e.rotation.z = sx * .1; g.add(e); }
-  const fall = SHRINE.fallMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.5, .5), transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false });
-  { const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 2.35), fall); glow.position.set(0, 3.6, FZ + .04); g.add(glow); }
+  for (const sx of [-1, 1]) { const x = sx * 6.0, z = 7.6; S.box(.9, .25, .9, x, .12, z, stoneD, { l: L_MASON }); S.cyl(.2, 1.1, x, .8, z, stone, { n: 6, l: L_MASON }); S.box(.8, .16, .8, x, 1.42, z, stoneD, { l: L_MASON }); for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S.box(.1, .5, .1, x + ax * .3, 1.75, z + az * .3, stone, { l: L_MASON }); S.cone(.85, .6, x, 2.3, z, stoneD, { n: 4, l: L_MASON, r: [0, PI / 4, 0] }); SHRINE.lamps.push([x, 1.62, z]); }
+  for (const [x, z] of [[-8.2, 5.2], [7.9, 4.6], [-2.6, 10.0], [8.6, 2.6]]) { const T = new Soup(); PROP.cairn(T, rng); S.merge(T, { p: [x, 0, z] }); }
+  // Pools under the two waterfalls.
+  for (const sx of [-1, 1]) { S.cyl(1.5, .1, sx * 6.9, .06, 1.6, water, { n: 12, l: L_PLAIN, emis: .3, jit: 0 }); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; S.rock(.34, sx * 6.9 + Math.cos(a) * 1.6, .12, 1.6 + Math.sin(a) * 1.6, mixC(stoneD, rockL, rng())); } }
+  // Pines round the back and sides, leaving the front open.
+  for (let k = 0; k < 22; k++) { const a = rng() * TAU, r = rng.range(7.6, 10.4), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 1.5 && Math.abs(x) < 6.2) continue; if (dist2(x, z, Math.sign(x) * 6.9, 1.6) < 4) continue; const T = new Soup(); PROP.pine(T, rng, rng.range(2.4, 4.2)); S.merge(T, { p: [x, 0, z], ry: rng() * TAU }); }
+  const g = new THREE.Group(), body = new THREE.Mesh(S.build(), MAT.world); body.castShadow = true; body.receiveShadow = true; g.add(body);
+
+  // ---- The head (its own group, so it can lift, shake and roar) ----
+  const H = new Soup();
+  H.ico(2.75, 0, 2.7, 0, rock, { d: 1, sc: [1.08, 1.05, .98], l: L_ROCK });
+  H.box(4.1, 1.9, .8, 0, 3.55, 2.15, face, { l: L_ROCK }); H.box(3.5, 1.75, .8, 0, 1.85, 2.15, face, { l: L_ROCK });
+  for (const sx of [-1, 1]) {
+    H.box(2.3, .62, 1.1, sx * 1.2, 4.12, 2.55, rockD, { l: L_ROCK, r: [0, 0, sx * .22] });
+    H.box(1.4, .66, .3, sx * 1.15, 3.36, 2.45, dark, { l: L_PLAIN, jit: 0, r: [0, 0, sx * .12] });
+    H.rock(.72, sx * 1.8, 2.45, 2.3, rockL, { sq: .9 });
+    H.rock(1.05, sx * 2.55, 3.3, .9, moss, { sq: .9 }); H.rock(.85, sx * 2.7, 2.1, 1.1, mossD, { sq: 1 }); H.rock(.7, sx * 2.5, 1.2, 1.2, moss, { sq: 1.1 });
+    { const T = new Soup(); PROP.pine(T, rng, 1.7); H.merge(T, { p: [sx * 1.55, 5.1, -.7], ry: rng() * TAU }); }
+  }
+  H.box(.8, .8, 1.1, 0, 3.8, 2.6, rockD, { l: L_ROCK });
+  H.box(.8, 1.35, .9, 0, 2.75, 2.75, rockL, { l: L_ROCK, r: [-.18, 0, 0] }); H.box(1.35, .45, .6, 0, 2.18, 2.72, rockL, { l: L_ROCK });
+  H.box(3.4, .5, 1.0, 0, 1.72, 2.5, rock, { l: L_ROCK });
+  for (let k = 0; k < 6; k++) H.box(.3, .36, .2, -1.05 + k * .42, 1.36, 2.82, ivory, { l: L_PLAIN, jit: 0 });
+  H.box(3.0, 1.5, 1.7, 0, .85, 1.7, dark, { l: L_PLAIN, jit: 0 });
+  // A crown of crags with snow, and a tiny wayside shrine on top.
+  for (let k = 0; k < 7; k++) { const a = (k / 6 - .5) * 2.1, x = Math.sin(a) * 2.35, y = 2.7 + Math.cos(a) * 2.5; H.cone(rng.range(.5, .72), rng.range(1.5, 2.2), x, y + .6, .1, k % 2 ? rockD : rock, { n: 5, l: L_ROCK, r: [0, 0, -a * .8] }); }
+  H.rock(1.7, 0, 5.15, -.4, snow, { sq: .32 });
+  H.box(.8, .5, .7, 0, 5.75, .25, wood, { l: L_WOOD }); H.box(1.15, .14, 1.0, 0, 6.07, .25, red, { l: L_WOOD }); H.box(1.25, .1, .2, 0, 6.18, .25, redD, { l: L_WOOD }); H.box(.3, .3, .05, 0, 5.72, .62, gold, { l: L_METAL, emis: .3 });
+  const head = SHRINE.head = new THREE.Group(), hm = new THREE.Mesh(H.build(), MAT.world); hm.castShadow = true; hm.receiveShadow = true; head.add(hm);
+  head.position.set(SHRINE.HEAD[0], SHRINE.HEAD[1], SHRINE.HEAD[2]); g.add(head);
+  // Eyes: glowing slits that open wide for the ceremony.
+  const eye = SHRINE.eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.4, .4) });
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(1.12, .46, .14), eye); e.position.set(sx * 1.15, 3.36, 2.62); e.rotation.z = sx * .12; head.add(e); SHRINE.eyes.push(e); }
+  // The light inside the mouth.
+  const mm = SHRINE.mouthMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.3, .4), transparent: true, opacity: .0, blending: THREE.AdditiveBlending, depthWrite: false });
+  { const p = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.5), mm); p.position.set(0, .85, 2.56); head.add(p); }
+  // The lower jaw, hinged at the back of the mouth: slab, chin, teeth, two tusks, a beard of moss.
+  const J = new Soup();
+  J.box(3.4, .75, 2.6, 0, -.45, 1.2, rock, { l: L_ROCK }); J.rock(.95, 0, -1.0, 1.9, rockL, { sq: .8 });
+  for (let k = 0; k < 5; k++) J.box(.3, .34, .2, -.84 + k * .42, .06, 2.4, ivory, { l: L_PLAIN, jit: 0 });
+  for (const sx of [-1, 1]) J.cone(.28, 1.25, sx * 1.48, .5, 2.55, ivory, { n: 5, l: L_PLAIN, jit: 0, r: [0, 0, sx * -.1] });
+  for (let k = 0; k < 9; k++) { const x = -1.4 + k * .35, h = 1.1 + Math.sin(k * 1.9) * .35 + (k === 4 ? .6 : 0); J.box(.24, h, .16, x, -1.1 - h / 2, 2.1 + (k % 2) * .12, k % 2 ? moss : mossD, { l: L_CLOTH, sway: .35 }); }
+  const jaw = SHRINE.jaw = new THREE.Group(), jm = new THREE.Mesh(J.build(), MAT.world); jm.castShadow = true; jm.receiveShadow = true; jaw.add(jm); jaw.position.set(0, 1.25, .6); head.add(jaw);
+
+  // ---- Waterfalls off the two lower peaks (their own shader, so the colour can change) ----
+  const fu = SHRINE.fallU = { uTime: SH.uTime, uCol: { value: new THREE.Vector3(.55, .8, 1.25) }, uA: { value: .85 } };
+  const fmat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: fu,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `precision highp float; varying vec2 vUv; uniform float uTime; uniform vec3 uCol; uniform float uA;
+float h(float p){ return fract(sin(p * 127.1) * 43758.5453); }
+void main(){
+  float s = floor(vUv.x * 9.0), k = h(s + 1.0), y = floor(vUv.y * 40.0) / 40.0;
+  float flow = fract(y * (1.4 + k) + uTime * (.7 + k * .7) + k * 7.0), a = smoothstep(0.0, .3, flow) * smoothstep(1.0, .45, flow);
+  float edge = smoothstep(0.0, .16, vUv.x) * smoothstep(1.0, .84, vUv.x), foam = step(.82, k) * a;
+  gl_FragColor = vec4(uCol * (.5 + .6 * a + .9 * foam), uA * edge * (.5 + .5 * a));
+}` });
+  for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 6.4), fmat); f.position.set(sx * 6.9, 3.0, .12); f.rotation.x = -.36; f.renderOrder = 2; g.add(f); SHRINE.falls.push([sx * 6.9, .2, 1.3]); }
   g.position.set(SHRINE.X, -2.4, SHRINE.Z); g.rotation.y = CAM.yaw; g.visible = false; R.scene.add(g);
-  SHRINE.g = g; SHRINE.FZ = FZ; return g;
+  SHRINE.g = g; return g;
 }
 
 
@@ -10709,7 +10819,7 @@ function buildShrine() {
 //  - 'forge':  a forge island where the real tower model stands and is rebuilt, piece by piece, as its
 //              workshop upgrades add up (the look evolves every 3 upgrade levels);
 //  - 'keep':   the camera turns to the castle on the live battlefield (beacon page).
-const STAGE = { mode: null, keep: null, t: 0, cer: null, disp: null, dispKey: '', flames: [], push: 0 };
+const STAGE = { mode: null, keep: null, t: 0, cer: null, disp: null, dispKey: '', flames: [], push: 0, look: null, sun: null, ems: [], wake: 0, jaw: 0 };
 const FORGE = { g: null, X: -150, Z: 150 };
 const DISP_IDX = 40, UNSAFE_UPD = new Set(['guard', 'alchemy', 'sapper']);
 const stageW = (g, x, y, z) => g.localToWorld(new THREE.Vector3(x, y, z));
@@ -10763,22 +10873,60 @@ function stageSpark(col) {
 }
 
 // ---- Open / close ----
+// The stages stand far from the battlefield, so each brings its own sun (with shadows) and bare ground
+// (no snow, sand or moss cover from whichever land the battle is on), and gives the board's back on close.
+const STAGE_BARE = { cover: [0, .55, .3, .5], coverCol: [1, 1, 1], coverP: [.7, .6, 0, 0] };
+const STAGE_EM = 41;
+function stageSun() {
+  const g = STAGE.mode === 'shrine' ? SHRINE.g : STAGE.mode === 'forge' ? FORGE.g : null; if (!g || !STAGE.look) return;
+  if (LOOK.to !== STAGE.look) LOOK.to = STAGE.look;
+  SH.uCover.value.fromArray(STAGE_BARE.cover); SH.uCoverCol.value.fromArray(STAGE_BARE.coverCol); SH.uCoverP.value.fromArray(STAGE_BARE.coverP);
+  LT.moon.target.position.copy(stageW(g, 0, 3, 0)); LT.moon.position.copy(stageW(g, STAGE.sun[0], STAGE.sun[1], STAGE.sun[2]));
+  STAGE.ems.forEach((e, i) => { LT.emitters[STAGE_EM + i] = e; });
+}
+function stageWorldBack() {
+  STAGE.look = null; STAGE.ems.forEach((e, i) => { e.alive = false; LT.emitters[STAGE_EM + i] = null; }); STAGE.ems.length = 0;
+  const b = LOOK.bio; if (!b) return;
+  SH.uCover.value.fromArray(b.cover); SH.uCoverCol.value.fromArray(b.coverCol); SH.uCoverP.value.fromArray(b.coverP);
+  const m = G.B && G.B.mirrored, p = b.moonPos; LT.moon.position.set(m ? p[2] : p[0], p[1], m ? p[0] : p[2]); LT.moon.target.position.set(0, 0, 0);
+}
+// A lantern: a real flame, plus a warm light the spotlights can pick up.
+function stageLamp(g, x, y, z, size, I) {
+  const p = stageW(g, x, y, z);
+  STAGE.flames.push(addFlame({ x: p.x, y: p.y, z: p.z, size, layers: 2, glow: .55, embers: .6, r: 1, g: .52, b: .18 }));
+  STAGE.ems.push({ x: p.x, y: p.y + .3, z: p.z, r: 1, g: .58, b: .26, I, range: 13, on: 1, alive: true, seed: rnd() * 50, spot: true, dx: 0, dz: 0, fl: 1, _spot: 0 });
+}
 function stageOpen(mode) {
   if (STAGE.mode === mode) return;
   if (STAGE.mode) stageClose(true);
-  STAGE.mode = mode; STAGE.t = 0; STAGE.cer = null; STAGE.push = 0;
+  STAGE.mode = mode; STAGE.t = 0; STAGE.cer = null; STAGE.push = 0; STAGE.wake = 0; STAGE.jaw = 0;
   if (!STAGE.keep) STAGE.keep = { man: CAM.man, mx: CAM.mx, mz: CAM.mz, mzoom: CAM.mzoom, elev: CAM.elev };
-  // The cave reads best from lower down; the forge from a little higher.
+  // The god reads best from lower down; the forge from a little higher.
   CAM.elev = (mode === 'shrine' ? 24 : 30) * PI / 180;
   const lob = document.getElementById('lobby'); if (lob) lob.style.visibility = 'hidden';
-  if (mode === 'shrine') { buildShrine().visible = true; const L = lookOf(BIOMES.find(b => b.key === 'dunes')); L.grade[1] *= 1.3; L.mi[0] *= 1.25; L.hi[0] *= 1.35; L.mist[3] *= .5; LOOK.to = L; }
-  if (mode === 'forge') { buildForge().visible = true; const L = lookOf(BIOMES.find(b => b.key === 'ashen')); L.grade[1] *= 1.1; L.hi[0] *= 1.25; L.mist[3] *= .5; LOOK.to = L; for (const [x, y, z] of FORGE.fires) { const p = stageW(FORGE.g, x, y, z); STAGE.flames.push(addFlame({ x: p.x, y: p.y, z: p.z, size: .42, layers: 2, glow: .55, embers: .6, r: 1, g: .5, b: .16 })); } const hp = stageW(FORGE.g, 0, .95, -3.8); STAGE.flames.push(addFlame({ x: hp.x, y: hp.y, z: hp.z, size: .5, layers: 2, glow: .6, embers: .8, r: 1, g: .46, b: .14 })); }
+  if (mode === 'shrine') {
+    const g = buildShrine(); g.visible = true;
+    // Late-afternoon mountain light: a warm sun from the front left, cool sky, little mist.
+    const L = lookOf(BIOMES.find(b => b.key === 'verdant')); L.mc = [1.0, .9, .72]; L.mi[0] = 2.1; L.hs = [.5, .62, .85]; L.hg = [.16, .17, .14]; L.hi[0] = 1.25; L.fc = [.4, .5, .8]; L.fi[0] = .45; L.mist[3] *= .35; L.grade[1] *= 1.12;
+    STAGE.look = L; STAGE.sun = [-24, 40, 38];
+    for (const [x, y, z] of SHRINE.lamps) stageLamp(g, x, y, z, .34, 26);
+  }
+  if (mode === 'forge') {
+    const g = buildForge(); g.visible = true;
+    // Forge light: a warm lamp-like key from the front left over a dim blue night, little mist.
+    const L = lookOf(BIOMES.find(b => b.key === 'ashen')); L.mc = [1.0, .8, .58]; L.mi[0] = 1.9; L.hi[0] *= 1.5; L.fi[0] = .5; L.grade[1] *= 1.12; L.mist[3] *= .25;
+    STAGE.look = L; STAGE.sun = [-26, 38, 40];
+    for (const [x, y, z] of FORGE.fires) { const p = stageW(g, x, y, z); STAGE.flames.push(addFlame({ x: p.x, y: p.y, z: p.z, size: .42, layers: 2, glow: .55, embers: .6, r: 1, g: .5, b: .16 })); }
+    const hp = stageW(g, 0, .95, -3.8); STAGE.flames.push(addFlame({ x: hp.x, y: hp.y, z: hp.z, size: .5, layers: 2, glow: .6, embers: .8, r: 1, g: .46, b: .14 }));
+  }
+  stageSun();
 }
 function stageClose(swap) {
   if (!STAGE.mode) return;
   if (SHRINE.g) SHRINE.g.visible = false; if (FORGE.g) FORGE.g.visible = false;
   for (const f of STAGE.flames) removeFlame(f); STAGE.flames.length = 0; stageDropTower();
   if (STAGE.cer && STAGE.cer.orb) R.scene.remove(STAGE.cer.orb); STAGE.cer = null;
+  stageWorldBack();
   STAGE.mode = null; if (swap) return;
   const k = STAGE.keep; STAGE.keep = null;
   if (k) { CAM.man = k.man; CAM.mx = k.mx; CAM.mz = k.mz; CAM.mzoom = k.mzoom; if (k.elev !== undefined) CAM.elev = k.elev; }
@@ -10798,6 +10946,7 @@ function stageTick(dt) {
   const m = STAGE.mode; if (!m) return; STAGE.t += dt;
   const side = innerWidth > 760;
   if (m === 'keep' && G.B) { const b = G.B.beacon; stageAim(b.x, b.y + .6, b.z, 1.55, side); return; }
+  stageSun();
   if (m === 'forge') {
     const t0 = STAGE.disp, top = t0 ? Math.min(4.5, towerTop(t0)) : 2.5, p = stageW(FORGE.g, 0, .5 + top * .45, 0); stageAim(p.x, p.y, p.z, 2.5, side);
     const t = STAGE.disp; if (t) { LT.emitters[DISP_IDX] = t.em; if (t.state !== 'active' || !UNSAFE_UPD.has(t.kind)) t.update(dt); else { t.appear = 1; updateTierFX(t, dt); t.em.on = 1; } t.group.rotation.y = t.yaw + Math.sin(STAGE.t * .4) * .35; t.em.I = Math.min(t.em.I, 3.2); t.em.range = 9; const stars = META.D.stars[t.kind] || 0; for (let i = 0; i < stars; i++) { const a = STAGE.t * 1.2 + i / stars * TAU, top = towerTop(t); FX.add.push(t.x + Math.cos(a) * 1.7, t.y + top * .55 + Math.sin(STAGE.t * 2 + i) * .2, t.z + Math.sin(a) * 1.7, .3, .3, 0, 0, 2.8, 2.3, .6, 1, 0, 0, 0, 0); } }
@@ -10806,46 +10955,78 @@ function stageTick(dt) {
   shrineTick(dt);
 }
 
-// ---- The shrine and the draw ceremony ----
-const CER_T = { orb: 1.05, burst: 2.45 };
+// ---- The mountain god and the draw ceremony ----
+// 0 .. roar: the god wakes, lifts its head and roars (jaw wide, shockwaves, falling rock, shaking).
+// roar .. burst: it breathes light into its cupped hands, where an orb in the prize's colour grows.
+// burst: the orb bursts into a pillar of light and the cards come out.
+const CER_T = { roar: 1.35, burst: 3.0 };
+const GOD_GOLD = [2.4, 1.4, .4], FALL_BLUE = [.55, .8, 1.25];
 function shrineTick(dt) {
-  const t = STAGE.t, c = STAGE.cer, FZ = SHRINE.FZ, side = false;
-  const ct = c ? c.t += dt : 0, push = c ? (ct < CER_T.burst ? smooth(0, 1, ct / 1.1) : Math.max(0, 1 - (ct - CER_T.burst) * 2)) : 0;
-  // Camera: the whole island, pushing in on the god's face during the ceremony.
-  const base = stageW(SHRINE.g, 0, 4.2, 0), face = stageW(SHRINE.g, 0, 6.2, FZ), aim = [lerp(base.x, face.x, push), lerp(base.y, face.y, push), lerp(base.z, face.z, push)];
-  stageAim(aim[0], aim[1], aim[2], lerp(1.3, 1.95, push), side);
-  const col = c ? c.col : [2.2, 1.1, .35], hint = c ? smooth(.2, .9, ct) : 0, glow = 1 + .25 * Math.sin(t * 2.2) + (c && ct < CER_T.burst ? 3 * hint : 0);
-  SHRINE.eyeMat.color.setRGB(lerp(2.2, col[0], hint) * glow, lerp(1.1, col[1], hint) * glow, lerp(.35, col[2], hint) * glow);
-  SHRINE.fallMat.color.setRGB(lerp(.7, col[0] * .8, hint), lerp(.95, col[1] * .8, hint), lerp(1.4, col[2] * .8, hint)); SHRINE.fallMat.opacity = .42 + .12 * Math.sin(t * 9) + hint * .25;
-  for (const [x, y, z] of SHRINE.lamps) { const p = stageW(SHRINE.g, x, y, z), f = .8 + .2 * Math.sin(t * 13 + x); FX.add.push(p.x, p.y, p.z, 3 * f, 3 * f, 0, 0, 2.6, 1.6, .5, .9, 2, 0, 0, 0); FX.add.push(p.x, p.y, p.z, .7, .6, 0, 0, 3, 2.2, .9, 1, 0, 0, 0, 0); if (rnd() < dt * 3) fxPart(p.x, p.y + .2, p.z, 0, rr(.3, .7), 0, rr(.6, 1), .04, 2.6, 1.6, .5, { drag: .5 }); }
-  { const p = stageW(SHRINE.g, 0, .7, 2.7); FX.add.push(p.x, p.y + .2, p.z, 1.4, 1.4, 0, 0, 2.6, 1.7, .5, .6, 2, 0, 0, 0); if (rnd() < dt * 6) fxPart(p.x + rr(-.1, .1), p.y + .1, p.z + rr(-.1, .1), 0, rr(.6, 1.2), 0, rr(.6, 1.1), rr(.04, .07), 2.8, 1.5, .4, { drag: .6, rise: .3 }); }
-  for (const sx of [-1, 1]) { const p = stageW(SHRINE.g, sx * 1.12, 6.1, FZ + .3), e = glow - 1; FX.add.push(p.x, p.y, p.z, 1.4 + e * 1.4, .8 + e * .7, 0, 0, col[0] * .9, col[1] * .9, col[2] * .9, .35 + e * .2, 2, 0, 0, 0); }
-  if (rnd() < dt * 14) { const p = stageW(SHRINE.g, rr(-.7, .7), .3, FZ + 1.2); fxPart(p.x, p.y, p.z, rr(-.5, .5), rr(.8, 1.8), rr(-.5, .5), rr(.4, .8), rr(.04, .08), .9, 1.2, 1.6, { grav: 5 }); }
-  if (rnd() < dt * 1.5) { const a = rnd() * TAU, p = stageW(SHRINE.g, Math.cos(a) * 8, rr(3, 9), Math.sin(a) * 8); fxSmoke(p.x, p.y, p.z, rr(-.3, .3), rr(0, .2), rr(-.3, .3), rr(5, 8), rr(1.5, 2.5), 1.5, .9, .88, .95, .12, { drag: .2 }); }
+  const t = STAGE.t, c = STAGE.cer, g = SHRINE.g, HD = SHRINE.HEAD, HA = SHRINE.HAND;
+  const ct = c ? c.t += dt : 0, live = c && !c.burst;
+  // How awake the god is (eyes), how far the jaw is open, and how much of the prize colour shows.
+  const roar = live ? smooth(.1, .3, ct) * (1 - smooth(CER_T.roar - .15, CER_T.roar + .25, ct) * .55) * (1 - smooth(CER_T.burst - .7, CER_T.burst - .1, ct)) : 0;
+  STAGE.wake = damp(STAGE.wake, c ? (c.burst ? .5 : 1) : 0, live ? 14 : 2.5, dt); STAGE.jaw = damp(STAGE.jaw, roar, 16, dt);
+  const wake = STAGE.wake, hint = c ? smooth(CER_T.roar - .2, CER_T.roar + .9, ct) : 0, col = c ? c.col : GOD_GOLD;
+  const mix = (a, b, i) => lerp(a[i], b[i], hint);
+  // The head: slow breathing while it sleeps; lifted, thrown back and shaking while it roars.
+  const sh = live && ct < CER_T.roar ? STAGE.jaw : 0, hd = SHRINE.head;
+  hd.position.set(HD[0] + rr(-1, 1) * .07 * sh, HD[1] + Math.sin(t * 1.1) * .05 + wake * .28 + rr(-1, 1) * .05 * sh, HD[2] + wake * .12);
+  hd.rotation.set(-.16 * wake * (.4 + .6 * STAGE.jaw) + Math.sin(t * 1.1) * .012, Math.sin(t * .37) * .03 * (1 - wake), rr(-1, 1) * .035 * sh);
+  SHRINE.jaw.rotation.x = .02 + Math.max(0, Math.sin(t * 1.1 - .5)) * .02 + STAGE.jaw * .62 + (sh ? Math.sin(t * 46) * .03 : 0);
+  // Eyes: sleepy slits that snap wide open; they, the mouth and the waterfalls take the prize's colour.
+  const pulse = .82 + .18 * Math.sin(t * 2.1), eg = lerp(.55 * pulse, 2.6 + .5 * Math.sin(t * 30), wake) * (1 + hint * .5);
+  for (const e of SHRINE.eyes) e.scale.set(1 + wake * .08, lerp(.3, 1.25, wake), 1);
+  SHRINE.eyeMat.color.setRGB(mix(GOD_GOLD, col, 0) * eg, mix(GOD_GOLD, col, 1) * eg, mix(GOD_GOLD, col, 2) * eg);
+  SHRINE.mouthMat.color.setRGB(mix(GOD_GOLD, col, 0), mix(GOD_GOLD, col, 1), mix(GOD_GOLD, col, 2)); SHRINE.mouthMat.opacity = sat(STAGE.jaw * 1.6) * (.75 + .25 * Math.sin(t * 38));
+  SHRINE.fallU.uCol.value.set(lerp(FALL_BLUE[0], col[0] * .7, hint), lerp(FALL_BLUE[1], col[1] * .7, hint), lerp(FALL_BLUE[2], col[2] * .7, hint));
+  // Camera: the whole god; in on the face for the roar; then down to the hands; back out at the burst.
+  const k1 = live ? smooth(0, .5, ct) * (1 - smooth(CER_T.roar, CER_T.roar + .7, ct)) : 0, k2 = live ? smooth(CER_T.roar, CER_T.roar + .7, ct) : 0;
+  const A = [0, 4.5, 1.5], F = SHRINE.FACE, Hn = [0, 2.7, 3.9], lp = [0, 1, 2].map(i => A[i] + (F[i] - A[i]) * k1 + (Hn[i] - A[i]) * k2), p = stageW(g, lp[0], lp[1], lp[2]);
+  const fit = CAM.base / Math.max(19.5, 11.5 / Math.max(.4, CAM.aspect));
+  stageAim(p.x, p.y, p.z, fit * (1 + k1 * .55 + k2 * .45), false);
+  // Always there: eye glow, bowl glow, mist off the waterfalls, fireflies, a drifting cloud now and then.
+  for (const sx of [-1, 1]) { const q = SHRINE.head.localToWorld(new THREE.Vector3(sx * 1.15, 3.36, 2.8)), a = .22 + wake * .5; FX.add.push(q.x, q.y, q.z, 1.5 + wake * 2.2, .9 + wake * 1.3, 0, 0, mix(GOD_GOLD, col, 0), mix(GOD_GOLD, col, 1), mix(GOD_GOLD, col, 2), a, 2, 0, 0, 0); }
+  { const q = stageW(g, HA[0], HA[1] + .1, HA[2]); FX.add.push(q.x, q.y, q.z, 1.7, 1.0, 0, 0, 2.2, 1.5, .5, .16 + .05 * Math.sin(t * 3), 2, 0, 0, 0); if (rnd() < dt * 5) fxPart(q.x + rr(-.5, .5), q.y, q.z + rr(-.5, .5), 0, rr(.5, 1.1), 0, rr(.7, 1.3), rr(.04, .07), 2.8, 1.7, .5, { drag: .6, rise: .3 }); }
+  for (const [x, y, z] of SHRINE.falls) { if (rnd() < dt * 22) { const q = stageW(g, x + rr(-.6, .6), y, z + rr(-.2, .3)); fxPart(q.x, q.y, q.z, rr(-.9, .9), rr(1, 2.4), rr(-.4, .9), rr(.4, .8), rr(.05, .09), 1.1, 1.4, 1.8, { grav: 6 }); } if (rnd() < dt * 2.5) { const q = stageW(g, x + rr(-.5, .5), y + .3, z + .3); fxSmoke(q.x, q.y, q.z, rr(-.2, .2), rr(.3, .7), rr(-.1, .3), rr(1.6, 2.6), rr(.7, 1.1), 1.2, .8, .9, 1.05, .16, { drag: .5 }); } }
+  if (rnd() < dt * 3) { const q = stageW(g, rr(-8, 8), rr(.5, 3.5), rr(1, 9)); fxPart(q.x, q.y, q.z, rr(-.3, .3), rr(-.05, .25), rr(-.3, .3), rr(1.6, 2.8), rr(.04, .06), 1.9, 2.4, .7, { drag: .3, wob: 1 }); }
+  if (rnd() < dt * .7) { const q = stageW(g, rr(-9, 9), rr(8, 12.5), rr(-7, -3)); fxSmoke(q.x, q.y, q.z, rr(-.5, .5), 0, 0, rr(6, 9), rr(2, 3.2), 1.3, .95, .96, 1.02, .1, { drag: .1 }); }
   if (!c) return;
-  // 1. The god stirs: the island shakes harder and harder, rocks break off the peak.
-  if (ct < CER_T.orb) { FX.shake = Math.max(FX.shake, .25 + ct * .9); if (rnd() < dt * 18) { const p = stageW(SHRINE.g, rr(-4.5, 4.5), rr(4, 10), -3.2 + rr(-1, 3)); fxPart(p.x, p.y, p.z, rr(-1, 1), rr(0, 1.5), rr(-1, 1), 1.4, rr(.1, .22), .4, .36, .42, { grav: 9 }); } if (rnd() < dt * 8) { const p = stageW(SHRINE.g, rr(-6, 6), .2, rr(-6, 6)); fxDust(p.x, p.y, p.z, 2, 1, { speed: 2, a: .35 }); } }
-  // 2. A light leaves the god's mouth and floats down to the altar.
-  if (ct >= CER_T.orb && !c.orb && ct < CER_T.burst) {
-    const o = c.orb = new THREE.Group(); o.add(new THREE.Mesh(new THREE.SphereGeometry(.32, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(col[0], col[1], col[2]) })));
-    o.add(new THREE.Mesh(new THREE.SphereGeometry(.62, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(col[0] * .5, col[1] * .5, col[2] * .5), transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false })));
-    R.scene.add(o); sfx('charge', CAM.x, CAM.z, 1, c.best === 'SSR' ? 1 : .5);
+  const mouth = SHRINE.head.localToWorld(new THREE.Vector3(0, .8, 3.0)), hand = stageW(g, HA[0], HA[1], HA[2]);
+  // 1. The roar: the island shakes, shockwaves leave the mouth, rock breaks off the peak, dust rises.
+  if (live && ct < CER_T.roar) {
+    FX.shake = Math.max(FX.shake, .3 + STAGE.jaw * .75);
+    if (ct > .18 && (c.wave = (c.wave || 0) - dt) <= 0) { c.wave = .17; fxTimed(4, mouth.x, mouth.y, mouth.z, 5.5, 5.5, 2.6, 2.0, 1.2, .75, .55); fxTimed(4, mouth.x, mouth.y, mouth.z, 3, 3, 2.8, 2.4, 1.8, .6, .35); }
+    if (rnd() < dt * 60 * STAGE.jaw) { const a = rnd() * TAU, s = rr(5, 10), fw = stageW(g, 0, 0, 1).sub(stageW(g, 0, 0, 0)); fxPart(mouth.x, mouth.y, mouth.z, fw.x * s + Math.cos(a) * 2.2, Math.sin(a) * 2.2 - 1, fw.z * s + Math.sin(a) * 2.2, rr(.3, .6), rr(.05, .1), 2.8, 2.1, 1.1, { drag: 1.4, streak: 1 }); }
+    if (rnd() < dt * 26) { const q = stageW(g, rr(-6, 6), rr(5, 12), -4.8 + rr(-1, 3)); fxPart(q.x, q.y, q.z, rr(-1.2, 1.2), rr(0, 1.5), rr(0, 2), 1.5, rr(.1, .24), .42, .4, .5, { grav: 10 }); }
+    if (rnd() < dt * 12) { const q = stageW(g, rr(-8, 8), .2, rr(-2, 9)); fxDust(q.x, q.y, q.z, 2, 1.1, { speed: 2.2, a: .35 }); }
+    if (rnd() < dt * 9) { const q = stageW(g, rr(-6, 6), rr(5, 9), rr(-3, 0)); fxPart(q.x, q.y, q.z, rr(-2, 2), rr(1, 3), rr(1, 4), rr(1, 1.8), .07, .3, .5, .22, { grav: 2.5, drag: .8, wob: 2 }); }
   }
-  if (c.orb) {
-    const u = sat((ct - CER_T.orb) / .8), a = stageW(SHRINE.g, 0, 4.3, FZ + .5), b = stageW(SHRINE.g, 0, 2.6, 4.2), hov = Math.max(0, ct - CER_T.orb - .8);
-    const e = u * u * (3 - 2 * u), p = [lerp(a.x, b.x, e), lerp(a.y, b.y, e) + Math.sin(e * PI) * 1.4, lerp(a.z, b.z, e)];
-    c.orb.position.set(p[0], p[1] + Math.sin(hov * 6) * .08, p[2]); c.orb.scale.setScalar(1 + hov * 1.1 + Math.sin(ct * 20) * .06);
-    FX.add.push(p[0], p[1], p[2], 3 + hov * 3, 3 + hov * 3, 0, 0, col[0], col[1], col[2], .7, 2, 0, 0, 0);
-    if (rnd() < dt * 40) fxPart(p[0] + rr(-.2, .2), p[1] + rr(-.2, .2), p[2] + rr(-.2, .2), rr(-.4, .4), rr(-.2, .6), rr(-.4, .4), rr(.4, .8), rr(.04, .08), col[0], col[1], col[2], { drag: .8 });
-    if (hov > 0 && rnd() < dt * 5) fxRing(p[0], b.y - 2.4, p[2], 1 + hov * 2, col, .5, .7);
+  // 2. The breath: light streams from the mouth down into the hands, where the orb grows.
+  if (live && ct >= CER_T.roar) {
+    if (!c.orb) {
+      const o = c.orb = new THREE.Group(); o.add(new THREE.Mesh(new THREE.SphereGeometry(.34, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 3, 3) })));
+      o.add(new THREE.Mesh(new THREE.SphereGeometry(.66, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(col[0] * .5, col[1] * .5, col[2] * .5), transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false })));
+      R.scene.add(o); sfx('charge', CAM.x, CAM.z, 1, c.best === 'SSR' ? 1 : .5);
+    }
+    const u = sat((ct - CER_T.roar) / (CER_T.burst - CER_T.roar)), rise = smooth(.4, 1, u) * .55, oy = hand.y + .5 + rise + Math.sin(ct * 7) * .06, size = .25 + u * 1.05 + Math.sin(ct * 22) * .05;
+    c.orb.position.set(hand.x, oy, hand.z); c.orb.scale.setScalar(size); c.orb.children[1].material.color.setRGB(lerp(1.2, col[0] * .6, hint), lerp(.8, col[1] * .6, hint), lerp(.3, col[2] * .6, hint));
+    FX.add.push(hand.x, oy, hand.z, 3 + u * 5, 3 + u * 5, 0, 0, mix(GOD_GOLD, col, 0), mix(GOD_GOLD, col, 1), mix(GOD_GOLD, col, 2), .75, 2, 0, 0, 0);
+    const pour = 1 - smooth(.6, .8, u), path = v => { const e = v * v; return [lerp(mouth.x, hand.x, e), lerp(mouth.y, oy, e) + Math.sin(v * PI) * .9, lerp(mouth.z, hand.z, e)]; };
+    if (pour > 0) for (let k = 0; k < 7; k++) { const v = (ct * 1.7 + k / 7) % 1, q = path(v), s = (1.5 - v * .5) * pour; FX.add.push(q[0], q[1], q[2], s, s, 0, 0, mix(GOD_GOLD, col, 0), mix(GOD_GOLD, col, 1), mix(GOD_GOLD, col, 2), .55 * pour, 2, 0, 0, 0); FX.add.push(q[0], q[1], q[2], .34, .34, 0, 0, 3, 3, 3, pour, 0, 0, 0, 0); }
+    if (pour > 0) for (let i = 0, n = Math.ceil(dt * 150); i < n; i++) { const v = rnd(), q = path(v), x = q[0] + rr(-.3, .3), y = q[1] + rr(-.25, .25), z = q[2] + rr(-.3, .3); fxPart(x, y, z, (hand.x - mouth.x) * .8, (oy - mouth.y) * .8, (hand.z - mouth.z) * .8, rr(.25, .5), rr(.07, .14), mix(GOD_GOLD, col, 0), mix(GOD_GOLD, col, 1), mix(GOD_GOLD, col, 2), { drag: .6, streak: 1 }); }
+    if (rnd() < dt * 50) { const a = rnd() * TAU, r = rr(1.2, 2.6); fxPart(hand.x + Math.cos(a) * r, oy + rr(-.8, .8), hand.z + Math.sin(a) * r, -Math.cos(a) * r * 2.2, 0, -Math.sin(a) * r * 2.2, .45, rr(.04, .08), col[0], col[1], col[2], { drag: .2 }); }
+    if ((c.ring = (c.ring || 0) - dt) <= 0) { c.ring = .32 - u * .16; fxRing(hand.x, hand.y - 1.3, hand.z, 2 + u * 3.5, [mix(GOD_GOLD, col, 0), mix(GOD_GOLD, col, 1), mix(GOD_GOLD, col, 2)], .5, .7); }
+    FX.shake = Math.max(FX.shake, u * u * .5);
   }
-  // 3. It bursts: a pillar of light, fireworks for the rare ones, and the cards come out.
+  // 3. The burst: a pillar of light from the hands, fireworks for the rare ones, and the cards come out.
   if (ct >= CER_T.burst && !c.burst) {
     c.burst = true; if (c.orb) { R.scene.remove(c.orb); c.orb = null; }
-    const p = stageW(SHRINE.g, 0, 0, 3.6), rare = c.best === 'SSR' ? 3 : c.best === 'SR' ? 2 : 1;
-    fxPillar(p.x, p.y, p.z, col, 26, 1.3, 1.6 + rare * .5); fxRing(p.x, p.y + .2, p.z, 6 + rare * 2, col, 1.1, .9); fxSparks(p.x, p.y + 2.6, p.z, 40 * rare, 7, col[0], col[1], col[2], { grav: 4, size: .08 });
-    lightFlash(p.x, p.y + 5, p.z, 0xffffff, 3000 + rare * 1500, .6, 60); FX.shake = 1.2; sfx('explode', CAM.x, CAM.z, 1, .2);
-    for (let i = 0; i < [0, 2, 5, 10][rare]; i++) fxFirework(p.x + rr(-6, 6), p.y + 2, p.z + rr(-6, 6), col, .1 + i * .18);
+    const rare = c.best === 'SSR' ? 3 : c.best === 'SR' ? 2 : 1;
+    fxPillar(hand.x, hand.y - 1, hand.z, col, 26, 1.3, 1.6 + rare * .5); fxRing(hand.x, hand.y - 1.2, hand.z, 6 + rare * 2, col, 1.1, .9); fxSparks(hand.x, hand.y + 1.6, hand.z, 40 * rare, 7, col[0], col[1], col[2], { grav: 4, size: .08 });
+    fxTimed(4, hand.x, hand.y + 1.5, hand.z, 14, 14, col[0], col[1], col[2], .9, .6);
+    lightFlash(hand.x, hand.y + 4, hand.z, 0xffffff, 3000 + rare * 1500, .6, 60); FX.shake = 1.2; sfx('explode', CAM.x, CAM.z, 1, .2);
+    for (let i = 0; i < [0, 2, 5, 10][rare]; i++) fxFirework(hand.x + rr(-6, 6), hand.y + 1, hand.z + rr(-6, 6), col, .1 + i * .18);
     if (c.onBurst) c.onBurst();
   }
 }
@@ -10853,13 +11034,15 @@ function shrineTick(dt) {
 function shrineCeremony(best, col, onBurst) {
   if (STAGE.cer && STAGE.cer.orb) R.scene.remove(STAGE.cer.orb);
   STAGE.cer = { t: 0, best, col, onBurst, orb: null, burst: false };
-  sfx('roar', CAM.x, CAM.z, 1.3, .05); setTimeout(() => sfx('bossStep', CAM.x, CAM.z, 1.1, .2), 250); setTimeout(() => sfx('roar', CAM.x, CAM.z, 1, .2), 700);
+  sfx('bossStep', CAM.x, CAM.z, 1.2, .1); setTimeout(() => sfx('roar', CAM.x, CAM.z, 1.4, .05), 160); setTimeout(() => sfx('roar', CAM.x, CAM.z, 1.1, .3), 620); setTimeout(() => sfx('bossStep', CAM.x, CAM.z, 1, .3), 900);
 }
 // Tapping during the ceremony jumps to the burst.
 function shrineSkip() { const c = STAGE.cer; if (c && !c.burst) c.t = Math.max(c.t, CER_T.burst - .05); }
+// The god goes back to sleep (when the cards are put away).
+function shrineRest() { if (STAGE.cer && STAGE.cer.burst) STAGE.cer = null; }
 // Fireworks over the shrine when a rare card is turned.
 function shrineCelebrate(col, big) {
-  if (!SHRINE.g || STAGE.mode !== 'shrine') return; const p = stageW(SHRINE.g, 0, 4, 3);
+  if (!SHRINE.g || STAGE.mode !== 'shrine') return; const p = stageW(SHRINE.g, 0, 4, 4);
   for (let i = 0; i < (big ? 7 : 3); i++) fxFirework(p.x + rr(-6, 6), p.y, p.z + rr(-6, 6), col, i * .18);
   if (big) { fxPillar(p.x, p.y - 4, p.z, col, 22, 1, 2.2); lightFlash(p.x, p.y + 4, p.z, 0xfff0c0, 3500, .5, 50); FX.shake = Math.max(FX.shake, .7); }
 }
@@ -10951,7 +11134,7 @@ function gainHTML(L, esc) {
 function nextGoal() {
   const D = META.D, qr = QUEST.ready();
   if (qr) return ['每日任務有 ' + qr + ' 個獎勵可以領取', qr + ' daily quest reward' + (qr > 1 ? 's' : '') + ' to claim', 'goals'];
-  if (D.charms >= 1) return ['你有 ' + D.charms + ' 個祈願符：去寶藏洞窟抽塔', 'You have ' + D.charms + ' charm' + (D.charms > 1 ? 's' : '') + ': draw at the cave', 'draw'];
+  if (D.charms >= 1) return ['你有 ' + D.charms + ' 個祈願符：去山神祈願抽塔', 'You have ' + D.charms + ' charm' + (D.charms > 1 ? 's' : '') + ': draw at the mountain shrine', 'draw'];
   for (const k of D.owned) for (let i = 0; i < 3; i++) { const l = perkLv(k, i); if (l < PERK_MAX && matOK(PERK_COST[l])) return ['工坊：素材足夠強化' + QZ.tname(k), 'Workshop: you can upgrade the ' + QZ.tname(k), 'workshop']; }
   const q = QUEST.roll().list.find(x => x.n < x.goal); if (q) return ['今日任務：' + QUEST.text(q) + '（' + q.n + '/' + q.goal + '）', 'Today: ' + QUEST.text(q) + ' (' + q.n + '/' + q.goal + ')', 'goals'];
   return ['再 ' + (WARDEN.need(D.wlv) - D.wxp) + ' 經驗升到守城者 Lv ' + (D.wlv + 1), (WARDEN.need(D.wlv) - D.wxp) + ' XP to warden level ' + (D.wlv + 1), 'goals'];

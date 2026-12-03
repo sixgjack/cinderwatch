@@ -2,7 +2,7 @@
 // Lobby pages, drawn in the game's own style: pixel plates and buttons (the lobby's 9-slice frames),
 // pixel-font headings, and a real 3D scene on the left:
 //  - 目標 Goals: warden level and its reward track, daily quests, login streak;
-//  - 寶藏洞窟 Lucky draw: the Cave of Wonders and the draw ceremony, cards turned one by one;
+//  - 山神祈願 Lucky draw: the mountain god's shrine and the draw ceremony, cards turned one by one;
 //  - 工坊 Workshop: the forge, with the real tower model rebuilt as its upgrades add up;
 //  - 烽火育成 Beacon: the castle on the battlefield, its element, artifacts and skills;
 //  - 地圖一覽 All maps (dev).
@@ -10,7 +10,7 @@ const PAGES = (() => {
   let el = null, cur = null;
   const L = (a, b) => QZ.L(a, b), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const STAGE_OF = { draw: 'shrine', workshop: 'forge', beacon: 'keep' };
-  const TITLE = { goals: ['目標', 'Goals'], draw: ['寶藏洞窟', 'Cave of Wonders'], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽', 'All maps'] };
+  const TITLE = { goals: ['目標', 'Goals'], draw: ['山神祈願', "Mountain God's Blessing"], workshop: ['工坊', 'Workshop'], beacon: ['烽火育成', 'Grow the beacon'], maps: ['地圖一覽', 'All maps'] };
   // The lobby's pixel frames, shared with every overlay.
   function shareFrames() { const lob = document.getElementById('lobby'); if (!lob) return; const cs = getComputedStyle(lob); for (const v of ['--plate', '--plateHi', '--prim', '--primHi', '--btn', '--btnOn']) { const x = cs.getPropertyValue(v); if (x) document.documentElement.style.setProperty(v, x); } }
   // Pixel text and icons are canvases, painted after each render.
@@ -75,7 +75,7 @@ const PAGES = (() => {
     return h;
   }
 
-  // ---- 寶藏洞窟 (lucky draw) ----
+  // ---- 山神祈願 (lucky draw) ----
   const draw = { results: null, flipped: [], busy: false };
   function drawHTML() {
     const D = META.D, n = D.charms;
@@ -85,7 +85,7 @@ const PAGES = (() => {
       const all = draw.flipped.every(Boolean), newT = draw.results.find(r => r.type === 'tower' && r.isNew && draw.flipped[draw.results.indexOf(r)]);
       h += '<div class="gp-bottom">' + (all ? (newT ? '<button type="button" class="gp-prim" data-a="goshop" data-k="' + newT.kind + '">' + esc(L('到工坊看新塔', 'See the new tower')) + '</button>' : '') + '<button type="button" class="gp-btn" data-a="done">' + esc(L('完成', 'Done')) + '</button>' : '<button type="button" class="gp-prim" data-a="flipall">' + esc(L('全部翻開', 'Turn them all')) + '</button>') + '</div>';
     } else if (!draw.busy) {
-      h += '<div class="gp-tip">' + px(n ? L('點擊寶藏洞窟', 'TAP THE CAVE OF WONDERS') : L('祈願符不足', 'NO CHARMS LEFT'), 3, n ? '#ffe2c0' : '#a79e8a') + '</div>';
+      h += '<div class="gp-tip">' + px(n ? L('點擊山神', 'TAP THE MOUNTAIN GOD') : L('祈願符不足', 'NO CHARMS LEFT'), 3, n ? '#ffe2c0' : '#a79e8a') + '</div>';
       h += '<div class="gp-pity"><span>' + esc(L('保底', 'Pity')) + '</span><i><b style="width:' + Math.round(sat(D.pity / 10) * 100) + '%"></b></i><small>' + esc(L('再 ' + (10 - D.pity) + ' 次必出 SR', 'SR within ' + (10 - D.pity))) + '</small></div>';
       h += '<div class="gp-bottom"><span class="gp-charms">' + icon('star', 2) + '<b>' + n + '</b></span><button type="button" class="gp-prim" data-a="draw1"' + (n >= 1 ? '' : ' disabled') + '>' + esc(L('祈願 ×1', 'Draw ×1')) + '</button><button type="button" class="gp-prim gp-prim5" data-a="draw5"' + (n >= 5 ? '' : ' disabled') + '>' + esc(L('祈願 ×5', 'Draw ×5')) + '</button>';
       h += '<p class="gp-note">' + esc(L('祈願符：首領、每 20 題、成就、任務、升級、每日登入', 'Charms: bosses, every 20 answers, achievements, quests, level-ups, daily login')) + '</p></div>';
@@ -175,12 +175,12 @@ const PAGES = (() => {
   function onClick(e) {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, k = b.dataset.k;
     if (a === 'close') return close();
-    if (a === 'tap') { if (draw.busy) return shrineSkip(); if (draw.results) { const i = draw.flipped.indexOf(false); if (i >= 0) return flip(i); draw.results = null; return render(); } return doDraw(1); }
+    if (a === 'tap') { if (draw.busy) return shrineSkip(); if (draw.results) { const i = draw.flipped.indexOf(false); if (i >= 0) return flip(i); draw.results = null; shrineRest(); return render(); } return doDraw(1); }
     if (a === 'draw1') return doDraw(1);
     if (a === 'draw5') return doDraw(5);
     if (a === 'flip') return flip(+b.dataset.i);
     if (a === 'flipall') { draw.results.forEach((_, i) => setTimeout(() => flip(i), i * 220)); return; }
-    if (a === 'done') { draw.results = null; return render(); }
+    if (a === 'done') { draw.results = null; shrineRest(); return render(); }
     if (a === 'goshop') { shop.sel = k; return open('workshop'); }
     if (a === 'claim') { if (QUEST.claim(+b.dataset.i)) { sfx('coin', CAM.x, CAM.z, 1, 1.2); buzzPage(30); } else sfx('uiDeny', CAM.x, CAM.z, .6); return render(); }
     if (a === 'sel') { shop.sel = k; stageShowTower(k); sfx('uiHover', CAM.x, CAM.z, .7); return render(); }

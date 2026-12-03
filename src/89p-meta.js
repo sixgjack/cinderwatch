@@ -3,7 +3,7 @@
 //  - Materials are kept between runs, so players farm them (刷素材) on any floor.
 //  - 工坊 Workshop: three small upgrades per tower kind (power, reach and one of its own, e.g. the
 //    guard post's footmen get forged blades), paid with materials.
-//  - 寶藏洞窟 Lucky draw: 祈願符 (charms) draw new towers, stars for towers already owned, artifacts,
+//  - 山神祈願 Lucky draw: 祈願符 (charms) draw new towers, stars for towers already owned, artifacts,
 //    materials or embers. Charms come from bosses, every 20 right answers, achievements and a daily gift.
 //  - Artifacts: the castle equips up to three, and their buffs last the whole battle.
 //  - The beacon's attack element: fire (burns), ice (slows), thunder (chains) or light (pierces).

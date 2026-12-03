@@ -124,14 +124,17 @@ function buildBoard(seed, index) {
   const CH = icC >= 0 ? { i: icC, ox: px[icC], oz: pz[icC], nx: tx[icC], nz: tz[icC] } : null;
   const chD = CH ? (x, z) => x * LN.nx + z * LN.nz - LN.c + Math.sin((x * -LN.nz + z * LN.nx) * .35) * .35 : null;
   // How far the gorge may cut here: fully at the bridge, and elsewhere only where it keeps clear of the road.
-  const chCut = (x, z) => { let c = Math.hypot(x - CH.ox, z - CH.oz) < CHW + 3 ? 1 : smooth(ROAD_HALF + .3, ROAD_HALF + 1.2, dfAt(dRoad, x, z)); for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < 3) c *= smooth(1.9, 3, d); } return c; };
-  if (CH) for (let k = pads.length - 1; k >= 0; k--) if (Math.abs(chD(pads[k].x, pads[k].z)) < .8 && Math.hypot(pads[k].x - CH.ox, pads[k].z - CH.oz) < CHW + 4) pads.splice(k, 1);
+  // The gorge cuts right through the board, top to bottom and edge to edge, so the map is two separate
+  // blocks of land joined only by the bridge. A pad too near the edge is dropped.
+  const chCut = () => 1, inVoid = (x, z) => !!CH && Math.abs(chD(x, z)) < CHW;
+  if (CH) for (let k = pads.length - 1; k >= 0; k--) if (Math.abs(chD(pads[k].x, pads[k].z)) < CHW + 1.5) pads.splice(k, 1);
 
   const ponds = [];
   for (let t = 0; t < 700 && ponds.length < bio.ponds; t++) {
     const r = rng.range(1.2, 2.3), x = rng.range(-BH + 3.4 + r, BH - 3.4 - r), z = rng.range(-BH + 3.4 + r, BH - 3.4 - r);
     if (dfAt(dRoad, x, z) < ROAD_HALF + 2.6 + r || dfAt(dStr, x, z) < 3.9 + r) continue;
     if (x < -12 + r || z < -12 + r || (Math.abs(x - kx) < 6.5 + r && z < -8.5 + r)) continue;
+    if (CH && Math.abs(chD(x, z)) < CHW + r + 1.6) continue;
     if (pads.some(p => Math.hypot(x - p.x, z - p.z) < 3.1 + r) || ponds.some(q => Math.hypot(x - q.x, z - q.z) < r + q.r + 3.2)) continue;
     let y = 1e9; for (let k = 0; k < 24; k++) { const a = k / 12 * TAU, d = r + (k < 12 ? 1.3 : 2.1); y = Math.min(y, hBase(x + Math.cos(a) * d, z + Math.sin(a) * d)); }
     ponds.push({ x, z, r, y: Math.min(y, hBase(x, z)) - .22 });
@@ -160,7 +163,7 @@ function buildBoard(seed, index) {
     c = Math.max(c, c2) + 1.5 * smooth(11, 1, Math.hypot(x + BH, z + BH)) * smooth(7, 2.5, Math.min(x + BH, z + BH));
     if (c > .02) { const v = c / 1.2, f = Math.floor(v); c = (f + smooth(.45, .9, v - f)) * 1.2; }
     if (x < -12.2) c *= 1 - smooth(2.6, 1.6, Math.abs(z - zc)) * smooth(-12.2, -13.2, x);
-    if (CH) { const d = Math.abs(chD(x, z)); if (d < CHW + 1.3) { const k = smooth(CHW + 1.3, CHW - .2, d) * chCut(x, z); h = lerp(h + c, CHD, k); c = 0; if (k > .05) { _cl = 1; return h; } } }
+    if (CH) { const d = Math.abs(chD(x, z)); if (d < CHW) { _cl = 1; return CHD; } c *= smooth(CHW, CHW + 1.6, d); }
     _cl = c; return h + c;
   };
 
@@ -202,6 +205,7 @@ function buildBoard(seed, index) {
     const S = chunks[Math.floor(j / CPC) * NCH + Math.floor(i / CPC)].soup;
     const oa = j * NV + i, a = vtx(oa), b = vtx(oa + 1), c = vtx(oa + NV + 1), d = vtx(oa + NV);
     const cl = Math.max(VC[oa], VC[oa + 1], VC[oa + NV], VC[oa + NV + 1]);
+    if (CH && inVoid(a[0], a[2]) && inVoid(b[0], b[2]) && inVoid(c[0], c[2]) && inVoid(d[0], d[2])) continue;
     const tris = ((i + j) & 1) ? [[a, d, c], [a, c, b]] : [[a, d, b], [b, d, c]];
     for (const t of tris) {
       _sa.set(t[1][0] - t[0][0], t[1][1] - t[0][1], t[1][2] - t[0][2]); _sb.set(t[2][0] - t[0][0], t[2][1] - t[0][1], t[2][2] - t[0][2]); _sn.crossVectors(_sa, _sb).normalize();
@@ -220,6 +224,7 @@ function buildBoard(seed, index) {
   const inset = (y, k, t) => insetBase(y, k) + (vnoise(t * .8, k * 3.1, sd + 45) - .5) * .14;
   const wallReach = (top, y) => { const l0 = top - .32; if (y >= l0) return 0; let j = 0; while (LV[j] > l0 - .3) j++; while (LV[j] >= y) j++; return .07 - insetBase(LV[j] + .4, j + 1); };
   const wallColumn = (S, ax, az, ay, bx, bz, by, ox, oz, outer, t0, t1) => {
+    if (CH && inVoid(ax, az) && inVoid(bx, bz)) return;
     if (!outer) { facing(S, [ax, ay, az], [ax, -4.6, az], [bx, -4.6, bz], [bx, by, bz], ox, oz, mulC(COL.stoneD, .7), L_ROCK, 1); return; }
     const bot = t => -5.0 - 2.2 * fbm(t * .45, 1.7, sd + 43, 2) - (h2(Math.floor(t * 2), 5, sd + 44) > .8 ? 1.3 : 0);
     const botA = bot(t0), botB = bot(t1);
@@ -252,7 +257,7 @@ function buildBoard(seed, index) {
       wallColumn(S, VX[o1], VZ[o1], VY[o1], VX[o2], VZ[o2], VY[o2], 1, 0, ch.i === NCH - 1, VZ[o1] + 150, VZ[o2] + 150);
     }
     const inx = (ch.i === 0 ? 2.1 : 0) - (ch.i === NCH - 1 ? 2.1 : 0), inz = (ch.j === 0 ? 2.1 : 0) - (ch.j === NCH - 1 ? 2.1 : 0), edge = inx || inz;
-    S.rock(edge ? 2.3 : 3.3, ch.cx + inx, edge ? -6.4 : -4.8, ch.cz + inz, mulC(COL.stoneD, .7), { sq: edge ? .9 : .62, d: 1, jit: .1 });
+    if (!CH || Math.abs(chD(ch.cx + inx, ch.cz + inz)) > CHW + (edge ? 2.5 : 3.5)) S.rock(edge ? 2.3 : 3.3, ch.cx + inx, edge ? -6.4 : -4.8, ch.cz + inz, mulC(COL.stoneD, .7), { sq: edge ? .9 : .62, d: 1, jit: .1 });
   }
 
   const OFF = [-1.62, -1.25, -.85, -.45, 0, .45, .85, 1.25, 1.62];

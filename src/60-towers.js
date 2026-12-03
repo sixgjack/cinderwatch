@@ -289,9 +289,9 @@ class Tower {
   }
   get range() { return towerRange(this.kind, this.lvl) * (this.pad && this.pad.rune === 'range' ? 1.15 : 1); }
   get form() { return FORM[this.lvl]; }
-  w(l, out) { out.x = this.x + l[0] * this.cs + l[2] * this.sn; out.y = this.y + l[1]; out.z = this.z - l[0] * this.sn + l[2] * this.cs; return out; }
+  w(l, out) { const s = this.sc || 1; out.x = this.x + (l[0] * this.cs + l[2] * this.sn) * s; out.y = this.y + l[1] * s; out.z = this.z + (-l[0] * this.sn + l[2] * this.cs) * s; return out; }
   begin() {
-    const bp = blueprint(this.kind, this.lvl); this.bp = bp; this.mounts = bp.mounts; this.bt = 0; this.state = this.lvl ? 'upgrade' : 'build';
+    const bp = blueprint(this.kind, this.lvl); this.bp = bp; this.mounts = bp.mounts; this.bt = 0; this.sc = TIER_SCALE[this.lvl] || 1; this.group.scale.setScalar(this.sc); this.state = this.lvl ? 'upgrade' : 'build';
     this.clearModel(true);
     const n = bp.pieces.length, gap = Math.min(.2, 1.45 / n);
     bp.pieces.forEach((p, i) => {

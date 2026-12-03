@@ -363,7 +363,7 @@ const QZ = (() => {
     if (G.phase === 'play' && Q.defeatShown) Q.defeatShown = false;
   }
 
-  // Towers are owned: six to start with, the rest drawn at 寶藏洞窟 (89p-meta.js).
+  // Towers are owned: six to start with, the rest drawn at 山神祈願 (89p-meta.js).
   const isUnlocked = k => !!HASH.demo || DEV.on || HASH.unlock === 'all' || META.D.owned.includes(k);
   // The six towers on the quick bar (keys 1-6), topped up with the defaults.
   function loadout() {
@@ -755,7 +755,7 @@ const QZ = (() => {
     { const g = nextGoal(); h += item('page', '▶ ' + L(g[0], g[1]), '', { page: g[2], cls: ' lb-goal' }); }
     { const qr = QUEST.ready(), ql = QUEST.roll().list, qd = ql.filter(q => q.n >= q.goal).length; h += item('page', L('目標與任務', 'Goals & quests'), qr ? L(qr + ' 個任務獎勵可以領取！', qr + ' quest reward' + (qr > 1 ? 's' : '') + ' to claim!') : L('守城者 Lv ' + META.D.wlv + ' · 今日任務 ' + qd + ' / 3', 'Warden Lv ' + META.D.wlv + ' · quests ' + qd + ' of 3'), { page: 'goals', cls: qr ? ' lb-hot' : '' }); }
     h += item('endless', L('無盡試煉', 'Endless trial'), L('最佳：第 ' + (META.D.bestEndless || 0) + ' 波 · 素材掉落 ×2 · 由地城征途選的樓層出發', 'Best: wave ' + (META.D.bestEndless || 0) + ' · materials ×2 · starts on the floor picked below'));
-    h += item('page', L('寶藏洞窟', 'Cave of Wonders'), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
+    h += item('page', L('山神祈願', "Mountain God's Blessing"), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
     h += item('page', L('工坊', 'Workshop'), L('用素材強化每一種塔', 'Upgrade each kind of tower with materials'), { page: 'workshop' });
     h += item('page', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember() + ' · 屬性、神器、技能', BEACON.ember() + ' embers · element, artifacts, skills'), { page: 'beacon' });
     if (DEV.on) h += item('page', L('地圖一覽（開發者）', 'All maps (dev)'), L('每一個地圖都可以直接試玩', 'Play any map'), { page: 'maps' });

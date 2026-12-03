@@ -72,7 +72,7 @@ function splitSeam(X) {
   let lights = 0;
   for (let gx = -BH + .6; gx < BH - .5; gx += .8) for (let gz = -BH + .6; gz < BH - .5; gz += .8) {
     const d = Math.abs(B.chD(gx, gz)), cut = B.chCut(gx, gz);
-    if (d < .55 && cut > .7) {
+    if (false) {
       const T = new Soup(); T.box(.95, .06, .95, 0, 0, 0, river[0], { l: L_PLAIN, emis: river[1], jit: 0 });
       if (rng() < .25) T.rock(rng.range(.2, .45), rr(-.3, .3), .08, rr(-.3, .3), mixC(COL.stoneD, [.08, .07, .07], .5));
       B.put(T, gx, gz, { y: CHD + .25, ry: 0, ao: null });
@@ -90,7 +90,7 @@ function splitSeam(X) {
     T.box(.48, .22, wH * 2, u, top - .16, 0, wood ? (Math.round(u * 2) % 2 ? COL.wood : COL.woodD) : c2, mat);
     for (const sd of [-1, 1]) { T.box(.5, .12, .14, u, top + .55, sd * wH, c1, mat); if (Math.round(u * 2) % 2 === 0) T.box(.12, .6, .12, u, top + .25, sd * wH, c2, mat); }
   }
-  for (const u of [-CHW * .45, CHW * .45]) for (const sd of [-1, 1]) { const bot = CHD - y0 - .3, top = yd(u) - .25; T.box(.4, top - bot, .4, u, (top + bot) / 2, sd * (wH - .2), c2, { l: wood ? L_WOOD : L_MASON }); }
+  for (const u of [-CHW * .45, CHW * .45]) for (const sd of [-1, 1]) { const top = yd(u) - .25, e = Math.sign(u) * (span - .4); T.seg([e, top - 2.6, sd * (wH - .2)], [u * .3, top, sd * (wH - .2)], .2, .16, c2, { l: wood ? L_WOOD : L_MASON, n: 5 }); }
   for (const u of [-span - .2, span + .2]) for (const sd of [-1, 1]) { const t = yd(u); T.box(.55, 1.8, .55, u, t + .7, sd * (wH + .1), c1, mat); T.box(.7, .15, .7, u, t + 1.65, sd * (wH + .1), c2, mat); }
   if (!wood) for (const sd of [-1, 1]) for (let k2 = 0; k2 <= 10; k2++) { const u = -span + k2 * span * .2, sag = .45 * (1 - (u / span) ** 2); T.box(.36, .05, .05, u, yd(u) + 1.45 - sag, sd * (wH + .1), COL.iron, { l: L_METAL }); }
   B.put(T, x, z, { y: y0, ry: -ang, ao: null });

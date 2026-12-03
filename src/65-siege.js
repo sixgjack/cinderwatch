@@ -11,7 +11,7 @@ function siegeTarget(m) {
   for (const t of G.towers) { if (!t.alive || t.state !== 'active' || (t.down > 0 && !crush)) continue; const d = dist2(t.x, t.z, m.x, m.z); if (d < bd) { bd = d; best = t; } }
   return best;
 }
-const towerTop = t => (t.mounts && t.mounts.top) || 3;
+const towerTop = t => ((t.mounts && t.mounts.top) || 3) * (t.sc || 1);
 // A knocked-out tower that keeps taking damage collapses: past 60% of its health in extra damage,
 // or at once when a boss or wallbreaker hits it (crush).
 function hitTower(t, dmg, quiet, crush) {
