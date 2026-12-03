@@ -543,7 +543,7 @@ class Tower {
     this.carriage.rotation.y = this.gunYaw - this.yaw; this.carriage.position.y = this.mounts.gun[1] - .04 * this.recoil;
   }
   fireBolt(d, lvl) {
-    const dx = Math.sin(this.gunYaw), dz = Math.cos(this.gunYaw), y0 = this.y + this.mounts.gun[1] + .16, x0 = this.x + dx * .6, z0 = this.z + dz * .6, len = this.range * 1.15, hits = [];
+    const dx = Math.sin(this.gunYaw), dz = Math.cos(this.gunYaw), sc = this.sc || 1, y0 = this.y + (this.mounts.gun[1] + .16) * sc, x0 = this.x + dx * .6 * sc, z0 = this.z + dz * .6 * sc, len = this.range * 1.15, hits = [];
     for (const m of G.mons) { if (m.dead || m.hp <= 0 || m.fly || !m.vis) continue; const rx = m.x - x0, rz = m.z - z0, along = rx * dx + rz * dz; if (along < 0 || along > len) continue; if (Math.abs(rx * dz - rz * dx) < m.rad + .4) hits.push([along, m]); }
     hits.sort((a, b) => a[0] - b[0]); const n = Math.min(hits.length, d.pierce[lvl]);
     const end = n >= d.pierce[lvl] ? hits[n - 1][0] + .5 : len, x1 = x0 + dx * end, z1 = z0 + dz * end, y1 = Math.max(G.B.heightAt(x1, z1) + .6, y0 - 1.2);
@@ -618,7 +618,7 @@ class Tower {
     this.swing = Math.max(0, this.swing - dt * .9);
     this.bellMesh.rotation.x = Math.sin(G.t * 11) * .55 * this.swing * this.swing; this.bellMesh.rotation.z = Math.sin(G.t * 7 + 1) * .12 * this.swing;
     if (tgt && this.cool <= 0) {
-      this.cool = d.rate[lvl] * cdMul(this) * rr(.95, 1.05); this.swing = 1; const r = this.range, by = this.y + this.mounts.bell[1];
+      this.cool = d.rate[lvl] * cdMul(this) * rr(.95, 1.05); this.swing = 1; const r = this.range, by = this.y + this.mounts.bell[1] * (this.sc || 1);
       fxRing(this.x, this.y, this.z, r, [2.2, 1.8, .7], .55, .8); fxRing(this.x, this.y, this.z, r * .55, [2.6, 2.2, 1.2], .4, .9);
       fxTimed(2, this.x, by - .3, this.z, 3, 3, 2.2, 1.9, 1, .6, .25); lightFlash(this.x, by, this.z, 0xffe0a0, 520, .3, 16);
       for (let i = 0, n = fxN(16); i < n; i++) { const a = i / n * TAU; fxPart(this.x + Math.cos(a) * .6, this.y + .4, this.z + Math.sin(a) * .6, Math.cos(a) * 7, rr(.2, .8), Math.sin(a) * 7, rr(.35, .5), rr(.05, .08), 2.4, 2, 1, { drag: 3 }); }

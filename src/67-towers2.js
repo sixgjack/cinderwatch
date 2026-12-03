@@ -115,7 +115,7 @@ const UPD2 = {
       const q = aimPoint(tgt, .3, _ap2), want = Math.atan2(q.x - this.x, q.z - this.z); this.gunYaw = angDamp(this.gunYaw, want, 9, dt);
       if (Math.abs(angDiff(this.gunYaw, want)) < .3 && this.cool <= 0) {
         this.cool = d.rate[lvl] * cdMul(this) * rr(.9, 1.1); this.recoil = 1;
-        const sx = Math.sin(this.gunYaw), cz = Math.cos(this.gunYaw), m = this.mounts.gun, x = this.x + sx * this.muzzle, y = this.y + m[1] + .38, z = this.z + cz * this.muzzle;
+        const sx = Math.sin(this.gunYaw), cz = Math.cos(this.gunYaw), m = this.mounts.gun, k = this.sc || 1, x = this.x + sx * this.muzzle * k, y = this.y + (m[1] + .38) * k, z = this.z + cz * this.muzzle * k;
         shootArrow(x, y, z, tgt, d.dmg[lvl], this, 'bolt');
         FX.add.push(x, y, z, .7, .7, 0, 0, 1.4, 1.8, 2.6, .8, 0, 0, 0, 0); if (rnd() < .5) sfx('bow', x, z, .35, rnd());
       }

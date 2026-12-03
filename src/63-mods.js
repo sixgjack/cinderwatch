@@ -202,7 +202,7 @@ function bossAbilities(m, dt) {
     if (m.smT <= 0) {
       const sp = def.storm; m.smT = sp.every; m.cast = 1; sfx('roar', m.x, m.z, .7, .6);
       const near = G.towers.filter(t => t.alive && t.state === 'active' && dist2(t.x, t.z, m.x, m.z) < sp.r * sp.r).sort(() => rnd() - .5).slice(0, sp.n);
-      for (const t of near) skyBolt(t.x, t.y + (t.mounts ? t.mounts.top : 2.5) - .4, t.z, () => { t.stun = Math.max(t.stun || 0, sp.stun); hitTower(t, 45 * G.dmgMul); });
+      for (const t of near) skyBolt(t.x, t.y + towerTop(t) - .4, t.z, () => { t.stun = Math.max(t.stun || 0, sp.stun); hitTower(t, 45 * G.dmgMul); });
     }
   }
   if (def.ward) {

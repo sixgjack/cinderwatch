@@ -202,8 +202,19 @@ const PAGES = (() => {
     for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'wheel']) g.addEventListener(ev, e => e.stopPropagation(), { passive: true });
     document.body.appendChild(g); paint(g); sfx('horn', CAM.x, CAM.z, 1, 1); const btn = g.querySelector('button'); btn.addEventListener('click', () => g.remove()); btn.focus({ preventScroll: true });
   }
+  // A game-style yes/no card (used by the battle's home button). The game pauses while it is open.
+  function confirm(head, sub, okL, noL, onOk) {
+    if (document.querySelector('.gp-pop')) return; shareFrames(); const was = G.paused; G.paused = true;
+    const g = document.createElement('div'); g.className = 'gp-pop'; g.innerHTML = '<div class="gp-popin">' + px(head, 4, '#ffe68a') + '<p>' + esc(sub) + '</p><div class="gp-yn"><button type="button" class="gp-btn" data-k="no">' + esc(noL) + '</button><button type="button" class="gp-prim" data-k="ok">' + esc(okL) + '</button></div></div>';
+    for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'wheel']) g.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+    const done = ok => { g.remove(); document.removeEventListener('keydown', key, true); if (ok) { G.paused = was; onOk(); } else G.paused = was; };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } };
+    document.addEventListener('keydown', key, true);
+    g.querySelector('[data-k="no"]').addEventListener('click', () => done(false)); g.querySelector('[data-k="ok"]').addEventListener('click', () => done(true));
+    document.body.appendChild(g); paint(g); sfx('uiClick', CAM.x, CAM.z, 1, .8); g.querySelector('[data-k="no"]').focus({ preventScroll: true });
+  }
   function gift() { const n = dailyGift(); if (n) popup(L('每日禮物', 'DAILY GIFT'), L('連續登入第 ' + META.D.streak + ' 天', 'Day ' + META.D.streak + ' in a row'), { charms: n }); }
   setInterval(() => { if (!(QZ.inLobby() || (el && !el.hidden)) || document.querySelector('.gp-pop')) return; const u = WARDEN.take(); if (u) popup('LEVEL UP', L('守城者等級 ' + u[0] + '！', 'Warden level ' + u[0] + '!'), u[1]); }, 700);
-  return { open, close, isOpen: () => !!el && !el.hidden, gift };
+  return { open, close, isOpen: () => !!el && !el.hidden, gift, confirm };
 })();
 window.addEventListener('load', () => setTimeout(() => { if (QZ.inLobby()) PAGES.gift(); }, 2500));

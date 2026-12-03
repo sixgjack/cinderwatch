@@ -107,7 +107,8 @@ let _gemGeo = null;
 function dropMat(kind, x, y, z) {
   if (!_gemGeo) { const S = new Soup(); S.add(gOct(), { s: [.22, .34, .22], c: [1, 1, 1], jit: 0 }); _gemGeo = S.build(); }
   const c = MATS[kind].col, mesh = new THREE.Mesh(_gemGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]) }));
-  const gy = G.B.heightAt(x, z); mesh.position.set(x, gy + .6, z); R.scene.add(mesh);
+  // On a bridge the ground below is the gap, so use the monster's own height when that is higher.
+  const gy = Math.max(G.B.heightAt(x, z), typeof y === 'number' ? y : -99); mesh.position.set(x, gy + .6, z); R.scene.add(mesh);
   G.pickups.push({ kind, x, z, y: gy, t: 30, mesh, ph: rnd() * 6, auto: 1.5 });
   fxSparks(x, gy + .8, z, 14, 4, c[0], c[1], c[2], { size: .07, grav: 4 }); INTRO.want('mats');
 }

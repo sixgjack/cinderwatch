@@ -273,7 +273,7 @@ const QZ = (() => {
     else if (a === 'demo') { Q.on = false; UI.setManual(false); hide(); }
     else if (a === 'page') PAGES.open(el.dataset.page);
     else if (a === 'endless') startEndless();
-    else if (a === 'lobby') { if (Q.on) reportRun(true); Q.on = false; Q.cur = null; UI.setManual(false); show('lobby'); }
+    else if (a === 'lobby') leaveRun();
     else if (a === 'tab') { const t = el.dataset.tab; Q.drawer = Q.drawer === t ? null : t; Q.resetArm = false; Q.perr = null; Q.outArm = false; if (Q.drawer === 'board') loadBoard(); refocus('.lb-item[data-tab="' + t + '"]'); sfx('uiClick', CAM.x, CAM.z, .6); }
     else if (a === 'close') { const t = Q.drawer; Q.drawer = null; refocus('.lb-item[data-tab="' + t + '"]'); }
     else if (a === 'landprev' || a === 'landnext') { stepFloor(a === 'landprev' ? -1 : 1); refocus('[data-act=' + a + ']'); }
@@ -372,6 +372,8 @@ const QZ = (() => {
     return out;
   }
   // Quick bar swap: put tower k in slot i; if it is already in another slot, the two trade places.
+  // Leave the run for the lobby (the Q panel's button and the battle's home button).
+  function leaveRun() { if (Q.on) reportRun(true); Q.on = false; Q.cur = null; G.paused = false; UI.setManual(false); show('lobby'); }
   function setSlot(i, k) {
     if (!TOWER[k] || !isUnlocked(k)) return;
     const cur = loadout().slice(), j = cur.indexOf(k);
@@ -817,7 +819,7 @@ const QZ = (() => {
   }
 
   return {
-    init, ask, update, blocking, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), refreshLobby: () => { if (Q.view === 'lobby') renderLobby(); }, landScene: (cv, k) => landScene(cv, k), startAt: i => { Q.floorSel = i; startGame('normal'); }, demoAt: k => { Q.on = false; UI.setManual(false); hide(); Q.want = landIdx(k); if (newCampaign(Q.want)) Q.want = null; }, reelLive: () => Q.view === 'lobby' && !!Q.reel && Q.reel.on && !Q.reel.err && Q.reel.v.readyState >= 2, landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
+    init, ask, update, blocking, leaveRun, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), refreshLobby: () => { if (Q.view === 'lobby') renderLobby(); }, landScene: (cv, k) => landScene(cv, k), startAt: i => { Q.floorSel = i; startGame('normal'); }, demoAt: k => { Q.on = false; UI.setManual(false); hide(); Q.want = landIdx(k); if (newCampaign(Q.want)) Q.want = null; }, reelLive: () => Q.view === 'lobby' && !!Q.reel && Q.reel.on && !Q.reel.err && Q.reel.v.readyState >= 2, landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
     get on() { return Q.on; }, get run() { return Q.run; }, size: BANK.length,
     tower: (kind, i) => TNAME[kind] ? TNAME[kind][i] : kind,
     // Language helpers for the canvas HUD and banners (the DOM cards use L directly).

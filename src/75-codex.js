@@ -71,7 +71,7 @@ const CODEX = (() => {
     } else if (kind === 't') {
       for (const t of G.towers) {
         if (t.kind !== id || !t.alive || t.state !== 'active') continue;
-        const y0 = t.y - .3, y1 = t.y + ((t.mounts && t.mounts.top) || 3.8) + .6;
+        const y0 = t.y - .3, y1 = t.y + towerTop(t) + .6;
         if (boxFor(t.x, y0, y1, t.z, 1)) { shot = [t.x, y0, y1, t.z, 1.7]; break; }
       }
     }
