@@ -193,6 +193,12 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 - **Gameplay montage**: `media/montage.webm` (37 s, VP8, 960x540). It was tried as the lobby background but looked too soft full screen, so the lobby shows the live battlefield (`LOBBY_REEL = false` in `src/74-quiz.js` turns it back on). It was recorded in dev mode with `window.__rec` (frame by frame with WebCodecs) and packed by `tools/mux_montage.py`. The server serves `/media/*` with byte ranges.
 - **Questions**: 226 more original questions written from the workbook chapter list (`tools/workbook_questions.py` → `data/questions-extra2.json`); the bank is now 632.
 
+## Workbook-wide question bank and diagrams
+
+- **1,549 more questions** (`tools/wb3_*.py` → `data/questions-extra3-*.json`, one file per slice of Compulsory A-E). For every exercise item in a set of HKDSE ICT workbooks, including each sub-part of the long questions, there is an original counterpart: the same concept, question type and difficulty, but new wording, numbers, scenario, data and code. Nothing is copied or translated from the workbooks. Open "discuss" items became scenario multiple-choice questions. The bank is now 2,181.
+- **Diagrams in questions**: a question can carry `fig`, an inline SVG drawn for this game (149 of the new questions do: flowcharts, networks, tables, spreadsheets, circuits). It goes at the top level when the labels are language-neutral, or in `zh.fig` / `en.fig`. Lines and text use `currentColor`. On a phone, tap the diagram (magnifier icon) to enlarge it and scroll sideways.
+- **`tools/check_questions.py`** checks every question file: schema, unique ids across files, answer keys, closed code blocks, and safe SVG (no script, style, href, image or `url()`). `--list C` prints the stems already in the bank for a topic, `--stats` counts questions per file, and `--preview FILE DIR` renders each figure to PNG as the game shows it.
+
 ## Testing: all floors open and dev mode
 
 - Every floor is open in the lobby (`OPEN_LANDS` in `src/74-quiz.js`), and a run starts from the floor you pick. Runs that start past floor 1 do not count for the leaderboard or "deepest floor".

@@ -337,8 +337,8 @@ M('x-eb-class', 'EB', 1, ['CSS', '選擇器'], 'CSS 選擇器 `.notice` 會選�
   '句號開頭的選擇器選取 class；井號 # 開頭的選取 id。', 'The CSS selector `.notice` selects:', ['every `<notice>` element', 'elements with `class="notice"`', 'the element with `id="notice"`', 'the first paragraph'],
   'A selector starting with a full stop picks a class; one starting with # picks an id.', 1)
 M('x-eb-id', 'EB', 1, ['CSS', '選擇器'], 'CSS 選擇器 `#menu` 會選取：', ['`class="menu"` 的元素', '`id="menu"` 的元素', '所有 `<menu>` 元素', '所有連結'],
-  '# 選取 id，而同一頁面內每個 id 應該只出現一次。', 'The CSS selector `#menu` selects:', ['elements with `class="menu"`', 'the element with `id="menu"`', 'every `<menu>` element', 'every link'],
-  '# picks an id, and each id should appear only once on a page.', 1)
+  '`#` 選取 id，而同一頁面內每個 id 應該只出現一次。', 'The CSS selector `#menu` selects:', ['elements with `class="menu"`', 'the element with `id="menu"`', 'every `<menu>` element', 'every link'],
+  '`#` picks an id, and each id should appear only once on a page.', 1)
 YN('x-eb-js-client', 'EB', 1, ['JavaScript', '用戶端'], '網頁中的 JavaScript 通常在**用戶的瀏覽器**內執行嗎？', '一般網頁的 JavaScript 是用戶端程式碼，由瀏覽器下載後執行。',
    'Does JavaScript in a web page normally run in the **user\'s browser**?', 'Ordinary page JavaScript is client-side code that the browser downloads and runs.', True)
 M('x-eb-server-side', 'EB', 2, ['伺服器端'], '以下哪一項**必須**在伺服器端進行？', ['改變按鈕顏色', '檢查輸入的密碼是否與數據庫中的記錄相符', '顯示現在時間', '計算表格欄位的總和'],

@@ -1,0 +1,3969 @@
+{
+ "source": "Cinderwatch workbook-aligned questions (original HKDSE ICT-style practice, written for this game)",
+ "count": 139,
+ "questions": [
+  {
+   "id": "x-d1-scope-plt",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "問題範圍"
+   ],
+   "zh": {
+    "s": "某商場的停車場付款機經常出問題。以人物、地點和時間三個要素衡量，以下哪一句對問題範圍的描述最清楚？",
+    "x": "好的範圍要說明誰（訪客）、在哪裏（B2 停車場）和何時（週末晚上）出問題。第二項只是猜測原因，第三項沒有說受影響的是誰，第四項太含糊。",
+    "o": [
+     "今年有很多訪客向商場投訴停車場的付款問題",
+     "週末晚上 7 時至 10 時，B2 停車場的訪客無法用八達通付款",
+     "訪客無法用八達通付款，因為 B2 付款機的網絡卡壞了",
+     "B2 停車場的付款機在週末晚上 7 時至 10 時經常失靈"
+    ]
+   },
+   "en": {
+    "s": "A shopping mall's car-park pay stations keep failing. Judged by the three elements People, Location and Time, which description of the problem scope is clearest?",
+    "x": "A good scope says who (visitors), where (B2 car park) and when (weekend evenings). The second option only guesses a cause, the third does not say who is affected, and the fourth is vague.",
+    "o": [
+     "Many visitors have complained to the mall about car-park payments this year",
+     "Visitors at the B2 car park cannot pay by Octopus from 7 to 10 pm at weekends",
+     "Visitors cannot pay by Octopus because a B2 pay station's network card is faulty",
+     "The pay stations at the B2 car park keep failing from 7 to 10 pm at weekends"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-inputs-cinema",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "問題分析",
+    "輸入"
+   ],
+   "zh": {
+    "s": "一個戲院應用程式按用戶的位置，列出附近戲院某套電影的場次。用戶主要須輸入以下哪些資料？\n\n(1) 想看的電影名稱\n(2) 用戶現在的位置\n(3) 該電影的片長\n(4) 各影院的座位數目",
+    "x": "找附近場次只需知道看哪套電影和用戶在哪裏；片長和座位數目是系統本身已有的數據，不用用戶輸入。",
+    "o": [
+     "只有 (1)",
+     "只有 (1) 和 (2)",
+     "只有 (1) 和 (3)",
+     "只有 (1)、(2) 和 (4)"
+    ]
+   },
+   "en": {
+    "s": "A cinema app lists the showtimes of a film at cinemas near the user. Which data must the user mainly enter?\n\n(1) The title of the film they want to see\n(2) Their current location\n(3) The film's running time\n(4) The number of seats in each cinema",
+    "x": "Nearby showtimes need only which film and where the user is; the running time and seat numbers are data the system already holds, not user input.",
+    "o": [
+     "(1) only",
+     "(1) and (2) only",
+     "(1) and (3) only",
+     "(1), (2) and (4) only"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-data-analysis",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "問題分析",
+    "數據分析"
+   ],
+   "zh": {
+    "s": "一位學生做「校園用水量」專題研習。以下哪一個步驟屬於**數據分析**？",
+    "x": "數據分析是處理已收集的數據以找出結果（平均值、最高的一週）。讀水錶和設計問卷屬數據收集，輸入並檢查讀數屬數據輸入和核實。",
+    "o": [
+     "用試算表計算每日平均用水量，並找出用水最多的一週",
+     "一個月內每個上課日早上 8 時讀取學校水錶的讀數",
+     "設計問卷，調查同學每天添水的次數",
+     "把水錶讀數輸入試算表，並檢查有沒有打錯"
+    ]
+   },
+   "en": {
+    "s": "A student does a project on water use at school. Which step is **data analysis**?",
+    "x": "Analysis processes data already collected to find results (an average, the peak week). Reading the meter and designing a questionnaire are data collection; typing and checking readings are data entry and verification.",
+    "o": [
+     "Using a spreadsheet to find the average daily use and the peak week",
+     "Reading the school's water meter at 8 am every school day for a month",
+     "Designing a questionnaire on how often classmates refill bottles",
+     "Typing the meter readings into a spreadsheet and checking for typos"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d1-ipo-no-decision",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "輸入處理輸出"
+   ],
+   "zh": {
+    "s": "一個程式把攝氏溫度轉換為華氏溫度：輸入 C；處理：F ← C × 9 ÷ 5 + 32；輸出 F。這個程式的**處理**部分必須用到選擇（如果…則）結構才能運作嗎？",
+    "x": "處理只是一條公式，按次序執行便可，屬順序結構，不需要判斷。輸入是用戶提供的數據，輸出是想得到的結果。",
+    "o": [
+     "是",
+     "否"
+    ]
+   },
+   "en": {
+    "s": "A program converts Celsius to Fahrenheit: input C; process: F ← C × 9 ÷ 5 + 32; output F. Does the **process** need a selection (if…then) structure to work?",
+    "x": "The process is a single formula carried out in order, a sequence structure, so no decision is needed. The input is the data the user gives and the output is the result wanted.",
+    "o": [
+     "Yes",
+     "No"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-test-bonus",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "測試數據",
+    "邊界"
+   ],
+   "zh": {
+    "s": "一個遊戲的規則是：如果（分數 ≥ 500）則開啟獎勵關卡。要測試這條規則，以下哪一組分數作測試數據最好？",
+    "x": "邊界值 500 及其兩旁的 499 和 501 最能檢查 ≥ 有沒有誤寫成 >。500、501、502 沒有測試不應開啟的一方；其餘兩組沒有測試 500 本身。",
+    "o": [
+     "300、400、600",
+     "450、550、650",
+     "499、500、501",
+     "500、501、502"
+    ]
+   },
+   "en": {
+    "s": "A game's rule is: if (score ≥ 500) then unlock the bonus level. Which scores would make the best test data for this rule?",
+    "x": "The boundary 500 and its neighbours 499 and 501 best show whether ≥ was mistyped as >. 500, 501, 502 never tests the side that should stay locked; the other two sets never test 500 itself.",
+    "o": [
+     "300, 400, 600",
+     "450, 550, 650",
+     "499, 500, 501",
+     "500, 501, 502"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d1-purpose-search",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "算法",
+    "線性搜尋"
+   ],
+   "zh": {
+    "s": "一個算法把用戶輸入的電話號碼，由第一個開始與通訊錄陣列中的號碼逐一比較，直至找到相同的號碼為止。這個算法的主要目的是：",
+    "x": "逐一比較直至找到目標，就是線性搜尋，目的是找出目標的位置；它不會排序，也不是在數數或找最大值。",
+    "o": [
+     "找出該號碼在陣列中的位置",
+     "把號碼由小至大排列",
+     "數算陣列中共有多少個號碼",
+     "找出陣列中最大的號碼"
+    ]
+   },
+   "en": {
+    "s": "An algorithm compares a phone number the user enters with each number in a contacts array, starting from the first, until it finds the same number. Its main purpose is to:",
+    "x": "Comparing item by item until the target is found is a linear search, which finds the target's position; it does not sort, count or look for a maximum.",
+    "o": [
+     "find where that number is in the array",
+     "sort the numbers into ascending order",
+     "count how many numbers the array holds",
+     "pick out the highest number in the array"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d1-first-step",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "問題範圍",
+    "解決問題"
+   ],
+   "zh": {
+    "s": "學校的網上功課平台經常把學生登出。資訊科技組獲邀處理，他們應**首先**做甚麼？",
+    "x": "動手之前，應先弄清楚出了甚麼問題、影響誰、在哪裏和何時發生；未弄清楚便換硬件、重寫或設計，可能白費工夫。",
+    "o": [
+     "先為新的登入流程繪畫流程圖",
+     "界定問題：哪些用戶、在哪裏、在甚麼時候被登出",
+     "更換伺服器，因為登出問題通常是硬件老化",
+     "重寫登入模組，並用邊界數據測試"
+    ]
+   },
+   "en": {
+    "s": "A school's online homework platform keeps logging students out. The IT team is asked to fix it. What should they do **first**?",
+    "x": "Problem solving starts by pinning down what is wrong, who it affects, where and when; replacing hardware, rewriting or designing before that may be wasted effort.",
+    "o": [
+     "Draw a flowchart of the new login process",
+     "Define the problem: who is logged out, where and when",
+     "Replace the server, as log-outs usually mean old hardware",
+     "Rewrite the login module and test it with boundary data"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-test-next",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "測試數據"
+   ],
+   "zh": {
+    "s": "程式員用一些正常、有效的數值測試了一個「公里轉英里」程式，結果正確。有系統的測試下一步應是：",
+    "x": "完整的測試除了有效數據，還要包括無效（異常）數據，確保程式能偵測並拒絕不合理的輸入；只測有效數據並不足夠。",
+    "o": [
+     "用無效的數據測試，例如字母或負數",
+     "撰寫用戶手冊，因為有效數據的結果正確",
+     "繪畫最終流程圖，記錄已測試的程式",
+     "再次輸入同一組有效數值，確保仍然正確"
+    ]
+   },
+   "en": {
+    "s": "A programmer tested a 'km to miles' program with some normal, valid values and the results were correct. The next step in systematic testing is to:",
+    "x": "Thorough testing covers invalid (abnormal) data as well as valid data, to make sure the program detects and rejects unreasonable input; valid data alone is not enough.",
+    "o": [
+     "test it with invalid data, such as letters or negative numbers",
+     "write the user guide, since the valid results were correct",
+     "draw the final flowchart to record the tested program",
+     "re-enter the same valid values to check they still pass"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d1-boundary-exact",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "選擇",
+    "邊界"
+   ],
+   "zh": {
+    "s": "一個存貨系統的規則是：如果 存貨 < 10 則輸出「補貨」，否則輸出「足夠」。當存貨**剛好是 10** 時，輸出是甚麼？",
+    "x": "10 < 10 不成立，所以執行「否則」部分，輸出「足夠」。「如果…否則」每次只會執行其中一邊。",
+    "o": [
+     "足夠",
+     "補貨",
+     "沒有輸出",
+     "「補貨」和「足夠」"
+    ]
+   },
+   "en": {
+    "s": "A stock system's rule is: if stock < 10 then output 'Reorder', otherwise output 'Enough'. What is output when the stock is **exactly 10**?",
+    "x": "10 < 10 is false, so the 'otherwise' branch runs and outputs 'Enough'. An if…otherwise runs exactly one of its two branches.",
+    "o": [
+     "Enough",
+     "Reorder",
+     "Nothing",
+     "Both 'Reorder' and 'Enough'"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d1-test-length",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "測試數據",
+    "邊界"
+   ],
+   "zh": {
+    "s": "學校攝影比賽的標籤（hashtag）必須有 4 至 12 個字元（包括 4 和 12）。以下哪一組標籤**長度**最適合測試這個規則的邊界？",
+    "x": "邊界測試要包括兩端剛好有效的值（4、12）和剛好無效的值（3、13）。4、5、11、12 欠缺無效的一方；3、8、13 沒有測試 4 和 12 本身。",
+    "o": [
+     "3、8、13",
+     "1、8、16",
+     "3、4、12、13",
+     "4、5、11、12"
+    ]
+   },
+   "en": {
+    "s": "A hashtag for the school photo contest must be 4 to 12 characters long (4 and 12 included). Which set of hashtag **lengths** best tests the boundaries of this rule?",
+    "x": "Boundary testing needs the values just valid at each end (4, 12) and just invalid (3, 13). 4, 5, 11, 12 has no invalid values; 3, 8, 13 never tests 4 and 12 themselves.",
+    "o": [
+     "3, 8, 13",
+     "1, 8, 16",
+     "3, 4, 12, 13",
+     "4, 5, 11, 12"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d1-module-team",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "模組化"
+   ],
+   "zh": {
+    "s": "四位同學合作製作學校開放日網站，分為「門票」、「地圖」、「攤位遊戲」和「意見調查」四個模組。採用模組化的主要好處是：",
+    "x": "模組化令各部分可分工、獨立開發和測試；但它不保證沒有錯誤或較快，組員仍要協定模組之間傳遞的數據。",
+    "o": [
+     "組員毋須再商討模組之間怎樣連接",
+     "每人可以獨立開發和測試自己的模組",
+     "保證最後組合的網站沒有邏輯錯誤",
+     "每個模組較小，所以網站載入較快"
+    ]
+   },
+   "en": {
+    "s": "Four students build a school open-day website split into four modules: 'Tickets', 'Map', 'Booth games' and 'Feedback'. The main benefit of this modular approach is that:",
+    "x": "Modules let the work be shared out, built and tested separately; but modularity does not guarantee no errors or more speed, and the team must still agree what data passes between modules.",
+    "o": [
+     "the students no longer need to agree how modules connect",
+     "each student can build and test their own module independently",
+     "the combined website is guaranteed to have no logic errors",
+     "each module is small, so the website will load faster"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-module-reuse",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "模組化"
+   ],
+   "zh": {
+    "s": "以下哪一項有關模組化設計的描述是正確的？",
+    "x": "可重用是模組化的重要特點；模組可由不同人編寫，尤其適合大型問題，與記憶體用量沒有必然關係。",
+    "o": [
+     "模組化只值得用於細小而簡單的程式",
+     "分拆成模組後，程式一定佔用較少記憶體",
+     "同一個模組可以被其他程式再次使用",
+     "同一程式的所有模組必須由同一位程式員編寫"
+    ]
+   },
+   "en": {
+    "s": "Which statement about modular design is true?",
+    "x": "Reuse is a key feature of modules; modules can be written by different people, suit large problems best, and have no fixed effect on memory use.",
+    "o": [
+     "Modular design is only worth using for small, simple programs",
+     "Splitting into modules always makes a program use less memory",
+     "One module can be called again by other programs",
+     "All modules of a program must be written by the same programmer"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d1-modularisation",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "分解",
+    "模組化"
+   ],
+   "zh": {
+    "s": "把一個「智能課室」專案分拆為「燈光控制」、「投影機控制」和「點名」等子系統，這是哪一種拆解問題的方式？",
+    "x": "把大系統拆成各自負責一項功能的子系統（模組），就是模組化。模式識別是找相似之處，抽象化是略去細節，空運行是人手追蹤算法。",
+    "o": [
+     "模式識別",
+     "抽象化",
+     "空運行",
+     "模組化"
+    ]
+   },
+   "en": {
+    "s": "Splitting a 'smart classroom' project into sub-systems such as 'lighting control', 'projector control' and 'attendance' shows which way of breaking down a problem?",
+    "x": "Breaking a large system into sub-systems (modules) that each do one job is modularisation. Pattern recognition finds similarities, abstraction drops details, and a dry run traces an algorithm by hand.",
+    "o": [
+     "Pattern recognition",
+     "Abstraction",
+     "Dry running",
+     "Modularisation"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d1-module-not-benefit",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "模組化"
+   ],
+   "zh": {
+    "s": "以下哪一項**不是**模組化程式設計的好處？",
+    "x": "模組化有助除錯、分工和測試，但不保證程式較快；呼叫模組甚至可能稍為慢一點。",
+    "o": [
+     "每個模組可以獨立測試",
+     "保證程式執行得更快",
+     "較易找出錯誤在哪一個模組",
+     "組員可以同時編寫不同模組"
+    ]
+   },
+   "en": {
+    "s": "Which of these is **not** a benefit of modular programming?",
+    "x": "Modularity helps debugging, teamwork and testing, but it does not guarantee more speed; calling modules can even be slightly slower.",
+    "o": [
+     "Each module can be tested on its own",
+     "It guarantees the program runs faster",
+     "It is easier to find which module has an error",
+     "Team members can write different modules at once"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-pattern-purpose",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "計算思維",
+    "模式識別"
+   ],
+   "zh": {
+    "s": "在計算思維中，**模式識別**的主要目的是：",
+    "x": "模式識別是找相似之處並重用方法；略去細節是抽象化，拆細問題是分解，寫出步驟是算法設計。",
+    "o": [
+     "把解決方法寫成清晰的逐步指令",
+     "找出相似之處，以便修改現有方法解決新問題",
+     "略去與問題無關的細節",
+     "把大問題拆成較小、易處理的部分"
+    ]
+   },
+   "en": {
+    "s": "In computational thinking, the main purpose of **pattern recognition** is to:",
+    "x": "Pattern recognition finds similarities and reuses methods; leaving out details is abstraction, splitting a problem is decomposition, and writing steps is algorithm design.",
+    "o": [
+     "write the solution as clear step-by-step instructions",
+     "spot similarities so an existing method can be adapted",
+     "leave out details that do not matter to the problem",
+     "break a big problem into smaller, manageable parts"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-scope-elements",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "問題範圍"
+   ],
+   "zh": {
+    "s": "界定問題範圍時，常考慮三個要素：人物（誰）、________（在哪裏）和時間（何時）。請填寫空格。",
+    "x": "三個要素是人物、地點和時間。"
+   },
+   "en": {
+    "s": "When defining a problem scope, three elements are often considered: People (who), ________ (where) and Time (when). Fill in the blank.",
+    "x": "The three elements are People, Location and Time."
+   },
+   "a": [
+    "地點",
+    "Location",
+    "place",
+    "地方",
+    "位置"
+   ]
+  },
+  {
+   "id": "x-d1-scope-missing",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "問題範圍"
+   ],
+   "zh": {
+    "s": "範圍描述：「中四學生在電腦室無法列印功課。」以人物、地點、時間三個要素檢查，這句描述欠缺了哪一個？",
+    "x": "「中四學生」是人物，「電腦室」是地點，但沒有說明問題在何時出現（例如午膳時段）。",
+    "o": [
+     "沒有欠缺",
+     "時間",
+     "人物",
+     "地點"
+    ]
+   },
+   "en": {
+    "s": "Scope statement: 'Secondary 4 students in the computer room cannot print their homework.' Checked against the three elements People, Location and Time, which one is missing?",
+    "x": "'Secondary 4 students' is People and 'the computer room' is Location, but it never says when the problem happens (for example, at lunchtime).",
+    "o": [
+     "Nothing is missing",
+     "Time",
+     "People",
+     "Location"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-io-taxi",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "問題分析",
+    "輸入處理輸出"
+   ],
+   "zh": {
+    "s": "一個的士車費估算程式：用戶輸入上車地點和落車地點，程式在地圖數據中查出路程，再顯示估計車費。以下哪一項正確列出輸入和輸出？",
+    "x": "用戶提供的是上落車地點（輸入）；查路程和計算屬處理，路程是中間結果而非用戶輸入；最後顯示給用戶的估計車費是輸出。",
+    "o": [
+     "輸入：地圖數據中的路程；輸出：估計車費",
+     "輸入：上落車地點；輸出：路程",
+     "輸入：估計車費；輸出：上落車地點",
+     "輸入：上落車地點；輸出：估計車費"
+    ]
+   },
+   "en": {
+    "s": "A taxi-fare estimator: the user enters the pick-up and drop-off places, the program looks up the distance in its map data, then shows the estimated fare. Which option lists the input and output correctly?",
+    "x": "The user supplies the places (input); looking up the distance and calculating are processing, so the distance is an in-between result, not user input; the estimated fare shown to the user is the output.",
+    "o": [
+     "Input: distance from the map data; output: estimated fare",
+     "Input: pick-up and drop-off places; output: distance",
+     "Input: estimated fare; output: pick-up and drop-off places",
+     "Input: pick-up and drop-off places; output: estimated fare"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d1-process-order",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "問題分析",
+    "輸入處理輸出"
+   ],
+   "zh": {
+    "s": "一個小食部點餐程式：用戶選擇食物和每款的數量，程式在餐單數據庫查找每款食物的單價，最後顯示總金額。以下哪一項正確描述**處理**步驟？",
+    "x": "要逐項以單價乘數量，再把各項小計加起來，才得出正確總額；其他方法只在特殊情況下碰巧正確。",
+    "o": [
+     "把所有單價相加，再加上數量的總和",
+     "每款食物以單價 × 數量得出小計，再把小計相加",
+     "把所有數量相加，再乘以第一款食物的單價",
+     "把所有單價相加，再乘以食物的款數"
+    ]
+   },
+   "en": {
+    "s": "A tuck-shop ordering program: the user picks food items and a quantity for each, the program looks up each item's unit price in its menu database, and finally shows the total. Which option describes the **process** correctly?",
+    "x": "Each item's price must be multiplied by its quantity and the subtotals added to get the right total; the other methods are only right by luck in special cases.",
+    "o": [
+     "Add up all the unit prices, then add the total quantity",
+     "For each item, unit price × quantity, then add up the subtotals",
+     "Add up all the quantities, then multiply by the first item's price",
+     "Add up all the unit prices, then multiply by the number of items"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-stepwise-def",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "分解",
+    "逐步求精"
+   ],
+   "zh": {
+    "s": "在分解問題時，「逐步求精法」是指：",
+    "x": "逐步求精由上而下：由整體概述開始，逐層把每部分展開得更清楚。先做細部再組合是由下而上；沿用相似問題的步驟是模式識別；刪去細節是抽象化。",
+    "o": [
+     "刪去不重要的細節，只保留關鍵步驟",
+     "先寫出主要步驟，再逐層把每一步細分",
+     "先完成細小部分，最後才組合成整個系統",
+     "沿用已解決的相似問題的步驟處理新問題"
+    ]
+   },
+   "en": {
+    "s": "In problem decomposition, 'stepwise refinement' means:",
+    "x": "Stepwise refinement works top-down, from a broad outline to more detail level by level. Building small parts first is bottom-up; reusing a similar problem's steps is pattern recognition; removing details is abstraction.",
+    "o": [
+     "removing unimportant details to keep only the key steps",
+     "outlining the main steps, then refining each one level by level",
+     "building the small parts first, then combining them into a system",
+     "reusing the steps of a similar solved problem for the new one"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-first-refinement",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "分解",
+    "逐步求精"
+   ],
+   "zh": {
+    "s": "任務：「寄出一張電子生日卡」。以下哪一項是最合適的**第一層**細分（主要步驟，次序合理）？",
+    "x": "第一層細分應列出幾個合理的主要步驟，並按邏輯次序排列。先發送後寫字次序錯誤；逐個按鍵太細，屬較後的細分；只有兩步則漏了選款式。",
+    "o": [
+     "1. 按「賀卡」→ 2. 按「生日」→ 3. 按第 3 款",
+     "1. 寫祝福字句 → 2. 發送",
+     "1. 選款式 → 2. 寫祝福字句 → 3. 發送",
+     "1. 發送 → 2. 寫祝福字句 → 3. 選款式"
+    ]
+   },
+   "en": {
+    "s": "Task: 'Send an e-birthday card'. Which option is the most suitable **first-level** refinement (main steps in a sensible order)?",
+    "x": "A first refinement lists a few sensible main steps in a logical order. Sending before writing is the wrong order; individual taps are too detailed for the first level; two steps leave out choosing a design.",
+    "o": [
+     "1. Tap 'Cards' → 2. Tap 'Birthday' → 3. Tap design 3",
+     "1. Write the greeting → 2. Send it",
+     "1. Choose a design → 2. Write the greeting → 3. Send it",
+     "1. Send it → 2. Write the greeting → 3. Choose a design"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d1-parallel-weeks",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "分解",
+    "並行開發"
+   ],
+   "zh": {
+    "s": "一個應用程式分為 3 個模組，每個模組由一人獨力完成需時 4 週。如果 3 位組員**同時**各自負責一個模組（不計最後組合的時間），大約需要多少週完成？",
+    "x": "三個模組並行開發，所需時間約等於一個模組的時間，即 4 週；若由一人順序完成則要 12 週。"
+   },
+   "en": {
+    "s": "An app is split into 3 modules, and each module takes one person 4 weeks. If 3 team members each work on one module **at the same time** (ignoring the time to combine them), about how many weeks does it take?",
+    "x": "With the three modules built in parallel, the time is about that of one module, 4 weeks; one person doing them one after another would need 12."
+   },
+   "a": [
+    "4",
+    "4週",
+    "4 weeks",
+    "four"
+   ]
+  },
+  {
+   "id": "x-d1-decompose-benefits",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "分解"
+   ],
+   "zh": {
+    "s": "把一個大型專案拆成多個較小的子問題，以下哪些是這樣做的好處？\n\n(1) 每個部分較簡單，容易理解\n(2) 錯誤較易局限在某一部分內找出\n(3) 各部分分別測試後，組合起來的程式一定沒有錯誤\n(4) 程式必定執行得更快",
+    "x": "分解令問題簡化、方便除錯，也有利重用和擴展；但組合後仍可能出錯，仍要整體測試，亦不保證較快。",
+    "o": [
+     "只有 (1)",
+     "只有 (1) 和 (2)",
+     "只有 (2) 和 (3)",
+     "只有 (1)、(2) 和 (4)"
+    ]
+   },
+   "en": {
+    "s": "A big project is split into several smaller sub-problems. Which of these are advantages of doing so?\n\n(1) Each part is simpler and easier to understand\n(2) Errors are easier to isolate within one part\n(3) Once each part is tested, the combined program is certain to have no errors\n(4) The program is certain to run faster",
+    "x": "Decomposition simplifies the problem, eases debugging and helps reuse and scaling; but the combined program can still go wrong and must be tested as a whole, and it is not guaranteed to be faster.",
+    "o": [
+     "(1) only",
+     "(1) and (2) only",
+     "(2) and (3) only",
+     "(1), (2) and (4) only"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-pattern-reuse",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "計算思維",
+    "模式識別"
+   ],
+   "zh": {
+    "s": "去年學生會為聖誕聯歡會制定了一份籌備清單，效果很好。今年籌辦農曆新年市集時，他們沿用這份清單的框架，只更換活動內容。這主要運用了計算思維中的：",
+    "x": "看出兩項活動籌備步驟相似，並修改現有方案應用於新問題，就是模式識別。",
+    "o": [
+     "算法設計",
+     "模式識別",
+     "抽象化",
+     "分解"
+    ]
+   },
+   "en": {
+    "s": "Last year the student union made a planning checklist for a Christmas party, and it worked well. This year, to organise a Lunar New Year fair, they reuse the checklist's framework and only change the activities. This mainly uses which part of computational thinking?",
+    "x": "Seeing that the two events need similar planning steps and adapting an existing plan for the new problem is pattern recognition.",
+    "o": [
+     "Algorithm design",
+     "Pattern recognition",
+     "Abstraction",
+     "Decomposition"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-pattern-common",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "模式識別"
+   ],
+   "zh": {
+    "s": "承上題，以下哪一個步驟最可能**同時**出現在聖誕聯歡會和農曆新年市集的籌備清單中？",
+    "x": "兩項活動都要定日期和預算，這是可重用的共同模式；其餘步驟只屬其中一項活動。",
+    "o": [
+     "準備揮春和利是",
+     "訂定日期和財政預算",
+     "購買和佈置聖誕樹",
+     "預約舞獅隊表演"
+    ]
+   },
+   "en": {
+    "s": "Following on: which step is most likely to appear in **both** the Christmas-party and the Lunar-New-Year-fair checklists?",
+    "x": "Both events need a date and a budget, a shared pattern that can be reused; the other steps belong to only one of the events.",
+    "o": [
+     "Preparing couplets and red packets",
+     "Setting the date and the budget",
+     "Buying and decorating a tree",
+     "Booking a lion-dance show"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-scope-time",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "問題範圍"
+   ],
+   "zh": {
+    "s": "某體育中心計劃推出網上羽毛球場預約系統。範圍描述：「西貢區 65 歲以上的居民難以用電話預約場地，新系統須於明年四月前投入服務。」以下哪部分屬於「時間」要素？",
+    "x": "「明年四月前」說明何時；長者是人物，西貢區是地點，用電話預約是現時的問題。",
+    "o": [
+     "65 歲以上的居民",
+     "西貢區",
+     "用電話預約場地",
+     "明年四月前"
+    ]
+   },
+   "en": {
+    "s": "A sports centre plans an online badminton-court booking system. Scope statement: 'Residents over 65 in Sai Kung find it hard to book courts by phone; the new system must be running before next April.' Which part is the 'Time' element?",
+    "x": "'Before next April' says when; the older residents are People, Sai Kung is Location, and phone booking is the current problem.",
+    "o": [
+     "Residents over 65",
+     "Sai Kung",
+     "Booking courts by phone",
+     "Before next April"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d1-ui-elderly",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "用戶界面"
+   ],
+   "zh": {
+    "s": "承上題，主要用戶是長者。預約網頁的設計，以下哪一項最適合他們？",
+    "x": "長者需要易讀（大字、高對比）和易用（簡單一致）的界面；細小圖示難以看清和點選，閃動文字和限時會增加困難。",
+    "o": [
+     "大字體、高對比顏色和簡單一致的選單",
+     "同一頁放滿小圖示，令每個功能一按即達",
+     "用動畫橫幅和閃動文字，免得錯過消息",
+     "每頁設時限，避免連線長時間保持開啟"
+    ]
+   },
+   "en": {
+    "s": "Following on: the main users are older people. Which design choice for the booking pages suits them best?",
+    "x": "Older users need an interface that is easy to read (large text, high contrast) and easy to use (simple, consistent); small icons are hard to see and tap, and flashing text and time limits make it harder.",
+    "o": [
+     "Large text, strong contrast and simple, consistent menus",
+     "Many small icons on one page so every function is one tap away",
+     "Animated banners and flashing text so no news is missed",
+     "A time limit on each page so sessions do not stay open"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d1-numeric-field",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "數據類型",
+    "輸入"
+   ],
+   "zh": {
+    "s": "學生在學校圖書館當值後，要在網上登記當值紀錄。以下哪一個欄位輸入的是可用作計算的**數值數據**？",
+    "x": "書本數量是可以加減計算的數值；學生編號和班別雖含數字，但只用作識別，屬文字；日期也不是一般的數值數據。",
+    "o": [
+     "班別，例如 4C",
+     "當值日期，例如 3 月 5 日",
+     "上架的書本數量",
+     "學生編號，例如 S1234"
+    ]
+   },
+   "en": {
+    "s": "After a duty shift at the school library, a student helper logs the shift online. Which field takes **numerical data** that can be calculated with?",
+    "x": "The number of books is a value you can add up; the student ID and class contain digits but only identify someone, so they are text; a date is not ordinary numerical data either.",
+    "o": [
+     "Class, e.g. 4C",
+     "Date of the shift, e.g. 5 March",
+     "Number of books shelved",
+     "Student ID, e.g. S1234"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d1-validate-tickets",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "有效性檢驗"
+   ],
+   "zh": {
+    "s": "網上購票表格的「門票數量」欄只容許 1 至 6 張。最合適的有效性檢驗是：",
+    "x": "檢查數值是否在指定的上下限之內（1 至 6），就是範圍檢查；長度檢查只數字元數目，存在檢查只看有沒有輸入。",
+    "o": [
+     "存在檢查",
+     "格式檢查",
+     "範圍檢查",
+     "長度檢查"
+    ]
+   },
+   "en": {
+    "s": "On an online ticket form, the 'Number of tickets' field allows only 1 to 6. The most suitable validation check is a:",
+    "x": "Checking that a value lies between set limits (1 to 6) is a range check; a length check only counts characters and a presence check only sees whether something was entered.",
+    "o": [
+     "presence check",
+     "format check",
+     "range check",
+     "length check"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d1-redundant-field",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "表單設計",
+    "輸入"
+   ],
+   "zh": {
+    "s": "學生在同一次登入中，要一次過預約 4 節實驗室時段。如果每一節都要重新填寫所有欄位，以下哪一個欄位是**多餘重複**的？",
+    "x": "同一位學生的編號在 4 節中都一樣，只需輸入一次；日期、實驗室和時段每節可能不同。",
+    "o": [
+     "日期",
+     "實驗室名稱",
+     "時段",
+     "學生編號"
+    ]
+   },
+   "en": {
+    "s": "In one login session, a student books 4 lab sessions at once. If every booking makes them fill in all the fields again, which field is **redundant**?",
+    "x": "The same student's ID is identical for all 4 bookings, so it should be entered once; date, lab and time slot may differ each time.",
+    "o": [
+     "Date",
+     "Lab name",
+     "Time slot",
+     "Student ID"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d1-form-improve",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "表單設計",
+    "用戶界面"
+   ],
+   "zh": {
+    "s": "承上題，以下哪一項最能改善這份表格？",
+    "x": "身分資料輸入一次、可動態新增多項紀錄，可減少重複輸入和出錯；必填和輸入兩次雖可減少錯漏，卻令重複輸入更多。",
+    "o": [
+     "每節預約分開用一份表格各自提交",
+     "學生編號只輸入一次，再在其下動態加入多行預約",
+     "把每一行預約的所有欄位都設為必填",
+     "每一行都要求輸入學生編號兩次以作核對"
+    ]
+   },
+   "en": {
+    "s": "Following on: which change improves the form most?",
+    "x": "Entering the identity once and adding rows dynamically cuts repeated typing and mistakes; compulsory fields and double entry catch some errors but make the repetition worse.",
+    "o": [
+     "Submit a separate form for each booking",
+     "Enter the student ID once, then add booking rows under it",
+     "Make every field compulsory on every booking row",
+     "Ask for the student ID twice on each row to double-check it"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d1-loop-n",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "算法",
+    "變數"
+   ],
+   "zh": {
+    "s": "兩個算法都把全班的分數加起來：算法 P 用 `設 i 由 1 至 30 執行`，算法 Q 用 `設 i 由 1 至 N 執行`（N 是該班的學生人數）。算法 Q 的主要好處是：",
+    "x": "迴圈的終點用變數 N 而不寫死數字，令算法有彈性，任何人數的班別都能處理而毋須改寫程式碼；它不會更快，也仍要初始化總分。",
+    "o": [
+     "班中人數改變時，毋須修改程式也能處理",
+     "N 是變數，所以迴圈比算法 P 執行得快",
+     "迴圈最多只會執行 30 次，避免無限迴圈",
+     "毋須把總分的初始值設為 0"
+    ]
+   },
+   "en": {
+    "s": "Two algorithms both add up a class's marks: algorithm P uses `for i from 1 to 30`, while algorithm Q uses `for i from 1 to N` (N is the number of students in the class). The main benefit of algorithm Q is that:",
+    "x": "Letting the loop's end value be the variable N, not a fixed number, makes the algorithm flexible: any class size works without rewriting the code; it is not faster, and the total still needs initialising.",
+    "o": [
+     "it handles a different class size with no code change",
+     "N is a variable, so the loop runs faster than in P",
+     "the loop can never run more than 30 times",
+     "the total no longer needs to start at 0"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d1-invalid-purpose",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "測試數據"
+   ],
+   "zh": {
+    "s": "測試「每日練習分鐘數」欄時，測試員故意輸入 `-3` 和 `1500`（一天只有 1440 分鐘）。這樣做的主要目的是：",
+    "x": "無效數據用來測試錯誤處理：程式應拒絕不合理的輸入，避免之後得出錯誤結果。測邊界要用剛在界線兩旁的值；測正常情況則用一般有效數據。",
+    "o": [
+     "找出有效和無效數值之間的確實邊界",
+     "檢查程式處理日常正常數值是否正確",
+     "檢查程式能否偵測並拒絕不合理的數值",
+     "檢查程式在大量數據下能否快速運作"
+    ]
+   },
+   "en": {
+    "s": "While testing a 'minutes of practice per day' field, the tester deliberately enters `-3` and `1500` (a day has only 1440 minutes). The main purpose is to:",
+    "x": "Invalid data tests error handling: the program should reject unreasonable input so it does not produce wrong results later. Boundary tests use values just either side of a limit; normal tests use ordinary valid data.",
+    "o": [
+     "find the exact boundary between valid and invalid values",
+     "check that results are right for normal everyday values",
+     "check that the program detects and rejects unreasonable values",
+     "check that the program stays fast with very large workloads"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d2-decision-shape",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "流程圖"
+   ],
+   "zh": {
+    "s": "繪畫流程圖時，步驟「水缸的水位是否高於 80%？」應使用哪一個符號？",
+    "x": "這是一個是／否的判斷，所以用菱形，並由它引出兩條出口路線。",
+    "o": [
+     "平行四邊形",
+     "圓角長方形（橢圓形）",
+     "菱形",
+     "長方形"
+    ]
+   },
+   "en": {
+    "s": "When drawing a flowchart, which symbol should be used for the step 'Is the water tank more than 80% full?'",
+    "x": "It is a yes/no decision, so it goes in a diamond with two exit paths.",
+    "o": [
+     "Parallelogram",
+     "Rounded rectangle (oval)",
+     "Diamond",
+     "Rectangle"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d2-pseudo-not-run",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "偽代碼"
+   ],
+   "zh": {
+    "s": "電腦可以直接執行偽代碼，毋須先把它轉換成程式語言嗎？",
+    "x": "偽代碼是給人閱讀、用來表達算法的文字，沒有固定語法，必須先寫成真正的程式語言才可執行。",
+    "o": [
+     "是",
+     "否"
+    ]
+   },
+   "en": {
+    "s": "Can a computer run pseudocode directly, without first turning it into a programming language?",
+    "x": "Pseudocode is text for people to read when planning an algorithm; it has no fixed syntax and must be written as a real programming language before it can run.",
+    "o": [
+     "Yes",
+     "No"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-until-to-while",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "迴圈",
+    "條件"
+   ],
+   "zh": {
+    "s": "一個迴圈原本寫成「重複 … 直至 T ≥ 30」。改寫成「當 ____ 執行 …」的 while 迴圈（迴圈內容相同，並假設最少執行一次），空格應填：",
+    "x": "repeat-until 在條件成立時停止；while 在條件成立時繼續，所以要用相反條件。T ≥ 30 的相反是 T < 30。",
+    "o": [
+     "T ≥ 30",
+     "T < 30",
+     "T > 30",
+     "T ≤ 30"
+    ]
+   },
+   "en": {
+    "s": "A loop is written as 'repeat … until T ≥ 30'. To rewrite it as a while loop 'while ____ do …' (same loop body, assuming it runs at least once), the blank should be:",
+    "x": "repeat-until stops when its condition is true; a while loop keeps going while its condition is true, so the condition must be negated. The opposite of T ≥ 30 is T < 30.",
+    "o": [
+     "T ≥ 30",
+     "T < 30",
+     "T > 30",
+     "T ≤ 30"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-ipo-parking",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "輸入處理輸出"
+   ],
+   "zh": {
+    "s": "在一個停車場收費程式中，步驟 `收費 ← 時數 × 18` 屬於「輸入－處理－輸出」中的哪一部分？",
+    "x": "用公式把輸入（時數）變成結果（收費）是處理；讀入時數是輸入，顯示收費是輸出。",
+    "o": [
+     "輸出",
+     "儲存",
+     "處理",
+     "輸入"
+    ]
+   },
+   "en": {
+    "s": "In a car-park charging program, the step `fee ← hours × 18` belongs to which part of input–process–output?",
+    "x": "Turning the input (hours) into a result (fee) with a formula is processing; reading the hours is input and showing the fee is output.",
+    "o": [
+     "Output",
+     "Storage",
+     "Process",
+     "Input"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d2-failed-swap",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "空運行",
+    "變數"
+   ],
+   "zh": {
+    "s": "空運行以下偽代碼（原意是交換 A 和 B 的值）。執行後 A 和 B 各是多少？\n\n```text\nA ← 6\nB ← 9\nA ← B\nB ← A\n```",
+    "x": "A ← B 後 A = 9，原本的 6 已被覆蓋；B ← A 再把 9 放入 B。要交換須先用暫存變數保存 A。",
+    "o": [
+     "A = 9，B = 9",
+     "A = 9，B = 6",
+     "A = 6，B = 9",
+     "A = 6，B = 6"
+    ]
+   },
+   "en": {
+    "s": "Dry run the pseudocode below (meant to swap A and B). After it runs, what do A and B each hold?\n\n```text\nA ← 6\nB ← 9\nA ← B\nB ← A\n```",
+    "x": "After A ← B, A = 9 and the old 6 is lost; B ← A then copies 9 into B. A real swap needs a temporary variable to keep A first.",
+    "o": [
+     "A = 9, B = 9",
+     "A = 9, B = 6",
+     "A = 6, B = 9",
+     "A = 6, B = 6"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d2-flow-countdown",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "流程圖",
+    "空運行",
+    "迴圈"
+   ],
+   "zh": {
+    "s": "空運行下面的流程圖。「@」一共會輸出多少次？",
+    "x": "P 依次是 20、15、10、5，每次都大於 3，輸出 4 次；P 變成 0 時條件不成立，流程結束。",
+    "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 310\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"95\" y=\"8\" width=\"110\" height=\"32\" rx=\"16\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"150\" y=\"29\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">開始</text><polyline points=\"150,40 150,58\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"150,58 144,46 156,46\" fill=\"currentColor\"/><rect x=\"90\" y=\"58\" width=\"120\" height=\"34\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"150\" y=\"80\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">P ← 20</text><polyline points=\"150,92 150,120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"150,120 144,108 156,108\" fill=\"currentColor\"/><polygon points=\"150,120 220,152 150,184 80,152\" fill=\"#1d2130\" stroke=\"#e8b04a\" stroke-width=\"2\"/><text x=\"150\" y=\"157\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">P &gt; 3 ?</text><polyline points=\"150,184 150,210\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"150,210 144,198 156,198\" fill=\"currentColor\"/><text x=\"160\" y=\"202\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">是</text><polygon points=\"87,210 237,210 213,244 63,244\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"150\" y=\"232\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">輸出 \"@\"</text><polyline points=\"150,244 150,266\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"150,266 144,254 156,254\" fill=\"currentColor\"/><rect x=\"85\" y=\"266\" width=\"130\" height=\"34\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"150\" y=\"288\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">P ← P − 5</text><polyline points=\"85,283 40,283 40,106 147,106\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"147,106 135,100 135,112\" fill=\"currentColor\"/><polyline points=\"220,152 318,152\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"318,152 306,146 306,158\" fill=\"currentColor\"/><text x=\"236\" y=\"144\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">否</text><rect x=\"320\" y=\"136\" width=\"100\" height=\"32\" rx=\"16\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"370\" y=\"157\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">結束</text></svg>"
+   },
+   "en": {
+    "s": "Dry run the flowchart below. How many times is '@' output?",
+    "x": "P takes 20, 15, 10, 5, each greater than 3, so '@' is output 4 times; when P becomes 0 the condition fails and the flowchart ends.",
+    "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 310\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"95\" y=\"8\" width=\"110\" height=\"32\" rx=\"16\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"150\" y=\"29\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Start</text><polyline points=\"150,40 150,58\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"150,58 144,46 156,46\" fill=\"currentColor\"/><rect x=\"90\" y=\"58\" width=\"120\" height=\"34\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"150\" y=\"80\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">P ← 20</text><polyline points=\"150,92 150,120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"150,120 144,108 156,108\" fill=\"currentColor\"/><polygon points=\"150,120 220,152 150,184 80,152\" fill=\"#1d2130\" stroke=\"#e8b04a\" stroke-width=\"2\"/><text x=\"150\" y=\"157\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">P &gt; 3 ?</text><polyline points=\"150,184 150,210\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"150,210 144,198 156,198\" fill=\"currentColor\"/><text x=\"160\" y=\"202\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">Yes</text><polygon points=\"87,210 237,210 213,244 63,244\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"150\" y=\"232\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Output \"@\"</text><polyline points=\"150,244 150,266\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"150,266 144,254 156,254\" fill=\"currentColor\"/><rect x=\"85\" y=\"266\" width=\"130\" height=\"34\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"150\" y=\"288\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">P ← P − 5</text><polyline points=\"85,283 40,283 40,106 147,106\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"147,106 135,100 135,112\" fill=\"currentColor\"/><polyline points=\"220,152 318,152\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"318,152 306,146 306,158\" fill=\"currentColor\"/><text x=\"236\" y=\"144\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">No</text><rect x=\"320\" y=\"136\" width=\"100\" height=\"32\" rx=\"16\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"370\" y=\"157\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">End</text></svg>"
+   },
+   "a": [
+    "4"
+   ]
+  },
+  {
+   "id": "x-d2-zero-index-sum",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "空運行",
+    "陣列"
+   ],
+   "zh": {
+    "s": "陣列 K 的內容是 `[3, 8, 2, 6, 1]`，索引由 0 開始（K[0] = 3）。執行以下偽代碼後，輸出是甚麼？\n\n```text\nT ← 0\n設 j 由 1 至 3 執行\n    T ← T + K[j]\n輸出 T\n```",
+    "x": "索引由 0 開始，所以 K[1] = 8、K[2] = 2、K[3] = 6，總和 16；不要誤把 K[1] 當成第一項 3。"
+   },
+   "en": {
+    "s": "Array K holds `[3, 8, 2, 6, 1]` with indexes starting at 0 (K[0] = 3). What is the output of the pseudocode below?\n\n```text\nT ← 0\nfor j from 1 to 3 do\n    T ← T + K[j]\noutput T\n```",
+    "x": "Indexes start at 0, so K[1] = 8, K[2] = 2 and K[3] = 6, giving 16; do not treat K[1] as the first item, 3."
+   },
+   "a": [
+    "16"
+   ]
+  },
+  {
+   "id": "x-d2-remainder-branch",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "選擇",
+    "空運行"
+   ],
+   "zh": {
+    "s": "N = 22 時，以下偽代碼的輸出是甚麼？\n\n```text\n如果 (N 除以 5 的餘數) = 2 則\n    輸出 \"A\"\n否則\n    輸出 \"B\"\n```",
+    "x": "22 ÷ 5 = 4 餘 2，條件成立，輸出 A。",
+    "o": [
+     "2",
+     "4",
+     "A",
+     "B"
+    ]
+   },
+   "en": {
+    "s": "When N = 22, what does the pseudocode below output?\n\n```text\nif (remainder of N / 5) = 2 then\n    output \"A\"\nelse\n    output \"B\"\n```",
+    "x": "22 ÷ 5 = 4 remainder 2, so the condition is true and it outputs A.",
+    "o": [
+     "2",
+     "4",
+     "A",
+     "B"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d2-bool-which-true",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "布爾運算",
+    "邏輯"
+   ],
+   "zh": {
+    "s": "設 M = 12、N = 4。以下哪一個布爾算式的結果是 TRUE？",
+    "x": "12 / 4 = 3 為真，N > 6 為假，NOT 假 = 真，真 AND 真 = TRUE。其餘：假 OR 假、假 OR 假、NOT 真，都是 FALSE。",
+    "o": [
+     "`NOT (M > N) OR (N = 5)`",
+     "`(M < 10) OR (N > 4)`",
+     "`NOT ((M > 5) AND (N > 2))`",
+     "`(M / N = 3) AND NOT (N > 6)`"
+    ]
+   },
+   "en": {
+    "s": "Let M = 12 and N = 4. Which Boolean expression is TRUE?",
+    "x": "12 / 4 = 3 is true and N > 6 is false, so NOT false = true and true AND true = TRUE. The others are false OR false, false OR false, and NOT true: all FALSE.",
+    "o": [
+     "`NOT (M > N) OR (N = 5)`",
+     "`(M < 10) OR (N > 4)`",
+     "`NOT ((M > 5) AND (N > 2))`",
+     "`(M / N = 3) AND NOT (N > 6)`"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d2-demorgan-range",
+   "t": "D",
+   "d": 3,
+   "k": "m",
+   "tags": [
+    "布爾運算",
+    "德摩根定律"
+   ],
+   "zh": {
+    "s": "以下哪一個算式與 `NOT ((age < 12) OR (age > 65))` 相等？",
+    "x": "德摩根定律：NOT (A OR B) = NOT A AND NOT B。NOT (age < 12) 是 age >= 12，NOT (age > 65) 是 age <= 65，並以 AND 連接。",
+    "o": [
+     "`(age > 12) AND (age < 65)`",
+     "`(age < 12) AND (age > 65)`",
+     "`(age >= 12) AND (age <= 65)`",
+     "`(age >= 12) OR (age <= 65)`"
+    ]
+   },
+   "en": {
+    "s": "Which expression is equivalent to `NOT ((age < 12) OR (age > 65))`?",
+    "x": "De Morgan's law: NOT (A OR B) = NOT A AND NOT B. NOT (age < 12) is age >= 12 and NOT (age > 65) is age <= 65, joined with AND.",
+    "o": [
+     "`(age > 12) AND (age < 65)`",
+     "`(age < 12) AND (age > 65)`",
+     "`(age >= 12) AND (age <= 65)`",
+     "`(age >= 12) OR (age <= 65)`"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d2-which-string",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "數據類型",
+    "字串"
+   ],
+   "zh": {
+    "s": "以下哪一個值是**字串**（一串字符）？",
+    "x": "有引號的 `\"42\"` 是由字符 4 和 2 組成的字串，不能直接作算術；42 是整數，4.2 是實數，TRUE 是布爾值。",
+    "o": [
+     "`\"42\"`",
+     "`42`",
+     "`4.2`",
+     "`TRUE`"
+    ]
+   },
+   "en": {
+    "s": "Which of these values is a **string** (a sequence of characters)?",
+    "x": "`\"42\"` in quotes is a string made of the characters 4 and 2 and cannot be used directly in arithmetic; 42 is an integer, 4.2 a real and TRUE a Boolean.",
+    "o": [
+     "`\"42\"`",
+     "`42`",
+     "`4.2`",
+     "`TRUE`"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d2-bool-eval",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "布爾運算"
+   ],
+   "zh": {
+    "s": "設 A = 4、B = 6、C = 10。算式 `(C - B = A) AND NOT (A * 2 > C)` 的結果是 TRUE 嗎？",
+    "x": "C − B = 4 = A，為真；A × 2 = 8，8 > 10 為假，NOT 假 = 真；真 AND 真 = TRUE。",
+    "o": [
+     "TRUE",
+     "FALSE"
+    ]
+   },
+   "en": {
+    "s": "Let A = 4, B = 6 and C = 10. Is `(C - B = A) AND NOT (A * 2 > C)` TRUE?",
+    "x": "C − B = 4 = A is true; A × 2 = 8 and 8 > 10 is false, so NOT false is true; true AND true = TRUE.",
+    "o": [
+     "TRUE",
+     "FALSE"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d2-types-weather",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "數據類型"
+   ],
+   "zh": {
+    "s": "天文台程式要儲存某日的雨量（例如 12.7 毫米）和當時是否正懸掛暴雨警告（是／否）。最合適的數據類型依次是：",
+    "x": "雨量有小數，用實數；是否懸掛警告只有兩個可能，用布爾。",
+    "o": [
+     "實數、整數",
+     "實數、布爾",
+     "整數、布爾",
+     "字串、實數"
+    ]
+   },
+   "en": {
+    "s": "A weather program stores a day's rainfall (e.g. 12.7 mm) and whether a rainstorm warning is in force (yes/no). The most suitable data types are, in order:",
+    "x": "Rainfall has decimals, so it is real; the warning has only two possible values, so it is Boolean.",
+    "o": [
+     "Real, Integer",
+     "Real, Boolean",
+     "Integer, Boolean",
+     "String, Real"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-type-criteria",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "數據類型"
+   ],
+   "zh": {
+    "s": "天文台程式儲存雨量時選用實數而不是整數，例如記錄 12.7 毫米而不是 13 毫米。這主要是基於選擇數據類型的哪一項準則？",
+    "x": "要保留小數、令數值更準確，是精確度的考慮。數據性質只決定它是數值而非文字；記憶體和範圍與保留小數無直接關係。",
+    "o": [
+     "精確度要求",
+     "記憶體需求",
+     "數據的性質",
+     "數值的範圍"
+    ]
+   },
+   "en": {
+    "s": "A weather program stores rainfall as a real number instead of an integer, e.g. 12.7 mm instead of 13 mm. Which criterion for choosing a data type is this mainly based on?",
+    "x": "Keeping the decimal part to make the value more accurate is about precision. The nature of the data only says it is a number rather than text; memory and range have no direct link to keeping decimals.",
+    "o": [
+     "Precision needed",
+     "Memory needed",
+     "Nature of the data",
+     "Range of values"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d2-cli-advantage",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "用戶界面"
+   ],
+   "zh": {
+    "s": "與圖形用戶界面（GUI）相比，命令行界面（CLI）的優點是：",
+    "x": "CLI 不用繪畫圖形，較省資源，熟手亦可快速輸入或批次執行指令；其餘三項都是 GUI 的優點。",
+    "o": [
+     "初學者較容易學會使用",
+     "用戶以點選代替打字，減少輸入錯誤",
+     "佔用較少系統資源，例如記憶體",
+     "用戶毋須記住任何指令"
+    ]
+   },
+   "en": {
+    "s": "Compared with a graphical user interface (GUI), an advantage of a command-line interface (CLI) is that:",
+    "x": "A CLI draws no graphics, so it uses fewer resources, and experts can type or batch commands quickly; the other three are GUI advantages.",
+    "o": [
+     "beginners find it easier to learn",
+     "users click instead of type, so there are fewer input errors",
+     "it uses fewer system resources such as memory",
+     "users do not need to remember any commands"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d2-shapes-for-lines",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "流程圖"
+   ],
+   "zh": {
+    "s": "把以下偽代碼畫成流程圖。第 1 行和第 2 行應分別用哪兩個符號？\n\n```text\n1  輸入 體溫\n2  如果 體溫 > 37.5 則\n3      輸出 \"發燒\"\n4  否則\n5      輸出 \"正常\"\n```",
+    "x": "輸入用平行四邊形；「如果」是判斷，用菱形，按條件真假選擇不同路線。",
+    "o": [
+     "圓角長方形、長方形",
+     "平行四邊形、菱形",
+     "長方形、菱形",
+     "菱形、平行四邊形"
+    ]
+   },
+   "en": {
+    "s": "The pseudocode below is drawn as a flowchart. Which symbols should lines 1 and 2 use?\n\n```text\n1  input temp\n2  if temp > 37.5 then\n3      output \"Fever\"\n4  else\n5      output \"Normal\"\n```",
+    "x": "Input uses a parallelogram; 'if' is a decision, so it uses a diamond that chooses a path depending on whether the condition is true.",
+    "o": [
+     "Rounded rectangle, rectangle",
+     "Parallelogram, diamond",
+     "Rectangle, diamond",
+     "Diamond, parallelogram"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-integer-money",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "數據類型",
+    "精確度"
+   ],
+   "zh": {
+    "s": "商店程式要儲存貨品價錢，例如 $12.80。如果程式員把價錢定為**整數**類型，最可能出現甚麼問題？",
+    "x": "整數不能存放小數；12.80 會變成 12 或 13，累積下來總額便會出錯，所以金額應用實數。整數的範圍遠大於 255，而且是數值，可以相加。",
+    "o": [
+     "整數不能儲存大於 255 的價錢",
+     "價錢會變成文字，不能相加",
+     "整數比實數佔用多得多的記憶體",
+     "角和仙會遺失，令總額計算錯誤"
+    ]
+   },
+   "en": {
+    "s": "A shop program stores prices such as $12.80. If the programmer makes the price an **integer**, what problem is most likely?",
+    "x": "An integer cannot hold decimals; 12.80 becomes 12 or 13, and the errors add up in totals, so money should be stored as a real. Integers go far beyond 255, and they are numbers that can be added.",
+    "o": [
+     "Integers cannot store prices above 255",
+     "Prices become text and cannot be added",
+     "Integers use far more memory than reals",
+     "The cents are lost, so totals come out wrong"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d2-trace-table",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "空運行",
+    "追蹤表"
+   ],
+   "zh": {
+    "s": "以下算法依次讀入 `3`、`1`、`4`。追蹤表已填了第一次迭代。最後輸出的 S 是多少？\n\n```text\nS ← 0\n設 k 由 1 至 3 執行\n    輸入 n\n    S ← S * 2 + n\n輸出 S\n```",
+    "x": "k = 1：S = 0 × 2 + 3 = 3；k = 2：S = 3 × 2 + 1 = 7；k = 3：S = 7 × 2 + 4 = 18。"
+   },
+   "en": {
+    "s": "The algorithm below reads `3`, `1` and `4` in that order. The trace table shows the first iteration. What value of S is finally output?\n\n```text\nS ← 0\nfor k from 1 to 3 do\n    input n\n    S ← S * 2 + n\noutput S\n```",
+    "x": "k = 1: S = 0 × 2 + 3 = 3; k = 2: S = 3 × 2 + 1 = 7; k = 3: S = 7 × 2 + 4 = 18."
+   },
+   "a": [
+    "18"
+   ],
+   "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 190\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"60\" y=\"10\" width=\"300\" height=\"168\" fill=\"#151925\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"60\" y=\"10\" width=\"300\" height=\"42\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"1.5\"/><polyline points=\"160,10 160,178\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"260,10 260,178\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"60,94 360,94\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"60,136 360,136\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"110\" y=\"37\" text-anchor=\"middle\" font-size=\"14\" fill=\"#e8b04a\" font-weight=\"bold\">k</text><text x=\"210\" y=\"37\" text-anchor=\"middle\" font-size=\"14\" fill=\"#e8b04a\" font-weight=\"bold\">n</text><text x=\"310\" y=\"37\" text-anchor=\"middle\" font-size=\"14\" fill=\"#e8b04a\" font-weight=\"bold\">S</text><text x=\"110\" y=\"78\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">1</text><text x=\"210\" y=\"78\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">3</text><text x=\"310\" y=\"78\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">3</text><text x=\"110\" y=\"120\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">2</text><text x=\"210\" y=\"120\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">1</text><text x=\"310\" y=\"120\" text-anchor=\"middle\" font-size=\"14\" fill=\"#ff7a5a\" font-weight=\"bold\">?</text><text x=\"110\" y=\"162\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">3</text><text x=\"210\" y=\"162\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">4</text><text x=\"310\" y=\"162\" text-anchor=\"middle\" font-size=\"14\" fill=\"#ff7a5a\" font-weight=\"bold\">?</text></svg>"
+  },
+  {
+   "id": "x-d2-dry-run-what",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "空運行"
+   ],
+   "zh": {
+    "s": "以下哪一項對「空運行」的描述是正確的？",
+    "x": "空運行是人手模擬電腦逐步執行算法，及早發現邏輯問題，不需要用電腦執行。用電腦執行測試數據是測試；用除錯器逐行執行是除錯工具。",
+    "o": [
+     "在除錯器中設中斷點，逐行執行程式",
+     "由人逐步追蹤算法，記下變數的值",
+     "在電腦上用測試數據執行程式並核對輸出",
+     "由編譯器在執行前檢查程式的語法錯誤"
+    ]
+   },
+   "en": {
+    "s": "Which statement about a 'dry run' is correct?",
+    "x": "A dry run is a person acting as the computer, stepping through the algorithm by hand to catch logic problems early, with no computer. Running test data on a computer is testing; stepping in a debugger uses a debugging tool.",
+    "o": [
+     "The program is run line by line in a debugger with breakpoints",
+     "A person traces the algorithm by hand, noting variable values",
+     "The program is run on a computer with test data to check output",
+     "The compiler checks the code for syntax errors before it runs"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-types-ticket",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "數據類型"
+   ],
+   "zh": {
+    "s": "音樂會售票系統要儲存：座位編號（例如 `K12`）、購買的門票數目（例如 3）、買家是否學生（是／否）。最合適的數據類型依次是：",
+    "x": "`K12` 含字母，用字串；門票數目是整數；是否學生只有真／假兩個值，用布爾。",
+    "o": [
+     "實數、整數、布爾",
+     "字串、整數、布爾",
+     "整數、整數、字串",
+     "字串、實數、字符"
+    ]
+   },
+   "en": {
+    "s": "A concert ticket system stores: the seat label (e.g. `K12`), the number of tickets bought (e.g. 3) and whether the buyer is a student (yes/no). The most suitable data types are, in order:",
+    "x": "`K12` contains a letter, so it is a string; the ticket count is a whole number, an integer; student or not has only two values, so Boolean.",
+    "o": [
+     "Real, integer, Boolean",
+     "String, integer, Boolean",
+     "Integer, integer, string",
+     "String, real, character"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-array-index",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "陣列",
+    "數據結構"
+   ],
+   "zh": {
+    "s": "一個月 30 天的氣溫存放在陣列 T 中（T[1] 是第 1 天）。要取得第 15 天的氣溫，可以直接寫 `T[15]`。這體現了陣列的哪一個優點？",
+    "x": "陣列用同一個名稱加索引存放相關數據，可直接按索引存取，也方便用迴圈處理。陣列不會自動排序，大小一般固定，元素通常屬同一類型。",
+    "o": [
+     "每個元素可以存放不同類型的數據",
+     "可以用索引直接存取任何一個元素",
+     "陣列會自動把數值由小至大排列",
+     "陣列可以無限增大以容納更多數值"
+    ]
+   },
+   "en": {
+    "s": "A month's 30 daily temperatures are stored in array T (T[1] is day 1). To get day 15's temperature you can write `T[15]` directly. Which merit of arrays does this show?",
+    "x": "An array keeps related data under one name with an index, so any element can be reached directly and loops can process them easily. Arrays do not sort themselves, usually have a fixed size, and normally hold one data type.",
+    "o": [
+     "Each element can hold a different type of data",
+     "Any element can be reached directly by its index",
+     "The values are kept in ascending order automatically",
+     "The array can grow without limit to hold more values"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-and-table",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "布爾運算",
+    "真值表"
+   ],
+   "zh": {
+    "s": "遊戲角色只有在「站在地上」(G) **AND**「按下跳躍鍵」(K) 時才會跳 (J = G AND K)。按下表由上至下的次序，寫出 J 欄四個值（用 T／F，例如 `TFTF`）。",
+    "x": "AND 只有兩邊都是 TRUE 才得 TRUE：第一行 T、其餘三行都是 F，即 TFFF。"
+   },
+   "en": {
+    "s": "A game character jumps only when it is 'on the ground' (G) **AND** 'the jump key is pressed' (K), so J = G AND K. Write the four values of column J from top to bottom (use T/F, e.g. `TFTF`).",
+    "x": "AND is TRUE only when both sides are TRUE: the first row is T and the other three are F, giving TFFF."
+   },
+   "a": [
+    "TFFF",
+    "1000",
+    "T,F,F,F",
+    "TRUE,FALSE,FALSE,FALSE"
+   ],
+   "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 220\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"60\" y=\"10\" width=\"300\" height=\"200\" fill=\"#151925\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"60\" y=\"10\" width=\"300\" height=\"40\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"1.5\"/><polyline points=\"160,10 160,210\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"260,10 260,210\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"60,90 360,90\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"60,130 360,130\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"60,170 360,170\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"110\" y=\"36\" text-anchor=\"middle\" font-size=\"14\" fill=\"#e8b04a\" font-weight=\"bold\">G</text><text x=\"210\" y=\"36\" text-anchor=\"middle\" font-size=\"14\" fill=\"#e8b04a\" font-weight=\"bold\">K</text><text x=\"310\" y=\"36\" text-anchor=\"middle\" font-size=\"14\" fill=\"#e8b04a\" font-weight=\"bold\">J</text><text x=\"110\" y=\"76\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">TRUE</text><text x=\"210\" y=\"76\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">TRUE</text><text x=\"310\" y=\"76\" text-anchor=\"middle\" font-size=\"14\" fill=\"#ff7a5a\" font-weight=\"bold\">?</text><text x=\"110\" y=\"116\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">TRUE</text><text x=\"210\" y=\"116\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">FALSE</text><text x=\"310\" y=\"116\" text-anchor=\"middle\" font-size=\"14\" fill=\"#ff7a5a\" font-weight=\"bold\">?</text><text x=\"110\" y=\"156\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">FALSE</text><text x=\"210\" y=\"156\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">TRUE</text><text x=\"310\" y=\"156\" text-anchor=\"middle\" font-size=\"14\" fill=\"#ff7a5a\" font-weight=\"bold\">?</text><text x=\"110\" y=\"196\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">FALSE</text><text x=\"210\" y=\"196\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">FALSE</text><text x=\"310\" y=\"196\" text-anchor=\"middle\" font-size=\"14\" fill=\"#ff7a5a\" font-weight=\"bold\">?</text></svg>"
+  },
+  {
+   "id": "x-d2-demorgan-first",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "布爾運算",
+    "德摩根定律"
+   ],
+   "zh": {
+    "s": "防火系統的條件是 `NOT (Smoke OR Heat)`。按德摩根第一定律改寫，可得：",
+    "x": "NOT (A OR B) = NOT A AND NOT B：括號外的 NOT 分配到每一項，OR 要變成 AND。",
+    "o": [
+     "`NOT Smoke AND NOT Heat`",
+     "`NOT Smoke OR NOT Heat`",
+     "`Smoke AND Heat`",
+     "`NOT Smoke OR Heat`"
+    ]
+   },
+   "en": {
+    "s": "A fire system uses the condition `NOT (Smoke OR Heat)`. By De Morgan's first law it equals:",
+    "x": "NOT (A OR B) = NOT A AND NOT B: the NOT goes onto each term and OR becomes AND.",
+    "o": [
+     "`NOT Smoke AND NOT Heat`",
+     "`NOT Smoke OR NOT Heat`",
+     "`Smoke AND Heat`",
+     "`NOT Smoke OR Heat`"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d2-verify-equivalent",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "布爾運算",
+    "空運行"
+   ],
+   "zh": {
+    "s": "要驗證兩個有兩個變數的布爾算式是否相等，可以用空運行把四種真／假組合逐一代入兩個算式，確認每一種組合的結果都相同。這個方法正確嗎？",
+    "x": "兩個變數只有 4 種組合；如果每種組合下兩個算式的結果都一樣，便證明它們相等，只要有一種不同就不相等。",
+    "o": [
+     "是",
+     "否"
+    ]
+   },
+   "en": {
+    "s": "To check whether two Boolean expressions in two variables are equivalent, you can dry run all four true/false combinations through both and confirm they give the same result every time. Is this method correct?",
+    "x": "Two variables give only 4 combinations; if both expressions agree on every one, they are equivalent, and a single difference shows they are not.",
+    "o": [
+     "Yes",
+     "No"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d2-ui-identify",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "用戶界面"
+   ],
+   "zh": {
+    "s": "下圖是兩個用戶界面 P 和 Q。它們分別屬於哪一類？",
+    "x": "P 只有提示符號和輸入的文字指令，是命令行界面；Q 有視窗、圖示和按鈕，可用滑鼠點選，是圖形用戶界面。",
+    "o": [
+     "P：圖形用戶界面；Q：命令行界面",
+     "兩個都是命令行界面",
+     "兩個都是圖形用戶界面",
+     "P：命令行界面；Q：圖形用戶界面"
+    ]
+   },
+   "en": {
+    "s": "The picture shows two user interfaces, P and Q. Which types are they?",
+    "x": "P shows only a prompt and typed text commands, so it is a CLI; Q has a window, icons and buttons to click, so it is a GUI.",
+    "o": [
+     "P: graphical user interface; Q: command-line interface",
+     "Both are command-line interfaces",
+     "Both are graphical user interfaces",
+     "P: command-line interface; Q: graphical user interface"
+    ]
+   },
+   "a": 3,
+   "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 230\" font-family=\"sans-serif\" font-size=\"14\"><text x=\"130\" y=\"22\" text-anchor=\"middle\" font-size=\"16\" fill=\"#e8b04a\" font-weight=\"bold\">P</text><text x=\"390\" y=\"22\" text-anchor=\"middle\" font-size=\"16\" fill=\"#e8b04a\" font-weight=\"bold\">Q</text><rect x=\"20\" y=\"34\" width=\"220\" height=\"180\" rx=\"6\" fill=\"#151925\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"34\" y=\"64\" text-anchor=\"start\" font-size=\"13\" fill=\"#8fd46a\">&gt; cd reports</text><text x=\"34\" y=\"88\" text-anchor=\"start\" font-size=\"13\" fill=\"#8fd46a\">&gt; copy term1.csv usb:</text><text x=\"34\" y=\"112\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">  1 file copied</text><text x=\"34\" y=\"136\" text-anchor=\"start\" font-size=\"13\" fill=\"#8fd46a\">&gt; run marks.exe</text><text x=\"34\" y=\"160\" text-anchor=\"start\" font-size=\"13\" fill=\"#8fd46a\">&gt; _</text><rect x=\"280\" y=\"34\" width=\"220\" height=\"180\" rx=\"6\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"280\" y=\"34\" width=\"220\" height=\"26\" rx=\"6\" fill=\"#6fb3ff\"/><circle cx=\"480\" cy=\"47\" r=\"6\" fill=\"#ff7a5a\"/><circle cx=\"462\" cy=\"47\" r=\"6\" fill=\"#e8b04a\"/><rect x=\"300\" y=\"76\" width=\"44\" height=\"36\" rx=\"3\" fill=\"#e8b04a\"/><rect x=\"300\" y=\"72\" width=\"20\" height=\"8\" rx=\"2\" fill=\"#e8b04a\"/><rect x=\"368\" y=\"72\" width=\"34\" height=\"42\" fill=\"#151925\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"374,84 396,84\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"374,94 396,94\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polyline points=\"374,104 390,104\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"446\" cy=\"94\" r=\"20\" fill=\"#8fd46a\"/><polygon points=\"440,84 440,104 456,94\" fill=\"#151925\"/><path d=\"M 414 140 L 414 162 L 420 156 L 426 168 L 430 166 L 424 154 L 432 154 Z\" fill=\"currentColor\"/><rect x=\"304\" y=\"174\" width=\"80\" height=\"28\" rx=\"5\" fill=\"#8fd46a\"/><text x=\"344\" y=\"193\" text-anchor=\"middle\" font-size=\"14\" fill=\"#151925\" font-weight=\"bold\">OK</text><rect x=\"398\" y=\"174\" width=\"80\" height=\"28\" rx=\"5\" fill=\"#151925\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"438\" y=\"193\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">✕</text></svg>"
+  },
+  {
+   "id": "x-d2-gui-advantages",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "用戶界面"
+   ],
+   "zh": {
+    "s": "與命令行界面相比，以下哪些是圖形用戶界面的優點？\n\n(1) 用戶毋須記住指令的寫法\n(2) 以點選代替輸入指令，減少打錯字\n(3) 佔用的記憶體和處理器資源較少\n(4) 一定可以在沒有螢幕的伺服器上使用",
+    "x": "GUI 直觀易用、減少輸入錯誤；但它要繪畫圖形，佔用較多資源，也需要顯示器。",
+    "o": [
+     "只有 (1)",
+     "只有 (1) 和 (2)",
+     "只有 (2) 和 (3)",
+     "只有 (1)、(3) 和 (4)"
+    ]
+   },
+   "en": {
+    "s": "Compared with a command-line interface, which of these are advantages of a graphical user interface?\n\n(1) Users do not need to remember how to write commands\n(2) Clicking instead of typing commands means fewer typing errors\n(3) It uses less memory and processor power\n(4) It can always be used on a server with no screen",
+    "x": "A GUI is intuitive and cuts typing errors; but drawing graphics uses more resources, and it needs a display.",
+    "o": [
+     "(1) only",
+     "(1) and (2) only",
+     "(2) and (3) only",
+     "(1), (3) and (4) only"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-why-string-code",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "數據類型",
+    "字串"
+   ],
+   "zh": {
+    "s": "單車租賃站要儲存單車編號，例如 `B-0417`。為甚麼應使用字串而不是整數？",
+    "x": "含字母、符號或需要保留前置 0 的代碼應存為字串；這類代碼只作識別，不會拿來計算。整數可以比較是否相等，字串也不一定較省記憶體。",
+    "o": [
+     "字串令編號的加減運算更快",
+     "編號有字母和符號，開頭的 0 也要保留",
+     "字串一定比整數佔用較少記憶體",
+     "整數不能用來比較兩個編號是否相同"
+    ]
+   },
+   "en": {
+    "s": "A bike-rental kiosk stores bike codes such as `B-0417`. Why should a string be used rather than an integer?",
+    "x": "Codes with letters, symbols or leading zeros to keep belong in a string; they only identify things and are never calculated with. Integers can be compared for equality, and strings do not always use less memory.",
+    "o": [
+     "Strings make adding and subtracting codes faster",
+     "It has a letter and a dash, and its leading 0 must be kept",
+     "A string always takes less memory than an integer",
+     "Integers cannot be compared to see if two codes match"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-demorgan-second",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "布爾運算",
+    "德摩根定律"
+   ],
+   "zh": {
+    "s": "`NOT (Locked AND AlarmOn)` 按德摩根第二定律改寫，可得：",
+    "x": "NOT (A AND B) = NOT A OR NOT B：NOT 分配到每一項，AND 要變成 OR。",
+    "o": [
+     "`NOT Locked AND AlarmOn`",
+     "`NOT Locked OR NOT AlarmOn`",
+     "`NOT Locked AND NOT AlarmOn`",
+     "`Locked OR AlarmOn`"
+    ]
+   },
+   "en": {
+    "s": "By De Morgan's second law, `NOT (Locked AND AlarmOn)` equals:",
+    "x": "NOT (A AND B) = NOT A OR NOT B: the NOT goes onto each term and AND becomes OR.",
+    "o": [
+     "`NOT Locked AND AlarmOn`",
+     "`NOT Locked OR NOT AlarmOn`",
+     "`NOT Locked AND NOT AlarmOn`",
+     "`Locked OR AlarmOn`"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-alert-eval",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "布爾運算"
+   ],
+   "zh": {
+    "s": "警報條件是 `NOT (Locked AND AlarmOn)`，結果為 TRUE 時警報便會響起。如果 Locked = TRUE 而 AlarmOn = TRUE，警報會響起嗎？",
+    "x": "Locked AND AlarmOn = TRUE AND TRUE = TRUE，NOT TRUE = FALSE，所以警報不會響。也可用 NOT Locked OR NOT AlarmOn = FALSE OR FALSE = FALSE 驗證。",
+    "o": [
+     "是",
+     "否"
+    ]
+   },
+   "en": {
+    "s": "An alert sounds when `NOT (Locked AND AlarmOn)` is TRUE. If Locked = TRUE and AlarmOn = TRUE, does the alert sound?",
+    "x": "Locked AND AlarmOn = TRUE AND TRUE = TRUE, and NOT TRUE = FALSE, so no alert. Check with NOT Locked OR NOT AlarmOn = FALSE OR FALSE = FALSE.",
+    "o": [
+     "Yes",
+     "No"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-flow-fill-x",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "流程圖"
+   ],
+   "zh": {
+    "s": "下面的流程圖計算圖書逾期罰款，但符號 X 的內容被遮去了。X 應寫上甚麼？",
+    "x": "X 是菱形，有「是／否」兩個出口，所以必定是一個條件：有逾期便計算罰款，否則輸出沒有罰款。輸入、計算和輸出分別用平行四邊形和長方形。",
+    "o": [
+     "輸入 日數",
+     "罰款 ← 日數 × 2",
+     "輸出 \"沒有罰款\"",
+     "日數 > 0？"
+    ],
+    "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 292\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"85\" y=\"7\" width=\"110\" height=\"30\" rx=\"15\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"140\" y=\"27\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">開始</text><polyline points=\"140,37 140,55\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"140,55 134,43 146,43\" fill=\"currentColor\"/><polygon points=\"77,56 227,56 203,88 53,88\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"140\" y=\"77\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">輸入 日數</text><polyline points=\"140,88 140,110\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"140,110 134,98 146,98\" fill=\"currentColor\"/><polygon points=\"140,110 200,142 140,174 80,142\" fill=\"#1d2130\" stroke=\"#ff7a5a\" stroke-width=\"2\"/><text x=\"140\" y=\"147\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">X</text><polyline points=\"140,174 140,198\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"140,198 134,186 146,186\" fill=\"currentColor\"/><text x=\"150\" y=\"191\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">是</text><rect x=\"45\" y=\"198\" width=\"190\" height=\"34\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"140\" y=\"220\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">罰款 ← 日數 × 2</text><polyline points=\"140,232 140,252\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"140,252 134,240 146,240\" fill=\"currentColor\"/><polygon points=\"72,252 232,252 208,284 48,284\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"140\" y=\"273\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">輸出 罰款</text><polyline points=\"220,268 303,268\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"303,268 291,262 291,274\" fill=\"currentColor\"/><polyline points=\"200,142 350,142 350,196\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"350,196 344,184 356,184\" fill=\"currentColor\"/><text x=\"214\" y=\"134\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">否</text><polygon points=\"277,197 447,197 423,229 253,229\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"350\" y=\"218\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">輸出 \"沒有罰款\"</text><polyline points=\"350,229 350,252\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"350,252 344,240 356,240\" fill=\"currentColor\"/><rect x=\"305\" y=\"253\" width=\"90\" height=\"30\" rx=\"15\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"350\" y=\"273\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">結束</text></svg>"
+   },
+   "en": {
+    "s": "The flowchart below works out a library overdue fine, but the contents of symbol X are hidden. What should X say?",
+    "x": "X is a diamond with Yes/No exits, so it must hold a condition: if the book is overdue, work out the fine; otherwise output that there is no fine. Input, calculation and output use parallelograms and rectangles.",
+    "o": [
+     "Input Days",
+     "Fine ← Days × 2",
+     "Output \"No fine\"",
+     "Days > 0?"
+    ],
+    "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 292\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"85\" y=\"7\" width=\"110\" height=\"30\" rx=\"15\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"140\" y=\"27\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Start</text><polyline points=\"140,37 140,55\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"140,55 134,43 146,43\" fill=\"currentColor\"/><polygon points=\"77,56 227,56 203,88 53,88\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"140\" y=\"77\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Input Days</text><polyline points=\"140,88 140,110\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"140,110 134,98 146,98\" fill=\"currentColor\"/><polygon points=\"140,110 200,142 140,174 80,142\" fill=\"#1d2130\" stroke=\"#ff7a5a\" stroke-width=\"2\"/><text x=\"140\" y=\"147\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">X</text><polyline points=\"140,174 140,198\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"140,198 134,186 146,186\" fill=\"currentColor\"/><text x=\"150\" y=\"191\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">Yes</text><rect x=\"45\" y=\"198\" width=\"190\" height=\"34\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"140\" y=\"220\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Fine ← Days × 2</text><polyline points=\"140,232 140,252\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"140,252 134,240 146,240\" fill=\"currentColor\"/><polygon points=\"72,252 232,252 208,284 48,284\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"140\" y=\"273\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Output Fine</text><polyline points=\"220,268 303,268\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"303,268 291,262 291,274\" fill=\"currentColor\"/><polyline points=\"200,142 350,142 350,196\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"350,196 344,184 356,184\" fill=\"currentColor\"/><text x=\"214\" y=\"134\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">No</text><polygon points=\"277,197 447,197 423,229 253,229\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"350\" y=\"218\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Output \"No fine\"</text><polyline points=\"350,229 350,252\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"350,252 344,240 356,240\" fill=\"currentColor\"/><rect x=\"305\" y=\"253\" width=\"90\" height=\"30\" rx=\"15\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"350\" y=\"273\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">End</text></svg>"
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d2-pseudo-draft",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "偽代碼",
+    "流程圖"
+   ],
+   "zh": {
+    "s": "開發者要趕緊為一個新功能**起草**邏輯，而且估計會多次改動。選用偽代碼而不用流程圖，主要原因是：",
+    "x": "偽代碼用簡單文字表達，省時又容易修改；以圖像顯示流程是流程圖的優點。偽代碼不能直接執行，也沒有統一語法。",
+    "o": [
+     "偽代碼能以圖像清楚顯示控制流程",
+     "電腦可以直接執行偽代碼測試邏輯",
+     "偽代碼有統一語法，所以不會出錯",
+     "偽代碼是純文字，寫和改都較快"
+    ]
+   },
+   "en": {
+    "s": "A developer is **sketching** the logic of a new feature in a hurry and expects to change it many times. The main reason to use pseudocode rather than a flowchart is that:",
+    "x": "Pseudocode uses simple text, so it saves time and is easy to change; showing the flow as a picture is a flowchart's strength. Pseudocode cannot be run directly and has no single standard syntax.",
+    "o": [
+     "it shows the flow of control as a clear picture",
+     "a computer can run it directly to test the logic",
+     "it has one standard syntax, so it has no errors",
+     "it is plain text, so it is quicker to write and change"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d2-array-double",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "空運行",
+    "陣列"
+   ],
+   "zh": {
+    "s": "陣列 W 如下圖（索引由 0 開始）。執行以下算法後，輸出是甚麼？\n\n```text\nT ← 0\n設 i 由 0 至 2 執行\n    W[i] ← W[i] * 2\n    如果 W[i] > 10 則\n        T ← T + 1\n輸出 T\n```",
+    "x": "W 變成 [12, 6, 18]；12 和 18 大於 10，所以 T = 2。"
+   },
+   "en": {
+    "s": "Array W is shown below (indexes start at 0). What does the algorithm below output?\n\n```text\nT ← 0\nfor i from 0 to 2 do\n    W[i] ← W[i] * 2\n    if W[i] > 10 then\n        T ← T + 1\noutput T\n```",
+    "x": "W becomes [12, 6, 18]; 12 and 18 are greater than 10, so T = 2."
+   },
+   "a": [
+    "2"
+   ],
+   "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 110\" font-family=\"sans-serif\" font-size=\"14\"><text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"16\" fill=\"#e8b04a\" font-weight=\"bold\">W</text><rect x=\"90\" y=\"34\" width=\"80\" height=\"48\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"170\" y=\"34\" width=\"80\" height=\"48\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"250\" y=\"34\" width=\"80\" height=\"48\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"130\" y=\"64\" text-anchor=\"middle\" font-size=\"16\" fill=\"currentColor\">6</text><text x=\"210\" y=\"64\" text-anchor=\"middle\" font-size=\"16\" fill=\"currentColor\">3</text><text x=\"290\" y=\"64\" text-anchor=\"middle\" font-size=\"16\" fill=\"currentColor\">9</text><text x=\"130\" y=\"102\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[0]</text><text x=\"210\" y=\"102\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[1]</text><text x=\"290\" y=\"102\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[2]</text></svg>"
+  },
+  {
+   "id": "x-d2-which-integer",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "數據類型"
+   ],
+   "zh": {
+    "s": "校巴系統記錄每一程車的資料。以下哪一個值最適合用**整數**類型儲存？",
+    "x": "人數是沒有小數的整數；路線編號含字母和符號，用字串；14.6 有小數，用實數；TRUE 是布爾值。",
+    "o": [
+     "車上學生人數，例如 38",
+     "路線編號，例如 `R-12`",
+     "行車距離，例如 14.6 公里",
+     "是否有冷氣，例如 TRUE"
+    ]
+   },
+   "en": {
+    "s": "A school-bus system records each trip. Which value is best stored as an **integer**?",
+    "x": "A head count is a whole number; the route code has a letter and a dash (string); 14.6 has decimals (real); TRUE is a Boolean.",
+    "o": [
+     "Students on board, e.g. 38",
+     "Route code, e.g. `R-12`",
+     "Distance driven, e.g. 14.6 km",
+     "Air-conditioned or not, e.g. TRUE"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d2-demorgan-fill",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "布爾運算",
+    "德摩根定律"
+   ],
+   "zh": {
+    "s": "按德摩根第一定律完成算式：`NOT (Motion OR Presenting)` = `NOT Motion ____ NOT Presenting`。空格應填哪一個邏輯運算子？",
+    "x": "NOT (A OR B) = NOT A AND NOT B，所以填 AND。"
+   },
+   "en": {
+    "s": "Complete the expression using De Morgan's first law: `NOT (Motion OR Presenting)` = `NOT Motion ____ NOT Presenting`. Which logical operator goes in the blank?",
+    "x": "NOT (A OR B) = NOT A AND NOT B, so the answer is AND."
+   },
+   "a": [
+    "AND",
+    "與"
+   ]
+  },
+  {
+   "id": "x-d2-gate-eval",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "布爾運算"
+   ],
+   "zh": {
+    "s": "課室投影機在 `NOT (Motion OR Presenting)` 為 TRUE 時進入待機。現在沒有人走動（Motion = FALSE），但老師正在播放簡報（Presenting = TRUE）。投影機會進入待機嗎？",
+    "x": "Motion OR Presenting = FALSE OR TRUE = TRUE，NOT TRUE = FALSE，所以不會待機。只要其中一個是 TRUE，NOT (… OR …) 便是 FALSE。",
+    "o": [
+     "是",
+     "否"
+    ]
+   },
+   "en": {
+    "s": "A classroom projector goes to standby when `NOT (Motion OR Presenting)` is TRUE. Nobody is moving (Motion = FALSE), but the teacher is showing slides (Presenting = TRUE). Does the projector go to standby?",
+    "x": "Motion OR Presenting = FALSE OR TRUE = TRUE, and NOT TRUE = FALSE, so no standby. If either one is TRUE, NOT (… OR …) is FALSE.",
+    "o": [
+     "Yes",
+     "No"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d2-diamond-exits",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "流程圖"
+   ],
+   "zh": {
+    "s": "流程圖中表示「收費是否超過 $100？」的判斷符號（菱形），通常有多少條離開它的路線（出口）？",
+    "x": "判斷符號有一個入口和兩個出口，分別標示「是」和「否」。"
+   },
+   "en": {
+    "s": "In a flowchart, the decision symbol (diamond) for 'Is the fee more than $100?' normally has how many paths leaving it (exits)?",
+    "x": "A decision symbol has one way in and two ways out, labelled Yes and No."
+   },
+   "a": [
+    "2",
+    "兩",
+    "二",
+    "two"
+   ]
+  },
+  {
+   "id": "x-d2-pseudo-quicker",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "流程圖",
+    "偽代碼"
+   ],
+   "zh": {
+    "s": "付款邏輯仍在草擬階段，預計會經常修改。用流程圖而不用偽代碼來草擬，主要的缺點是：",
+    "x": "流程圖可以表示判斷和迴圈，而且圖像化，非程式員也較易看懂；它的缺點是繪畫和修改費時，所以草擬時多用偽代碼。",
+    "o": [
+     "每次修改都要重新繪畫符號和箭咀",
+     "流程圖不能表示判斷",
+     "流程圖不能表示重複（迴圈）",
+     "流程圖只有程式員才看得明白"
+    ]
+   },
+   "en": {
+    "s": "The payment logic is still being drafted and is expected to change often. The main drawback of drafting it as a flowchart rather than in pseudocode is that:",
+    "x": "A flowchart can show decisions and loops, and being visual it is often easier for non-programmers; its drawback is that drawing and editing take time, which is why drafts are often in pseudocode.",
+    "o": [
+     "every change means redrawing symbols and arrows",
+     "a flowchart cannot show decisions",
+     "a flowchart cannot show repetition (loops)",
+     "only programmers can understand a flowchart"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d2-sum-if",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "空運行",
+    "陣列",
+    "選擇"
+   ],
+   "zh": {
+    "s": "陣列 G 的內容是 `[15, 32, 8, 50, 30]`，索引由 0 開始。執行以下算法後，輸出是甚麼？\n\n```text\nR ← 0\n設 i 由 0 至 4 執行\n    如果 G[i] >= 30 則\n        R ← R + G[i]\n輸出 R\n```",
+    "x": "只加上不少於 30 的值：32 + 50 + 30 = 112。注意 30 >= 30 成立，要計算在內。"
+   },
+   "en": {
+    "s": "Array G holds `[15, 32, 8, 50, 30]` with indexes starting at 0. What does the algorithm below output?\n\n```text\nR ← 0\nfor i from 0 to 4 do\n    if G[i] >= 30 then\n        R ← R + G[i]\noutput R\n```",
+    "x": "Only values of at least 30 are added: 32 + 50 + 30 = 112. Note that 30 >= 30 is true, so 30 counts."
+   },
+   "a": [
+    "112"
+   ]
+  },
+  {
+   "id": "x-d3-rotate-three",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "空運行",
+    "變數"
+   ],
+   "zh": {
+    "s": "執行以下偽代碼後，A、B、C 的值分別是甚麼？\n\n```text\nA ← 1\nB ← 2\nC ← 3\nT ← A\nA ← B\nB ← C\nC ← T\n```",
+    "x": "T 先保存 A 的 1；A 取 B 的 2，B 取 C 的 3，最後 C 取回 T 的 1。三個值向左輪轉了一位。",
+    "o": [
+     "A = 2，B = 3，C = 3",
+     "A = 1，B = 2，C = 3",
+     "A = 2，B = 3，C = 1",
+     "A = 3，B = 1，C = 2"
+    ]
+   },
+   "en": {
+    "s": "After the pseudocode below runs, what are A, B and C?\n\n```text\nA ← 1\nB ← 2\nC ← 3\nT ← A\nA ← B\nB ← C\nC ← T\n```",
+    "x": "T first keeps A's 1; A takes B's 2, B takes C's 3, and C gets the 1 back from T. The three values rotate one place to the left.",
+    "o": [
+     "A = 2, B = 3, C = 3",
+     "A = 1, B = 2, C = 3",
+     "A = 2, B = 3, C = 1",
+     "A = 3, B = 1, C = 2"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d3-flow-nested",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "流程圖",
+    "選擇"
+   ],
+   "zh": {
+    "s": "按下面的流程圖，輸入 N = 25 時，輸出是甚麼？",
+    "x": "25 ÷ 3 餘 1，第一個判斷為否；25 < 20 也為否，所以只輸出 Z。每次只會走其中一條路線。",
+    "o": [
+     "Y 和 Z",
+     "Z",
+     "X",
+     "Y"
+    ],
+    "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 530 312\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"40\" y=\"7\" width=\"100\" height=\"30\" rx=\"15\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"90\" y=\"27\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">開始</text><polyline points=\"90,37 90,56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"90,56 84,44 96,44\" fill=\"currentColor\"/><polygon points=\"47,56 157,56 133,88 23,88\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"90\" y=\"77\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">輸入 N</text><polyline points=\"90,88 90,113\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"90,113 84,101 96,101\" fill=\"currentColor\"/><polygon points=\"90,113 170,145 90,177 10,145\" fill=\"#1d2130\" stroke=\"#e8b04a\" stroke-width=\"2\"/><text x=\"90\" y=\"150\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">N MOD 3 = 0 ?</text><polyline points=\"90,177 90,214\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"90,214 84,202 96,202\" fill=\"currentColor\"/><text x=\"100\" y=\"200\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">是</text><polygon points=\"50,214 154,214 130,246 26,246\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"90\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">輸出 \"X\"</text><polyline points=\"170,145 235,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"235,145 223,139 223,151\" fill=\"currentColor\"/><text x=\"180\" y=\"137\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">否</text><polygon points=\"300,113 365,145 300,177 235,145\" fill=\"#1d2130\" stroke=\"#e8b04a\" stroke-width=\"2\"/><text x=\"300\" y=\"150\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">N &lt; 20 ?</text><polyline points=\"300,177 300,214\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"300,214 294,202 306,202\" fill=\"currentColor\"/><text x=\"310\" y=\"200\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">是</text><polygon points=\"260,214 364,214 340,246 236,246\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"300\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">輸出 \"Y\"</text><polyline points=\"365,145 450,145 450,214\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"450,214 444,202 456,202\" fill=\"currentColor\"/><text x=\"375\" y=\"137\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">否</text><polygon points=\"410,214 514,214 490,246 386,246\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"450\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">輸出 \"Z\"</text><polyline points=\"90,246 90,292 248,292\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"248,292 236,286 236,298\" fill=\"currentColor\"/><polyline points=\"300,246 300,277\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"300,277 294,265 306,265\" fill=\"currentColor\"/><polyline points=\"450,246 450,292 352,292\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"352,292 364,286 364,298\" fill=\"currentColor\"/><rect x=\"250\" y=\"278\" width=\"100\" height=\"28\" rx=\"14\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"300\" y=\"297\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">結束</text></svg>"
+   },
+   "en": {
+    "s": "Following the flowchart below, what is output when N = 25 is input?",
+    "x": "25 ÷ 3 leaves remainder 1, so the first decision is No; 25 < 20 is also No, so only Z is output. Only one path is ever taken.",
+    "o": [
+     "Y and Z",
+     "Z",
+     "X",
+     "Y"
+    ],
+    "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 530 312\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"40\" y=\"7\" width=\"100\" height=\"30\" rx=\"15\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"90\" y=\"27\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Start</text><polyline points=\"90,37 90,56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"90,56 84,44 96,44\" fill=\"currentColor\"/><polygon points=\"47,56 157,56 133,88 23,88\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"90\" y=\"77\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Input N</text><polyline points=\"90,88 90,113\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"90,113 84,101 96,101\" fill=\"currentColor\"/><polygon points=\"90,113 170,145 90,177 10,145\" fill=\"#1d2130\" stroke=\"#e8b04a\" stroke-width=\"2\"/><text x=\"90\" y=\"150\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">N MOD 3 = 0 ?</text><polyline points=\"90,177 90,214\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"90,214 84,202 96,202\" fill=\"currentColor\"/><text x=\"100\" y=\"200\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">Yes</text><polygon points=\"50,214 154,214 130,246 26,246\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"90\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Output \"X\"</text><polyline points=\"170,145 235,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"235,145 223,139 223,151\" fill=\"currentColor\"/><text x=\"180\" y=\"137\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">No</text><polygon points=\"300,113 365,145 300,177 235,145\" fill=\"#1d2130\" stroke=\"#e8b04a\" stroke-width=\"2\"/><text x=\"300\" y=\"150\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">N &lt; 20 ?</text><polyline points=\"300,177 300,214\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"300,214 294,202 306,202\" fill=\"currentColor\"/><text x=\"310\" y=\"200\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">Yes</text><polygon points=\"260,214 364,214 340,246 236,246\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"300\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Output \"Y\"</text><polyline points=\"365,145 450,145 450,214\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"450,214 444,202 456,202\" fill=\"currentColor\"/><text x=\"375\" y=\"137\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">No</text><polygon points=\"410,214 514,214 490,246 386,246\" fill=\"#1d2130\" stroke=\"#6fb3ff\" stroke-width=\"2\"/><text x=\"450\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Output \"Z\"</text><polyline points=\"90,246 90,292 248,292\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"248,292 236,286 236,298\" fill=\"currentColor\"/><polyline points=\"300,246 300,277\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"300,277 294,265 306,265\" fill=\"currentColor\"/><polyline points=\"450,246 450,292 352,292\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><polygon points=\"352,292 364,286 364,298\" fill=\"currentColor\"/><rect x=\"250\" y=\"278\" width=\"100\" height=\"28\" rx=\"14\" fill=\"#1d2130\" stroke=\"#8fd46a\" stroke-width=\"2\"/><text x=\"300\" y=\"297\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">End</text></svg>"
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d3-while-double",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "迴圈",
+    "空運行"
+   ],
+   "zh": {
+    "s": "以下偽代碼會輸出多少個「@」？\n\n```text\nC ← 3\n當 C < 50 執行\n    輸出 \"@\"\n    C ← C * 2\n```",
+    "x": "C 依次是 3、6、12、24、48，都小於 50，共輸出 5 個；C 變成 96 時停止。"
+   },
+   "en": {
+    "s": "How many '@' does the pseudocode below output?\n\n```text\nC ← 3\nwhile C < 50 do\n    output \"@\"\n    C ← C * 2\n```",
+    "x": "C takes 3, 6, 12, 24, 48, all below 50, so 5 are output; it stops when C becomes 96."
+   },
+   "a": [
+    "5"
+   ]
+  },
+  {
+   "id": "x-d3-repeat-once",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "迴圈",
+    "後測試"
+   ],
+   "zh": {
+    "s": "執行以下偽代碼後，輸出是甚麼？\n\n```text\nK ← 50\n重複\n    K ← K - 8\n直至 K < 60\n輸出 K\n```",
+    "x": "repeat…until 是後測試迴圈，最少執行一次：K = 42，然後才檢查 42 < 60 成立而停止。以為條件一開始已成立便不執行，會誤選 50。",
+    "o": [
+     "50",
+     "34",
+     "沒有輸出",
+     "42"
+    ]
+   },
+   "en": {
+    "s": "What is the output of the pseudocode below?\n\n```text\nK ← 50\nrepeat\n    K ← K - 8\nuntil K < 60\noutput K\n```",
+    "x": "repeat…until is a post-test loop, so the body runs at least once: K = 42, and only then is 42 < 60 checked and the loop stops. Thinking the loop is skipped because the condition already holds gives 50.",
+    "o": [
+     "50",
+     "34",
+     "Nothing",
+     "42"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d3-odd-sum",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "迴圈",
+    "空運行"
+   ],
+   "zh": {
+    "s": "執行以下偽代碼後，輸出是甚麼？\n\n```text\nT ← 0\n設 i 由 0 至 4 執行\n    T ← T + (2 * i + 1)\n輸出 T\n```",
+    "x": "加入的數依次是 1、3、5、7、9，總和 25。"
+   },
+   "en": {
+    "s": "What is the output of the pseudocode below?\n\n```text\nT ← 0\nfor i from 0 to 4 do\n    T ← T + (2 * i + 1)\noutput T\n```",
+    "x": "The values added are 1, 3, 5, 7, 9, which sum to 25."
+   },
+   "a": [
+    "25"
+   ]
+  },
+  {
+   "id": "x-d3-until-and",
+   "t": "D",
+   "d": 3,
+   "k": "m",
+   "tags": [
+    "迴圈",
+    "德摩根定律"
+   ],
+   "zh": {
+    "s": "迴圈「重複 … 直至 (A = 0) AND (B > 9)」要改寫成「當 ____ 執行 …」，並保持相同邏輯（假設最少執行一次）。空格應填：",
+    "x": "while 的條件是停止條件的相反：NOT ((A = 0) AND (B > 9)) = (A <> 0) OR (B <= 9)（德摩根定律，AND 變 OR）。B > 9 的相反是 B <= 9，不是 B < 9。",
+    "o": [
+     "`(A = 0) OR (B > 9)`",
+     "`(A <> 0) OR (B < 9)`",
+     "`(A <> 0) OR (B <= 9)`",
+     "`(A <> 0) AND (B <= 9)`"
+    ]
+   },
+   "en": {
+    "s": "The loop 'repeat … until (A = 0) AND (B > 9)' is rewritten as 'while ____ do …' with the same logic (assume it runs at least once). The blank should be:",
+    "x": "The while condition is the opposite of the stop condition: NOT ((A = 0) AND (B > 9)) = (A <> 0) OR (B <= 9) by De Morgan's law (AND becomes OR). The opposite of B > 9 is B <= 9, not B < 9.",
+    "o": [
+     "`(A = 0) OR (B > 9)`",
+     "`(A <> 0) OR (B < 9)`",
+     "`(A <> 0) OR (B <= 9)`",
+     "`(A <> 0) AND (B <= 9)`"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d3-fill-array-last",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "陣列",
+    "空運行"
+   ],
+   "zh": {
+    "s": "陣列 V 有 6 個元素，索引由 0 開始。執行以下偽代碼後，V 的**最後一個**元素是多少？\n\n```text\n設 i 由 0 至 5 執行\n    V[i] ← 10 - 2 * i\n```",
+    "x": "6 個元素的最後一個索引是 5，V[5] = 10 − 2 × 5 = 0。"
+   },
+   "en": {
+    "s": "Array V has 6 elements with indexes starting at 0. After the pseudocode below runs, what is the **last** element of V?\n\n```text\nfor i from 0 to 5 do\n    V[i] ← 10 - 2 * i\n```",
+    "x": "With 6 elements the last index is 5, so V[5] = 10 − 2 × 5 = 0."
+   },
+   "a": [
+    "0"
+   ]
+  },
+  {
+   "id": "x-d3-min-condition",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "陣列",
+    "最小值"
+   ],
+   "zh": {
+    "s": "以下算法要找出陣列 A（N 個元素，索引由 0 開始）中的**最小值**。〈缺失部分〉應填：\n\n```text\nMin ← A[0]\n設 i 由 1 至 N - 1 執行\n    如果 〈缺失部分〉 則\n        Min ← A[i]\n輸出 Min\n```",
+    "x": "遇到比現時最小值更小的元素才更新 Min；`A[i] > Min` 和 `Min < A[i]` 其實相同，都會找出最大值。",
+    "o": [
+     "`A[i] = Min`",
+     "`Min < A[i]`",
+     "`A[i] < Min`",
+     "`A[i] > Min`"
+    ]
+   },
+   "en": {
+    "s": "The algorithm below should find the **smallest** value in array A (N elements, indexes from 0). The <missing part> should be:\n\n```text\nMin ← A[0]\nfor i from 1 to N - 1 do\n    if <missing part> then\n        Min ← A[i]\noutput Min\n```",
+    "x": "Min is updated only when an element is smaller than the current minimum; `A[i] > Min` and `Min < A[i]` mean the same thing and would find the largest.",
+    "o": [
+     "`A[i] = Min`",
+     "`Min < A[i]`",
+     "`A[i] < Min`",
+     "`A[i] > Min`"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d3-insert-loop",
+   "t": "D",
+   "d": 3,
+   "k": "m",
+   "tags": [
+    "陣列",
+    "插入"
+   ],
+   "zh": {
+    "s": "陣列 A 現有 N 個數據（索引 0 至 N − 1），A[N] 是空位。要在位置 P 插入新數據，須先把 A[P] 至 A[N − 1] 向右移一格。以下哪一個迴圈正確？",
+    "x": "向右移要由最後一個開始，逐個向後搬，才不會覆蓋未搬的數據；由前面開始會把 A[P] 一直複製到尾。範圍差一格則會把 A[P − 1] 抄進 A[P]，並遺失最後一項。",
+    "o": [
+     "設 i 由 P + 1 至 N 執行：A[i] ← A[i - 1]",
+     "設 i 由 N 下至 P + 1 執行：A[i - 1] ← A[i]",
+     "設 i 由 N - 1 下至 P 執行：A[i] ← A[i - 1]",
+     "設 i 由 N 下至 P + 1 執行：A[i] ← A[i - 1]"
+    ]
+   },
+   "en": {
+    "s": "Array A holds N items (indexes 0 to N − 1) and A[N] is free. To insert a new item at position P, A[P] to A[N − 1] must first move one place right. Which loop is correct?",
+    "x": "Shifting right must start from the last item and move each one back, so nothing is overwritten before it moves; starting from the front copies A[P] all the way to the end. A range one place off copies A[P − 1] into A[P] and loses the last item.",
+    "o": [
+     "for i from P + 1 to N: A[i] ← A[i - 1]",
+     "for i from N down to P + 1: A[i - 1] ← A[i]",
+     "for i from N - 1 down to P: A[i] ← A[i - 1]",
+     "for i from N down to P + 1: A[i] ← A[i - 1]"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d3-delete-loop",
+   "t": "D",
+   "d": 3,
+   "k": "m",
+   "tags": [
+    "陣列",
+    "刪除"
+   ],
+   "zh": {
+    "s": "陣列 B 如下圖，有 6 個元素（索引 0 至 5）。要刪除 B[1]（紅框）並把後面的元素向左移以填補空位，以下哪一個迴圈正確？",
+    "x": "向左移要由被刪除的位置開始向後做：B[1] ← B[2] … B[4] ← B[5]。i 到 5 會讀取不存在的 B[6]；由後向前做會把同一個值複製多次。",
+    "o": [
+     "設 i 由 1 至 4 執行：B[i] ← B[i + 1]",
+     "設 i 由 1 至 5 執行：B[i] ← B[i + 1]",
+     "設 i 由 4 下至 1 執行：B[i] ← B[i + 1]",
+     "設 i 由 1 至 4 執行：B[i + 1] ← B[i]"
+    ]
+   },
+   "en": {
+    "s": "Array B below has 6 elements (indexes 0 to 5). To delete B[1] (red box) and move the later elements left to close the gap, which loop is correct?",
+    "x": "Shifting left must start at the deleted position and work forwards: B[1] ← B[2] … B[4] ← B[5]. Going to i = 5 reads B[6], which does not exist; working backwards copies one value several times.",
+    "o": [
+     "for i from 1 to 4: B[i] ← B[i + 1]",
+     "for i from 1 to 5: B[i] ← B[i + 1]",
+     "for i from 4 down to 1: B[i] ← B[i + 1]",
+     "for i from 1 to 4: B[i + 1] ← B[i]"
+    ]
+   },
+   "a": 0,
+   "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 108\" font-family=\"sans-serif\" font-size=\"14\"><text x=\"40\" y=\"58\" text-anchor=\"middle\" font-size=\"16\" fill=\"#e8b04a\" font-weight=\"bold\">B</text><rect x=\"80\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"112\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">4</text><text x=\"112\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[0]</text><rect x=\"208\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"240\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">1</text><text x=\"240\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[2]</text><rect x=\"272\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"304\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">7</text><text x=\"304\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[3]</text><rect x=\"336\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"368\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">3</text><text x=\"368\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[4]</text><rect x=\"400\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"432\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">8</text><text x=\"432\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[5]</text><rect x=\"144\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"#ff7a5a\" stroke-width=\"3\"/><text x=\"176\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">9</text><text x=\"176\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[1]</text></svg>"
+  },
+  {
+   "id": "x-d3-purpose-maxpos",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "陣列",
+    "算法"
+   ],
+   "zh": {
+    "s": "陣列 D 有 K 個元素（索引由 0 開始）。以下算法用來：\n\n```text\np ← 0\n設 i 由 1 至 K - 1 執行\n    如果 D[i] > D[p] 則\n        p ← i\n輸出 p\n```",
+    "x": "p 記錄的是索引而不是數值；每遇到更大的 D[i] 便更新 p，所以輸出最大值的位置。",
+    "o": [
+     "找出最大值本身",
+     "找出最小值所在的索引",
+     "找出最後一個元素的索引",
+     "找出最大值所在的索引"
+    ]
+   },
+   "en": {
+    "s": "Array D has K elements (indexes from 0). The algorithm below is used to:\n\n```text\np ← 0\nfor i from 1 to K - 1 do\n    if D[i] > D[p] then\n        p ← i\noutput p\n```",
+    "x": "p stores an index, not a value; it is updated whenever a larger D[i] appears, so it outputs where the largest value is.",
+    "o": [
+     "find the largest value itself",
+     "find the index of the smallest value",
+     "find the index of the last element",
+     "find the index of the largest value"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d3-prefix-sum",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "陣列",
+    "空運行"
+   ],
+   "zh": {
+    "s": "以下偽代碼執行完畢後，A 存有甚麼？\n\n```text\nA ← [5, 2, 8, 1]\n設 i 由 1 至 3 執行\n    A[i] ← A[i] + A[i - 1]\n```",
+    "x": "A[i − 1] 已在上一輪更新：A[1] = 2 + 5 = 7，A[2] = 8 + 7 = 15，A[3] = 1 + 15 = 16（累計和）。[5, 7, 10, 9] 錯用了原本的值。",
+    "o": [
+     "[5, 7, 15, 16]",
+     "[5, 7, 10, 9]",
+     "[7, 10, 9, 1]",
+     "[5, 7, 15, 1]"
+    ]
+   },
+   "en": {
+    "s": "After the pseudocode below runs, what does array A hold?\n\n```text\nA ← [5, 2, 8, 1]\nfor i from 1 to 3 do\n    A[i] ← A[i] + A[i - 1]\n```",
+    "x": "A[i − 1] was already updated in the previous round: A[1] = 2 + 5 = 7, A[2] = 8 + 7 = 15, A[3] = 1 + 15 = 16 (running totals). [5, 7, 10, 9] wrongly uses the original values.",
+    "o": [
+     "[5, 7, 15, 16]",
+     "[5, 7, 10, 9]",
+     "[7, 10, 9, 1]",
+     "[5, 7, 15, 1]"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-trace-start-third",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "追蹤表",
+    "空運行"
+   ],
+   "zh": {
+    "s": "以下偽代碼中，當 i 剛變成 3、**迴圈內的語句還未執行**時，T 的值是多少？\n\n```text\nT ← 0\n設 i 由 1 至 4 執行\n    T ← T * 2 + i\n```",
+    "x": "i = 1 後 T = 0 × 2 + 1 = 1；i = 2 後 T = 1 × 2 + 2 = 4。i = 3 的語句執行前，T 仍是 4。"
+   },
+   "en": {
+    "s": "In the pseudocode below, what is T when i has just become 3 but **the loop body has not yet run** for it?\n\n```text\nT ← 0\nfor i from 1 to 4 do\n    T ← T * 2 + i\n```",
+    "x": "After i = 1, T = 0 × 2 + 1 = 1; after i = 2, T = 1 × 2 + 2 = 4. Before the body runs for i = 3, T is still 4."
+   },
+   "a": [
+    "4"
+   ]
+  },
+  {
+   "id": "x-d3-bug-increment",
+   "t": "D",
+   "d": 3,
+   "k": "m",
+   "tags": [
+    "除錯",
+    "迴圈"
+   ],
+   "zh": {
+    "s": "以下偽代碼原意是計算 1 × 2 × 3 × 4 × 5 × 6 = 720，但輸出了 5040。原因是：\n\n```text\nP ← 1\ni ← 1\n當 i <= 6 執行\n    i ← i + 1\n    P ← P * i\n輸出 P\n```",
+    "x": "i 先加 1 才相乘，所以乘的是 2、3、…、7 = 5040，應把兩行對調。P 由 0 開始結果永遠是 0；i < 6 只會乘 2 至 6；i 由 0 開始仍會乘到 7。",
+    "o": [
+     "條件應為 i < 6 而不是 i <= 6",
+     "i 的初始值應為 0 而不是 1",
+     "i 先加 1 才相乘，乘了 2 至 7",
+     "P 的初始值應為 0 而不是 1"
+    ]
+   },
+   "en": {
+    "s": "The pseudocode below should work out 1 × 2 × 3 × 4 × 5 × 6 = 720, but it outputs 5040. Why?\n\n```text\nP ← 1\ni ← 1\nwhile i <= 6 do\n    i ← i + 1\n    P ← P * i\noutput P\n```",
+    "x": "i goes up before the multiplication, so it multiplies 2, 3, …, 7 = 5040; swap the two lines. P starting at 0 always gives 0; i < 6 multiplies only 2 to 6; i starting at 0 still reaches 7.",
+    "o": [
+     "The condition should be i < 6, not i <= 6",
+     "i should start at 0, not 1",
+     "i goes up before multiplying, so 2 to 7 are used",
+     "P should start at 0, not 1"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d3-function-chain",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "模組化",
+    "函數"
+   ],
+   "zh": {
+    "s": "函數 `F(x, y)` 傳回 `x - 2 * y`。執行以下主程式後，輸出是甚麼？\n\n```text\nR ← F(20, 3)\nR ← F(R, R - 10)\n輸出 R\n```",
+    "x": "F(20, 3) = 20 − 6 = 14；R − 10 = 4，F(14, 4) = 14 − 8 = 6。"
+   },
+   "en": {
+    "s": "The function `F(x, y)` returns `x - 2 * y`. What does the main program below output?\n\n```text\nR ← F(20, 3)\nR ← F(R, R - 10)\noutput R\n```",
+    "x": "F(20, 3) = 20 − 6 = 14; R − 10 = 4, and F(14, 4) = 14 − 8 = 6."
+   },
+   "a": [
+    "6"
+   ]
+  },
+  {
+   "id": "x-d3-cond-height",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "選擇",
+    "條件"
+   ],
+   "zh": {
+    "s": "博物館門票是 $60，身高**低於** 1.2 米的小童免費。以下偽代碼的空格應填：\n\n```text\nprice ← 60\n輸入 height\n如果 ____ 則\n    price ← 0\n輸出 price\n```",
+    "x": "「低於 1.2 米」即 height < 1.2；剛好 1.2 米不算低於，所以不用 <=。",
+    "o": [
+     "`height >= 1.2`",
+     "`height <= 1.2`",
+     "`height < 1.2`",
+     "`height > 1.2`"
+    ]
+   },
+   "en": {
+    "s": "A museum ticket is $60, and children **shorter than** 1.2 m go free. The blank in the pseudocode below should be:\n\n```text\nprice ← 60\ninput height\nif ____ then\n    price ← 0\noutput price\n```",
+    "x": "'Shorter than 1.2 m' is height < 1.2; exactly 1.2 m is not shorter, so <= is not used.",
+    "o": [
+     "`height >= 1.2`",
+     "`height <= 1.2`",
+     "`height < 1.2`",
+     "`height > 1.2`"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d3-elseif-range",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "選擇",
+    "條件"
+   ],
+   "zh": {
+    "s": "承上題，博物館再加一項：60 至 64 歲（包括 60 和 64）的參觀者付七折。應加入哪一句「否則如果」？",
+    "x": "兩個條件要同時成立用 AND，包括兩端用 >= 和 <=；七折是原價乘 0.7，不是減 0.7。用 OR 會令所有年齡都成立。",
+    "o": [
+     "`否則如果 (age >= 60) AND (age <= 64) 則 price ← price * 0.7`",
+     "`否則如果 (age >= 60) OR (age <= 64) 則 price ← price * 0.7`",
+     "`否則如果 (age > 60) AND (age < 64) 則 price ← price * 0.7`",
+     "`否則如果 (age >= 60) AND (age <= 64) 則 price ← price - 0.7`"
+    ]
+   },
+   "en": {
+    "s": "Following on, the museum adds: visitors aged 60 to 64 (60 and 64 included) pay 70%. Which 'else if' line should be added?",
+    "x": "Both conditions must hold, so use AND, with >= and <= to include the ends; 70% means the price times 0.7, not minus 0.7. With OR every age would match.",
+    "o": [
+     "`else if (age >= 60) AND (age <= 64) then price ← price * 0.7`",
+     "`else if (age >= 60) OR (age <= 64) then price ← price * 0.7`",
+     "`else if (age > 60) AND (age < 64) then price ← price * 0.7`",
+     "`else if (age >= 60) AND (age <= 64) then price ← price - 0.7`"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-while-goal",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "迴圈",
+    "條件"
+   ],
+   "zh": {
+    "s": "小明儲錢，目標是 $1000。程式要一直讀入每次存款，直至達到目標。空格應填：\n\n```text\nsaved ← 0\ntarget ← 1000\n當 ____ 執行\n    輸入 deposit\n    saved ← saved + deposit\n```",
+    "x": "未達目標（saved < target）時繼續。`saved >= target` 是停止條件，一開始便不成立；`saved <> target` 在總額跳過剛好 1000 時永不停止。",
+    "o": [
+     "`saved <> target`",
+     "`saved < target`",
+     "`saved >= target`",
+     "`saved = target`"
+    ]
+   },
+   "en": {
+    "s": "Ming is saving towards a $1000 target. The program keeps reading each deposit until the target is reached. The blank should be:\n\n```text\nsaved ← 0\ntarget ← 1000\nwhile ____ do\n    input deposit\n    saved ← saved + deposit\n```",
+    "x": "Keep going while the target is not reached (saved < target). `saved >= target` is the stop condition and is false at the start; `saved <> target` never stops if the total jumps past exactly 1000.",
+    "o": [
+     "`saved <> target`",
+     "`saved < target`",
+     "`saved >= target`",
+     "`saved = target`"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d3-output-after-loop",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "迴圈"
+   ],
+   "zh": {
+    "s": "承上題，要在達到目標後**只顯示一次**最終儲蓄額，`輸出 saved` 應放在哪裏？",
+    "x": "放在迴圈內會每次存款都輸出；放在迴圈前則只會輸出 0。放在迴圈後才會在達標後輸出一次。",
+    "o": [
+     "迴圈開始之前",
+     "迴圈結束之後",
+     "迴圈內、輸入存款之前",
+     "迴圈內、加上存款之後"
+    ]
+   },
+   "en": {
+    "s": "Following on: to show the final savings **only once**, after the target is reached, where should `output saved` go?",
+    "x": "Inside the loop it would print after every deposit; before the loop it would just print 0. After the loop it prints once, when the target is met.",
+    "o": [
+     "Before the loop starts",
+     "After the loop ends",
+     "In the loop, before the input",
+     "In the loop, after the adding"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d3-output-indexes",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "陣列",
+    "迴圈"
+   ],
+   "zh": {
+    "s": "陣列 S 如下圖。執行以下偽代碼後，依次寫出所有輸出（不用空格，例如 `135`）。\n\n```text\n設 i 由 0 至 5 執行\n    如果 S[i] >= 30 則\n        輸出 i\n```",
+    "x": "S[0] = 31、S[2] = 30、S[3] = 35、S[5] = 30 都不少於 30，輸出的是索引 0、2、3、5。"
+   },
+   "en": {
+    "s": "Array S is shown below. After the pseudocode below runs, write all the outputs in order with no spaces (e.g. `135`).\n\n```text\nfor i from 0 to 5 do\n    if S[i] >= 30 then\n        output i\n```",
+    "x": "S[0] = 31, S[2] = 30, S[3] = 35 and S[5] = 30 are at least 30, so the indexes 0, 2, 3, 5 are output."
+   },
+   "a": [
+    "0235",
+    "0,2,3,5"
+   ],
+   "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 108\" font-family=\"sans-serif\" font-size=\"14\"><text x=\"40\" y=\"58\" text-anchor=\"middle\" font-size=\"16\" fill=\"#e8b04a\" font-weight=\"bold\">S</text><rect x=\"80\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"112\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">31</text><text x=\"112\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[0]</text><rect x=\"144\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"176\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">28</text><text x=\"176\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[1]</text><rect x=\"208\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"240\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">30</text><text x=\"240\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[2]</text><rect x=\"272\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"304\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">35</text><text x=\"304\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[3]</text><rect x=\"336\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"368\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">27</text><text x=\"368\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[4]</text><rect x=\"400\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"432\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">30</text><text x=\"432\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[5]</text></svg>"
+  },
+  {
+   "id": "x-d3-update-element",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "陣列"
+   ],
+   "zh": {
+    "s": "陣列 S 的索引由 0 開始。以下哪一句把 S 的**第四個**元素改為 33？",
+    "x": "索引由 0 開始，第四個元素是 S[3]；賦值時要被改的元素寫在箭咀左邊，新值寫在右邊。",
+    "o": [
+     "`S[3] ← 33`",
+     "`S[4] ← 33`",
+     "`33 ← S[3]`",
+     "`S[3] ← S[4]`"
+    ]
+   },
+   "en": {
+    "s": "Array S has indexes starting at 0. Which statement changes the **fourth** element of S to 33?",
+    "x": "With indexes from 0 the fourth element is S[3]; in an assignment the element being changed goes on the left of the arrow and the new value on the right.",
+    "o": [
+     "`S[3] ← 33`",
+     "`S[4] ← 33`",
+     "`33 ← S[3]`",
+     "`S[3] ← S[4]`"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-or-bug-effect",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "除錯",
+    "邏輯錯誤"
+   ],
+   "zh": {
+    "s": "程式應在分數介乎 0 至 100（包括兩端）時輸出「有效」，但寫成：\n\n```text\n如果 score >= 0 OR score <= 100 則\n    輸出 \"有效\"\n```\n\n以下哪一個輸入會被這段程式**錯誤地**當作有效？",
+    "x": "用了 OR，只要其中一個條件成立便算有效；150 >= 0 成立，所以被錯誤接受。0、50、100 本來就有效。應改用 AND。",
+    "o": [
+     "150",
+     "50",
+     "0",
+     "100"
+    ]
+   },
+   "en": {
+    "s": "A program should output 'Valid' when a score is from 0 to 100 (both included), but it was written as:\n\n```text\nif score >= 0 OR score <= 100 then\n    output \"Valid\"\n```\n\nWhich input is **wrongly** treated as valid by this code?",
+    "x": "With OR, either condition being true is enough; 150 >= 0 is true, so it is wrongly accepted. 0, 50 and 100 really are valid. AND should be used.",
+    "o": [
+     "150",
+     "50",
+     "0",
+     "100"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-correct-range",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "選擇",
+    "條件"
+   ],
+   "zh": {
+    "s": "兒童票適用於 3 至 11 歲（包括 3 和 11）。以下哪一個條件正確？",
+    "x": "範圍兩端都包括，用 >= 和 <=；兩個條件要同時成立，用 AND。",
+    "o": [
+     "`(age >= 3) AND (age <= 11)`",
+     "`(age > 3) AND (age < 11)`",
+     "`(age >= 3) OR (age <= 11)`",
+     "`(age > 3) OR (age < 11)`"
+    ]
+   },
+   "en": {
+    "s": "A child ticket is for ages 3 to 11 (3 and 11 included). Which condition is correct?",
+    "x": "Both ends are included, so use >= and <=; both conditions must hold, so use AND.",
+    "o": [
+     "`(age >= 3) AND (age <= 11)`",
+     "`(age > 3) AND (age < 11)`",
+     "`(age >= 3) OR (age <= 11)`",
+     "`(age > 3) OR (age < 11)`"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-return-stmt",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "函數",
+    "模組化"
+   ],
+   "zh": {
+    "s": "完成以下函數，使它把計算結果交回呼叫它的程式。空格應填甚麼語句？\n\n```text\n函數 area(r)\n    a ← 3.14 * r * r\n    ____\n```",
+    "x": "函數要用「傳回」把結果交回呼叫者，即 `傳回 a`（return a）。"
+   },
+   "en": {
+    "s": "Complete the function below so it hands its result back to the program that called it. What statement goes in the blank?\n\n```text\nfunction area(r)\n    a ← 3.14 * r * r\n    ____\n```",
+    "x": "A function uses return to hand its result back to the caller: `return a`."
+   },
+   "a": [
+    "return a",
+    "傳回 a",
+    "返回 a",
+    "return(a)"
+   ]
+  },
+  {
+   "id": "x-d3-call-function",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "函數",
+    "模組化"
+   ],
+   "zh": {
+    "s": "函數 `km_to_m(km)` 傳回公里數換算成的米數。以下哪一句正確地以 3.5 呼叫這個函數，並把結果存入變數 `dist`？",
+    "x": "呼叫時把 3.5 放入括號作為參數，傳回值放在箭咀右邊，再賦值給左邊的 dist；`km_to_m(km)` 沒有傳入 3.5。",
+    "o": [
+     "`dist ← km_to_m(km)`",
+     "`km_to_m(3.5) ← dist`",
+     "`dist ← km_to_m(3.5)`",
+     "`km_to_m(dist) ← 3.5`"
+    ]
+   },
+   "en": {
+    "s": "The function `km_to_m(km)` returns a distance in km converted to metres. Which line correctly calls it with 3.5 and stores the result in the variable `dist`?",
+    "x": "The call passes 3.5 in brackets as the argument; the returned value is on the right of the arrow and is assigned to dist on the left; `km_to_m(km)` never passes 3.5.",
+    "o": [
+     "`dist ← km_to_m(km)`",
+     "`km_to_m(3.5) ← dist`",
+     "`dist ← km_to_m(3.5)`",
+     "`km_to_m(dist) ← 3.5`"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d3-insert-first-move",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "陣列",
+    "插入"
+   ],
+   "zh": {
+    "s": "陣列 R（下圖，索引由 0 開始）有 5 個由小至大排列的數，R[5] 是空位。要把 40 插入 R[3]（紅框），須先把部分數據向右移。**第一個**要移動的是哪一個？",
+    "x": "要由最後一個開始移，58 先移到空位 R[5]；若先把 47 移到 R[4]，58 便會被覆蓋而遺失。31 和 12 在插入位置之前，根本不用移。",
+    "o": [
+     "12：由 R[0] 移到 R[1]",
+     "58：由 R[4] 移到 R[5]",
+     "47：由 R[3] 移到 R[4]",
+     "31：由 R[2] 移到 R[3]"
+    ]
+   },
+   "en": {
+    "s": "Array R (below, indexes from 0) holds 5 numbers in ascending order, and R[5] is free. To insert 40 at R[3] (red box), some data must first move right. Which item moves **first**?",
+    "x": "Moving must start from the last item, so 58 goes to the free R[5] first; moving 47 into R[4] first would overwrite and lose 58. 31 and 12 are before the insert position and do not move at all.",
+    "o": [
+     "12: from R[0] to R[1]",
+     "58: from R[4] to R[5]",
+     "47: from R[3] to R[4]",
+     "31: from R[2] to R[3]"
+    ]
+   },
+   "a": 1,
+   "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 108\" font-family=\"sans-serif\" font-size=\"14\"><text x=\"40\" y=\"58\" text-anchor=\"middle\" font-size=\"16\" fill=\"#e8b04a\" font-weight=\"bold\">R</text><rect x=\"80\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"112\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">12</text><text x=\"112\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[0]</text><rect x=\"144\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"176\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">25</text><text x=\"176\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[1]</text><rect x=\"208\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"240\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">31</text><text x=\"240\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[2]</text><rect x=\"336\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"368\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">58</text><text x=\"368\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[4]</text><rect x=\"400\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"432\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">—</text><text x=\"432\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[5]</text><rect x=\"272\" y=\"30\" width=\"64\" height=\"44\" fill=\"#1d2130\" stroke=\"#ff7a5a\" stroke-width=\"3\"/><text x=\"304\" y=\"58\" text-anchor=\"middle\" font-size=\"15\" fill=\"currentColor\">47</text><text x=\"304\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6fb3ff\">[3]</text></svg>"
+  },
+  {
+   "id": "x-d3-insert-bound",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "陣列",
+    "插入"
+   ],
+   "zh": {
+    "s": "承上題，移位和插入的偽代碼如下。空格應填哪一個數字？\n\n```text\nP ← 3\n設 i 由 5 下至 ____ 執行\n    R[i] ← R[i - 1]\nR[P] ← 40\nN ← N + 1\n```",
+    "x": "要移動的是 R[3] 和 R[4]，即 R[5] ← R[4]、R[4] ← R[3]，所以 i 由 5 下至 4（P + 1）。"
+   },
+   "en": {
+    "s": "Following on, the shift-and-insert pseudocode is below. What number goes in the blank?\n\n```text\nP ← 3\nfor i from 5 down to ____ do\n    R[i] ← R[i - 1]\nR[P] ← 40\nN ← N + 1\n```",
+    "x": "R[3] and R[4] must move, i.e. R[5] ← R[4] and R[4] ← R[3], so i goes from 5 down to 4 (P + 1)."
+   },
+   "a": [
+    "4",
+    "P+1"
+   ]
+  },
+  {
+   "id": "x-d3-insert-count",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "陣列",
+    "插入"
+   ],
+   "zh": {
+    "s": "承上題，插入後執行 `N ← N + 1`。這句的作用是：",
+    "x": "N 記錄陣列中有多少個數據；插入一個新數據後，數目要加 1。插入位置記在 P，與 N 無關。",
+    "o": [
+     "把數據數目由 5 更新為 6",
+     "記錄 40 被放在哪一個索引",
+     "把插入位置 P 向右移一格",
+     "令移位迴圈多執行一次"
+    ]
+   },
+   "en": {
+    "s": "Following on, after inserting, `N ← N + 1` runs. What does it do?",
+    "x": "N keeps count of the items in the array; after inserting one more item the count goes up by 1. The insert position is kept in P, not N.",
+    "o": [
+     "Updates the item count from 5 to 6",
+     "Records the index where 40 was put",
+     "Moves the insert position P right",
+     "Makes the shift loop run once more"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-insert-trace",
+   "t": "D",
+   "d": 3,
+   "k": "f",
+   "tags": [
+    "陣列",
+    "追蹤表"
+   ],
+   "zh": {
+    "s": "承上題，移位迴圈完成後、**寫入 40 之前**，R[3]、R[4]、R[5] 依次是甚麼？（以逗號分隔，例如 `1,2,3`）",
+    "x": "i = 5：R[5] ← R[4] = 58；i = 4：R[4] ← R[3] = 47。R[3] 仍是 47（還未寫入 40），所以是 47, 47, 58。"
+   },
+   "en": {
+    "s": "Following on: after the shift loop has finished but **before 40 is written**, what are R[3], R[4] and R[5]? (Separate with commas, e.g. `1,2,3`)",
+    "x": "i = 5: R[5] ← R[4] = 58; i = 4: R[4] ← R[3] = 47. R[3] is still 47 (40 is not written yet), so 47, 47, 58."
+   },
+   "a": [
+    "47,47,58",
+    "47 47 58",
+    "[47,47,58]"
+   ]
+  },
+  {
+   "id": "x-d3-capacity-cond",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "迴圈",
+    "條件"
+   ],
+   "zh": {
+    "s": "自修室尚餘 3 個空位。程式逐一讀入排隊同學的學生編號，輸入 0 代表沒有人排隊。空格應填：\n\n```text\nfree ← 3\n輸入 id\n當 ____ AND id <> 0 執行\n    輸出 id & \" 已安排座位\"\n    free ← free - 1\n    輸入 id\n```",
+    "x": "仍有空位即 free > 0；用 free >= 0 會在空位已是 0 時仍多安排一人，令 free 變成 −1。",
+    "o": [
+     "`free > 0`",
+     "`free >= 0`",
+     "`free < 3`",
+     "`free = 0`"
+    ]
+   },
+   "en": {
+    "s": "A study room has 3 free seats left. The program reads the student numbers of the students queueing, one by one; 0 means nobody is waiting. The blank should be:\n\n```text\nfree ← 3\ninput id\nwhile ____ AND id <> 0 do\n    output id & \" seated\"\n    free ← free - 1\n    input id\n```",
+    "x": "Seats remain while free > 0; with free >= 0 it would seat one more student when free is already 0, making free −1.",
+    "o": [
+     "`free > 0`",
+     "`free >= 0`",
+     "`free < 3`",
+     "`free = 0`"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-capacity-count",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "迴圈",
+    "空運行"
+   ],
+   "zh": {
+    "s": "承上題（空格已填 `free > 0`）。依次輸入 `15`、`8`、`23`、`4`、`0`，「已安排座位」一共輸出多少次？",
+    "x": "15、8、23 各得一個座位，free 由 3 變成 0；之後 free > 0 不成立，迴圈結束，4 和 0 都不會被處理。"
+   },
+   "en": {
+    "s": "Following on (the blank is `free > 0`). The inputs are `15`, `8`, `23`, `4`, `0` in that order. How many times is 'seated' output?",
+    "x": "15, 8 and 23 each get a seat and free goes from 3 to 0; then free > 0 is false and the loop ends, so 4 and 0 are never handled."
+   },
+   "a": [
+    "3"
+   ]
+  },
+  {
+   "id": "x-d3-capacity-tests",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "測試數據"
+   ],
+   "zh": {
+    "s": "承上題，要測試「已滿」的判斷，以下哪一組 `free` 的值依次是正常、邊界和無效的測試數據？",
+    "x": "free = 1 是仍有空位的正常情況；0 是剛好坐滿的邊界；−1 不可能出現，是無效數據。3、2、1 欠缺邊界和無效數據；0、−1、−2 欠缺正常數據。",
+    "o": [
+     "1、0、−1",
+     "3、2、1",
+     "0、−1、−2",
+     "0、3、6"
+    ]
+   },
+   "en": {
+    "s": "Following on, to test the 'full' check, which set of values for `free` gives normal, boundary and invalid test data, in that order?",
+    "x": "free = 1 is a normal case with a seat left; 0 is the boundary where the room is just full; −1 can never happen, so it is invalid. 3, 2, 1 has no boundary or invalid value; 0, −1, −2 has no normal value.",
+    "o": [
+     "1, 0, −1",
+     "3, 2, 1",
+     "0, −1, −2",
+     "0, 3, 6"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-posttest-full",
+   "t": "D",
+   "d": 3,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "迴圈",
+    "後測試"
+   ],
+   "zh": {
+    "s": "承上題，如果把 while（前測試）迴圈改為「重複 … 直至 (free = 0) OR (id = 0)」（後測試）迴圈，而自修室早已坐滿（free = 0），有同學輸入學生編號時，程式會在檢查前多安排一個座位嗎？",
+    "x": "會。後測試迴圈最少執行一次，會先輸出「已安排座位」並執行 free ← free − 1，才檢查條件，於是 free 變成 −1。",
+    "o": [
+     "是",
+     "否"
+    ]
+   },
+   "en": {
+    "s": "Following on, if the while (pre-test) loop becomes a 'repeat … until (free = 0) OR (id = 0)' (post-test) loop and the room is already full (free = 0), will the program give out one extra seat before checking when a student enters a number?",
+    "x": "Yes. A post-test loop always runs at least once, so it outputs 'seated' and runs free ← free − 1 before any check, making free −1.",
+    "o": [
+     "Yes",
+     "No"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-findmin-assign",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "函數",
+    "陣列"
+   ],
+   "zh": {
+    "s": "以下函數找出陣列 T（N 個元素，索引由 0 開始）中的最低溫度。空格應填：\n\n```text\n函數 find_min(T, N)\n    low ← T[0]\n    設 i 由 1 至 N - 1 執行\n        如果 T[i] < low 則\n            ____\n    傳回 low\n```",
+    "x": "找到更低的溫度便把該值存入 low；`low ← i` 存的是索引而不是溫度，`T[i] ← low` 則會改動陣列。",
+    "o": [
+     "`low ← T[i]`",
+     "`T[i] ← low`",
+     "`low ← i`",
+     "`low ← low + T[i]`"
+    ]
+   },
+   "en": {
+    "s": "The function below finds the lowest temperature in array T (N elements, indexes from 0). The blank should be:\n\n```text\nfunction find_min(T, N)\n    low ← T[0]\n    for i from 1 to N - 1 do\n        if T[i] < low then\n            ____\n    return low\n```",
+    "x": "When a lower temperature is found, store that value in low; `low ← i` stores an index, not a temperature, and `T[i] ← low` would change the array.",
+    "o": [
+     "`low ← T[i]`",
+     "`T[i] ← low`",
+     "`low ← i`",
+     "`low ← low + T[i]`"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d3-count-pass",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "陣列",
+    "計數器"
+   ],
+   "zh": {
+    "s": "陣列 H 記錄了 6 天的日照時數：`[6.5, 8, 9.2, 7.9, 10, 8]`。執行以下偽代碼後，輸出是甚麼？\n\n```text\ndays ← 0\n設 i 由 0 至 5 執行\n    如果 H[i] >= 8 則\n        days ← days + 1\n輸出 days\n```",
+    "x": "不少於 8 的有 8、9.2、10、8，共 4 天；7.9 只差一點，仍不計算在內。"
+   },
+   "en": {
+    "s": "Array H holds 6 days of sunshine hours: `[6.5, 8, 9.2, 7.9, 10, 8]`. What does the pseudocode below output?\n\n```text\ndays ← 0\nfor i from 0 to 5 do\n    if H[i] >= 8 then\n        days ← days + 1\noutput days\n```",
+    "x": "The values of at least 8 are 8, 9.2, 10 and 8: four days; 7.9 is close but does not count."
+   },
+   "a": [
+    "4"
+   ]
+  },
+  {
+   "id": "x-d3-module-reuse-func",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "模組化",
+    "函數"
+   ],
+   "zh": {
+    "s": "find_min 寫成獨立函數後，另一個處理濕度數據的程式也需要找最低值，便直接呼叫 find_min，毋須重寫。這主要體現了模組化的哪一個優點？",
+    "x": "同一個函數在另一個程式中再次使用，就是可重用性；隔離錯誤和分工也是模組化的好處，但不是這個情境所顯示的。",
+    "o": [
+     "容易隔離錯誤",
+     "方便團隊分工",
+     "隱藏細節",
+     "可重用性"
+    ]
+   },
+   "en": {
+    "s": "After find_min is written as a separate function, another program that handles humidity data also needs the lowest value and simply calls find_min instead of rewriting it. Which advantage of modularity does this mainly show?",
+    "x": "Using the same function again in another program is reusability; isolating errors and sharing work are also benefits of modularity, but not what this situation shows.",
+    "o": [
+     "Easier error isolation",
+     "Easier teamwork",
+     "Hiding details",
+     "Reusability"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d4-keyword-name",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "Python",
+    "變數命名"
+   ],
+   "zh": {
+    "s": "在 Python 中，以下哪一個變數名稱會引致語法錯誤（SyntaxError）？",
+    "x": "`import` 是保留字，不能作變數名稱。Python 區分大小寫，`Import` 不是保留字；含保留字的較長名稱如 `import_list` 也合法。",
+    "o": [
+     "`_import`",
+     "`import`",
+     "`import_list`",
+     "`Import`"
+    ]
+   },
+   "en": {
+    "s": "In Python, which of these variable names causes a SyntaxError?",
+    "x": "`import` is a reserved keyword and cannot be a variable name. Python is case-sensitive, so `Import` is not a keyword; a longer name containing a keyword, like `import_list`, is also fine.",
+    "o": [
+     "`_import`",
+     "`import`",
+     "`import_list`",
+     "`Import`"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-index-len",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "Python",
+    "列表"
+   ],
+   "zh": {
+    "s": "`days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']`。`days[len(days) - 2]` 的值是：",
+    "x": "len(days) = 5，5 − 2 = 3；索引由 0 開始，days[3] 是 'Thu'。",
+    "o": [
+     "`IndexError`",
+     "`'Thu'`",
+     "`'Wed'`",
+     "`'Fri'`"
+    ]
+   },
+   "en": {
+    "s": "`days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']`. What is `days[len(days) - 2]`?",
+    "x": "len(days) = 5 and 5 − 2 = 3; indexes start at 0, so days[3] is 'Thu'.",
+    "o": [
+     "`IndexError`",
+     "`'Thu'`",
+     "`'Wed'`",
+     "`'Fri'`"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-constant-convention",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "Python",
+    "常數"
+   ],
+   "zh": {
+    "s": "程式寫了 `MAX_SPEED = 120`。之後如果有一行 `MAX_SPEED = 150`，Python 會阻止這個改動並報錯嗎？",
+    "x": "不會。Python 沒有真正的常數；全大寫名稱只是慣例，提醒程式員不要改動它，但改動仍然可以執行。",
+    "o": [
+     "是",
+     "否"
+    ]
+   },
+   "en": {
+    "s": "A program has `MAX_SPEED = 120`. If a later line says `MAX_SPEED = 150`, will Python stop the change and raise an error?",
+    "x": "No. Python has no true constants; an all-capitals name is only a convention telling programmers not to change it, but the change still runs.",
+    "o": [
+     "Yes",
+     "No"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-neg-index-3",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "Python",
+    "列表"
+   ],
+   "zh": {
+    "s": "`scores = [7, 3, 9, 4, 6]`。`scores[-3]` 的值是多少？",
+    "x": "負索引由尾數起：−1 是 6，−2 是 4，−3 是 9。"
+   },
+   "en": {
+    "s": "`scores = [7, 3, 9, 4, 6]`. What is `scores[-3]`?",
+    "x": "Negative indexes count from the end: −1 is 6, −2 is 4 and −3 is 9."
+   },
+   "a": [
+    "9"
+   ]
+  },
+  {
+   "id": "x-d4-floordiv",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "Python",
+    "運算子"
+   ],
+   "zh": {
+    "s": "Python 中 `45 // 7` 的結果是：",
+    "x": "`//` 是整數除法（向下取整），兩個整數相除得整數 6；3 是餘數（`45 % 7`），6.43 是 `/` 的結果。",
+    "o": [
+     "6.0",
+     "3",
+     "6.43",
+     "6"
+    ]
+   },
+   "en": {
+    "s": "In Python, what is `45 // 7`?",
+    "x": "`//` is floor division, and two integers give the integer 6; 3 is the remainder (`45 % 7`) and 6.43 is what `/` gives.",
+    "o": [
+     "6.0",
+     "3",
+     "6.43",
+     "6"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d4-precedence",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "Python",
+    "運算子"
+   ],
+   "zh": {
+    "s": "執行 `r = 20 - 6 / 3 * 2` 後，r 的值是：",
+    "x": "先做 / 和 *（由左至右）：6 / 3 = 2.0，2.0 × 2 = 4.0，再 20 − 4.0 = 16.0。用了 / 結果必定是浮點數。",
+    "o": [
+     "9.333…",
+     "16.0",
+     "16",
+     "19.0"
+    ]
+   },
+   "en": {
+    "s": "After `r = 20 - 6 / 3 * 2` runs, what is r?",
+    "x": "/ and * come first, left to right: 6 / 3 = 2.0, 2.0 × 2 = 4.0, then 20 − 4.0 = 16.0. Using / always gives a float.",
+    "o": [
+     "9.333…",
+     "16.0",
+     "16",
+     "19.0"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-input-plus",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "Python",
+    "輸入",
+    "數據類型"
+   ],
+   "zh": {
+    "s": "執行以下程式時，用戶輸入 `15`。結果是：\n\n```text\nage = input()\nprint(age + 1)\n```",
+    "x": "`input()` 傳回字串 '15'，字串不能直接與整數相加，所以出現 TypeError；要先用 int(age)。若是 '15' + '1' 才會得 151。",
+    "o": [
+     "輸出 151",
+     "輸出 15",
+     "出現 TypeError 錯誤",
+     "輸出 16"
+    ]
+   },
+   "en": {
+    "s": "When the program below runs, the user types `15`. What happens?\n\n```text\nage = input()\nprint(age + 1)\n```",
+    "x": "`input()` returns the string '15', and a string cannot be added to an integer, so a TypeError occurs; use int(age) first. Only '15' + '1' would give 151.",
+    "o": [
+     "It outputs 151",
+     "It outputs 15",
+     "A TypeError occurs",
+     "It outputs 16"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d4-bool-python",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "Python",
+    "布爾運算"
+   ],
+   "zh": {
+    "s": "設 `p = 7`、`q = 3`。`not (p % q == 1) or q != 3` 的值是 True 嗎？",
+    "x": "p % q = 1，所以 p % q == 1 是 True，not True = False；q != 3 也是 False。False or False = False。",
+    "o": [
+     "TRUE",
+     "FALSE"
+    ]
+   },
+   "en": {
+    "s": "Let `p = 7` and `q = 3`. Is `not (p % q == 1) or q != 3` True?",
+    "x": "p % q = 1, so p % q == 1 is True and not True = False; q != 3 is also False. False or False = False.",
+    "o": [
+     "TRUE",
+     "FALSE"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-compound-assign",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "Python",
+    "賦值"
+   ],
+   "zh": {
+    "s": "執行以下程式後，n 的值是多少？\n\n```text\nn = 4\nn -= 3 - 1\n```",
+    "x": "複合賦值先計算右邊：3 − 1 = 2，再 n = 4 − 2 = 2；不是 4 − 3 − 1 = 0。"
+   },
+   "en": {
+    "s": "After the code below runs, what is n?\n\n```text\nn = 4\nn -= 3 - 1\n```",
+    "x": "Compound assignment works out the right side first: 3 − 1 = 2, then n = 4 − 2 = 2, not 4 − 3 − 1 = 0."
+   },
+   "a": [
+    "2"
+   ]
+  },
+  {
+   "id": "x-d4-fstring",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "Python",
+    "輸出"
+   ],
+   "zh": {
+    "s": "`total = 45`。以下哪一句會輸出 `Total: 45`？",
+    "x": "f-string 要有 f 前綴，變數放在 { } 內才會代入數值；沒有 f 會照印出 {total}，沒有大括號則印出文字 total。",
+    "o": [
+     "`print(f\"Total: total\")`",
+     "`print(f\"Total: (total)\")`",
+     "`print(f\"Total: {total}\")`",
+     "`print(\"Total: {total}\")`"
+    ]
+   },
+   "en": {
+    "s": "`total = 45`. Which statement outputs `Total: 45`?",
+    "x": "An f-string needs the f prefix and the variable inside { } to insert its value; without f it prints {total} literally, and without braces it prints the word total.",
+    "o": [
+     "`print(f\"Total: total\")`",
+     "`print(f\"Total: (total)\")`",
+     "`print(f\"Total: {total}\")`",
+     "`print(\"Total: {total}\")`"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d4-wrap-mod",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "Python",
+    "運算子"
+   ],
+   "zh": {
+    "s": "一星期的課程表以索引 0 至 6 表示。`d = 5`，執行 `d = (d + 3) % 7` 後，d 是多少？",
+    "x": "5 + 3 = 8，8 % 7 = 1。% 令索引超出 6 後由 0 再開始，不會越界。"
+   },
+   "en": {
+    "s": "A weekly timetable uses indexes 0 to 6. With `d = 5`, what is d after `d = (d + 3) % 7`?",
+    "x": "5 + 3 = 8 and 8 % 7 = 1. The % makes the index wrap round to 0 after 6, so it never goes out of range."
+   },
+   "a": [
+    "1"
+   ]
+  },
+  {
+   "id": "x-d4-and-before-or",
+   "t": "D",
+   "d": 3,
+   "k": "m",
+   "yn": true,
+   "tags": [
+    "Python",
+    "布爾運算"
+   ],
+   "zh": {
+    "s": "Python 中 `True or True and False` 的值是 True 嗎？",
+    "x": "邏輯運算的優先次序是 not → and → or：先算 True and False = False，再 True or False = True。若由左至右計算，會誤得 False。",
+    "o": [
+     "TRUE",
+     "FALSE"
+    ]
+   },
+   "en": {
+    "s": "In Python, is `True or True and False` True?",
+    "x": "Logical operators go not → and → or: True and False = False first, then True or False = True. Working left to right would wrongly give False.",
+    "o": [
+     "TRUE",
+     "FALSE"
+    ]
+   },
+   "a": 0
+  },
+  {
+   "id": "x-d4-string-repeat",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "Python",
+    "字串"
+   ],
+   "zh": {
+    "s": "Python 中 `'ab' + 'c' * 2` 的結果是：",
+    "x": "`*` 比 `+` 先做：'c' * 2 = 'cc'，再與 'ab' 連接得 'abcc'。",
+    "o": [
+     "`'abcabc'`",
+     "`'ababcc'`",
+     "`'abc2'`",
+     "`'abcc'`"
+    ]
+   },
+   "en": {
+    "s": "In Python, what is `'ab' + 'c' * 2`?",
+    "x": "`*` comes before `+`: 'c' * 2 = 'cc', then joined to 'ab' gives 'abcc'.",
+    "o": [
+     "`'abcabc'`",
+     "`'ababcc'`",
+     "`'abc2'`",
+     "`'abcc'`"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d4-convert-float",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "Python",
+    "數據類型"
+   ],
+   "zh": {
+    "s": "程式以 `w = input('Weight (kg): ')` 讀入包裹重量，例如 `2.75`，之後要計算 `w * 18`。應先怎樣轉換 w？",
+    "x": "重量可能有小數，要用 float()；int('2.75') 會出現 ValueError；str() 仍是字串，`'2.75' * 18` 只會把字串重複。",
+    "o": [
+     "`bool(w)`",
+     "`float(w)`",
+     "`int(w)`",
+     "`str(w)`"
+    ]
+   },
+   "en": {
+    "s": "A program reads a parcel's weight with `w = input('Weight (kg): ')`, e.g. `2.75`, and then works out `w * 18`. How should w be converted first?",
+    "x": "A weight may have decimals, so use float(); int('2.75') raises a ValueError; str() leaves a string, and `'2.75' * 18` just repeats the text.",
+    "o": [
+     "`bool(w)`",
+     "`float(w)`",
+     "`int(w)`",
+     "`str(w)`"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-mul-swap",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "Python",
+    "追蹤"
+   ],
+   "zh": {
+    "s": "執行以下程式後，a 和 b 的值是：\n\n```text\na = 3\nb = 8\na = a * b\nb = a // b\na = a // b\n```",
+    "x": "a = 24；b = 24 // 8 = 3；a = 24 // 3 = 8。兩個值被交換了。",
+    "o": [
+     "a = 8，b = 24",
+     "a = 8，b = 3",
+     "a = 3，b = 8",
+     "a = 24，b = 3"
+    ]
+   },
+   "en": {
+    "s": "After the code below runs, what are a and b?\n\n```text\na = 3\nb = 8\na = a * b\nb = a // b\na = a // b\n```",
+    "x": "a = 24; b = 24 // 8 = 3; a = 24 // 3 = 8. The two values have been swapped.",
+    "o": [
+     "a = 8, b = 24",
+     "a = 8, b = 3",
+     "a = 3, b = 8",
+     "a = 24, b = 3"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-print-fifth",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "Python",
+    "列表"
+   ],
+   "zh": {
+    "s": "`rain = [12, 0, 35, 8, 21, 4]`。以下哪一句輸出**第五個**雨量讀數？",
+    "x": "索引由 0 開始，第五個是 rain[4] = 21；rain[5] 和 rain[-1] 都是最後一個（4）；列表要用方括號。",
+    "o": [
+     "`print(rain(4))`",
+     "`print(rain[-1])`",
+     "`print(rain[4])`",
+     "`print(rain[5])`"
+    ]
+   },
+   "en": {
+    "s": "`rain = [12, 0, 35, 8, 21, 4]`. Which statement outputs the **fifth** rainfall reading?",
+    "x": "Indexes start at 0, so the fifth is rain[4] = 21; rain[5] and rain[-1] are both the last item (4); a list needs square brackets.",
+    "o": [
+     "`print(rain(4))`",
+     "`print(rain[-1])`",
+     "`print(rain[4])`",
+     "`print(rain[5])`"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d4-update-neg",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "Python",
+    "列表"
+   ],
+   "zh": {
+    "s": "要用**負索引**把 rain 的**倒數第二個**讀數改為 6，空格應填甚麼？\n\n`rain[____] = 6`",
+    "x": "倒數第一個是 −1，倒數第二個是 −2。"
+   },
+   "en": {
+    "s": "To change the **second-last** reading in rain to 6 using a **negative index**, what goes in the blank?\n\n`rain[____] = 6`",
+    "x": "The last item is −1, so the second-last is −2."
+   },
+   "a": [
+    "-2",
+    "−2"
+   ]
+  },
+  {
+   "id": "x-d4-const-and-input",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "Python",
+    "常數",
+    "輸入"
+   ],
+   "zh": {
+    "s": "餐廳收 10% 服務費。以下哪一組程式碼既符合 Python 常數的命名慣例，又能讀入可能有小數的帳單金額？",
+    "x": "常數慣例用全大寫；金額可能有小數，要用 float()。只用 input() 得到字串，int() 遇到 '86.5' 會出錯。",
+    "o": [
+     "`SERVICE_RATE = 0.1`；`bill = input()`",
+     "`SERVICE_RATE = 0.1`；`bill = int(input())`",
+     "`SERVICE_RATE = 0.1`；`bill = float(input())`",
+     "`service_rate = 0.1`；`bill = float(input())`"
+    ]
+   },
+   "en": {
+    "s": "A restaurant adds a 10% service charge. Which pair of lines follows Python's naming convention for a constant and also reads a bill amount that may have decimals?",
+    "x": "Constants are written in capitals by convention; an amount may have decimals, so use float(). input() alone gives a string, and int() fails on '86.5'.",
+    "o": [
+     "`SERVICE_RATE = 0.1`; `bill = input()`",
+     "`SERVICE_RATE = 0.1`; `bill = int(input())`",
+     "`SERVICE_RATE = 0.1`; `bill = float(input())`",
+     "`service_rate = 0.1`; `bill = float(input())`"
+    ]
+   },
+   "a": 2
+  },
+  {
+   "id": "x-d4-fstring-output",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "Python",
+    "輸出",
+    "運算子"
+   ],
+   "zh": {
+    "s": "以下程式的輸出是甚麼？\n\n```text\nprice = 45\nRATE = 0.2\nfinal = price * (1 - RATE)\nprint(f'Pay ${final}')\n```",
+    "x": "1 − 0.2 = 0.8，45 × 0.8 = 36.0（有浮點數參與運算，結果是浮點數），所以輸出 Pay $36.0。"
+   },
+   "en": {
+    "s": "What does the program below output?\n\n```text\nprice = 45\nRATE = 0.2\nfinal = price * (1 - RATE)\nprint(f'Pay ${final}')\n```",
+    "x": "1 − 0.2 = 0.8 and 45 × 0.8 = 36.0 (a float takes part, so the result is a float), so it prints Pay $36.0."
+   },
+   "a": [
+    "Pay $36.0",
+    "Pay$36.0"
+   ]
+  },
+  {
+   "id": "x-d4-operator-at-most",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "Python",
+    "運算子"
+   ],
+   "zh": {
+    "s": "要檢查變數 `age` 是否「12 歲或以下」，`age ____ 12` 的空格應填哪一個比較運算子？",
+    "x": "「或以下」包括 12 本身，所以用 <=。"
+   },
+   "en": {
+    "s": "To check whether `age` is '12 or under', which comparison operator goes in `age ____ 12`?",
+    "x": "'Or under' includes 12 itself, so use <=."
+   },
+   "a": [
+    "<="
+   ]
+  },
+  {
+   "id": "x-d4-compound-cond",
+   "t": "D",
+   "d": 3,
+   "k": "m",
+   "tags": [
+    "Python",
+    "布爾運算",
+    "選擇"
+   ],
+   "zh": {
+    "s": "主題公園給 12 歲以下或 65 歲或以上的遊客半價，但公眾假期（`holiday` 為 True）不設優惠。以下哪一個條件正確？",
+    "x": "年齡兩個條件之一成立即可，用 or 並加括號；再以 and 加上「不是假期」。沒有括號時 and 先計算，12 歲以下的小童在假期也會得到優惠。",
+    "o": [
+     "`(age <= 12 or age > 65) and not holiday`",
+     "`(age < 12 or age >= 65) and not holiday`",
+     "`age < 12 or age >= 65 and not holiday`",
+     "`(age < 12 and age >= 65) and not holiday`"
+    ]
+   },
+   "en": {
+    "s": "A theme park gives half price to visitors under 12 or aged 65 or over, but not on public holidays (`holiday` is True). Which condition is correct?",
+    "x": "Either age condition is enough, so join them with or inside brackets, then add 'not a holiday' with and. Without the brackets, and is done first, so children under 12 would get the offer on holidays too.",
+    "o": [
+     "`(age <= 12 or age > 65) and not holiday`",
+     "`(age < 12 or age >= 65) and not holiday`",
+     "`age < 12 or age >= 65 and not holiday`",
+     "`(age < 12 and age >= 65) and not holiday`"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-assign-syntax",
+   "t": "D",
+   "d": 1,
+   "k": "m",
+   "tags": [
+    "Python",
+    "賦值"
+   ],
+   "zh": {
+    "s": "水費按用水量 `usage` 乘以每立方米收費 `rate` 計算。以下哪一句正確地把結果存入變數 `charge`？",
+    "x": "賦值時變數在 = 左邊，運算式在右邊；`==` 是比較，不會賦值；收費應是相乘。",
+    "o": [
+     "`usage * rate = charge`",
+     "`charge == usage * rate`",
+     "`charge = usage + rate`",
+     "`charge = usage * rate`"
+    ]
+   },
+   "en": {
+    "s": "A water bill is the usage `usage` times the charge per cubic metre `rate`. Which statement correctly stores the result in the variable `charge`?",
+    "x": "In an assignment the variable is on the left of = and the expression on the right; `==` compares and assigns nothing; the bill should be a product.",
+    "o": [
+     "`usage * rate = charge`",
+     "`charge == usage * rate`",
+     "`charge = usage + rate`",
+     "`charge = usage * rate`"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d4-floor-one",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "Python",
+    "運算子"
+   ],
+   "zh": {
+    "s": "Python 中 `print(57.8 // 1)` 的輸出是甚麼？",
+    "x": "`//` 會向下取整，但有浮點數參與，結果仍是浮點數 57.0；要得到整數 57，須再用 int()。"
+   },
+   "en": {
+    "s": "In Python, what does `print(57.8 // 1)` output?",
+    "x": "`//` rounds down, but with a float involved the result is still a float, 57.0; use int() as well to get the integer 57."
+   },
+   "a": [
+    "57.0"
+   ]
+  },
+  {
+   "id": "x-d4-range-end",
+   "t": "D",
+   "d": 1,
+   "k": "f",
+   "tags": [
+    "Python",
+    "迴圈"
+   ],
+   "zh": {
+    "s": "要令 `w` 依次取 1 至 8（包括 8），`for w in range(1, ____):` 的空格應填多少？",
+    "x": "range 的終點不包括在內，要到 8 就要寫 9。"
+   },
+   "en": {
+    "s": "To make `w` take the values 1 to 8 (8 included), what goes in `for w in range(1, ____):`?",
+    "x": "range stops before its end value, so to reach 8 you write 9."
+   },
+   "a": [
+    "9"
+   ]
+  },
+  {
+   "id": "x-d4-loop-fstring",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "Python",
+    "迴圈",
+    "輸出"
+   ],
+   "zh": {
+    "s": "以下程式的輸出是甚麼？\n\n```text\ntotal = 0\nfor k in range(1, 5):\n    total += k * k\nprint(f'Sum {total}')\n```",
+    "x": "k 取 1、2、3、4（不包括 5）：1 + 4 + 9 + 16 = 30，輸出 Sum 30。"
+   },
+   "en": {
+    "s": "What does the program below output?\n\n```text\ntotal = 0\nfor k in range(1, 5):\n    total += k * k\nprint(f'Sum {total}')\n```",
+    "x": "k takes 1, 2, 3, 4 (not 5): 1 + 4 + 9 + 16 = 30, so it prints Sum 30."
+   },
+   "a": [
+    "Sum 30"
+   ]
+  },
+  {
+   "id": "x-d4-validate-cond",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "Python",
+    "迴圈",
+    "有效性檢驗"
+   ],
+   "zh": {
+    "s": "用戶名稱最少要有 5 個字元。以下程式會一直要求重新輸入，直至名稱夠長。空格應填：\n\n```text\nname = input('User name: ')\nwhile ____:\n    print('Too short')\n    name = input('User name: ')\n```",
+    "x": "只要名稱太短便繼續要求輸入，所以條件是 len(name) < 5。`!= 5` 會拒絕 6 個字元以上的合法名稱；`name < 5` 把字串和數字比較。",
+    "o": [
+     "`len(name) >= 5`",
+     "`len(name) != 5`",
+     "`name < 5`",
+     "`len(name) < 5`"
+    ]
+   },
+   "en": {
+    "s": "A user name needs at least 5 characters. The program below keeps asking until the name is long enough. The blank should be:\n\n```text\nname = input('User name: ')\nwhile ____:\n    print('Too short')\n    name = input('User name: ')\n```",
+    "x": "Keep asking while the name is too short, so the condition is len(name) < 5. `!= 5` would reject valid names of 6 or more characters; `name < 5` compares a string with a number.",
+    "o": [
+     "`len(name) >= 5`",
+     "`len(name) != 5`",
+     "`name < 5`",
+     "`len(name) < 5`"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d4-validate-init",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "Python",
+    "迴圈"
+   ],
+   "zh": {
+    "s": "承上題，為甚麼 `input()` 要在迴圈前寫一次，在迴圈內最後再寫一次？",
+    "x": "while 要先檢查條件，所以迴圈前要先讀入；迴圈內再讀入新值，條件才有機會變成 False。刪去迴圈內的 input()，名稱太短時會變成無限迴圈。",
+    "o": [
+     "若刪去迴圈內的 input()，迴圈只會執行一次",
+     "前者令第一次檢查有值可用，後者取得新名稱令迴圈可以結束",
+     "迴圈前讀入的名稱只作測試用途，之後會被丟棄",
+     "迴圈內的 input() 只在名稱剛好有 5 個字元時才需要"
+    ]
+   },
+   "en": {
+    "s": "Following on, why is `input()` called once before the loop and again at the end of the loop body?",
+    "x": "A while loop checks its condition first, so a value must be read before it; reading a new value inside the loop lets the condition become False. Remove the inner input() and a short name causes an infinite loop.",
+    "o": [
+     "Without the input() inside the loop, the loop would run only once",
+     "The first gives a value to test; the second gets a new one so the loop can end",
+     "The name read before the loop is only for testing and is then thrown away",
+     "The input() inside the loop is needed only for names of exactly 5 characters"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "id": "x-d4-limit-output",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "Python",
+    "選擇",
+    "輸出"
+   ],
+   "zh": {
+    "s": "圖書館每次最多可借 8 本書。用戶輸入 `8`，以下程式的輸出是甚麼？\n\n```text\nLIMIT = 8\nn = int(input('Books: '))\nif n <= LIMIT:\n    print(f'Borrowing {n} books')\nelse:\n    print(f'Max {LIMIT}')\n```",
+    "x": "8 <= 8 成立，執行第一個分支，輸出 Borrowing 8 books。"
+   },
+   "en": {
+    "s": "A library lends at most 8 books at a time. The user enters `8`. What does the program below output?\n\n```text\nLIMIT = 8\nn = int(input('Books: '))\nif n <= LIMIT:\n    print(f'Borrowing {n} books')\nelse:\n    print(f'Max {LIMIT}')\n```",
+    "x": "8 <= 8 is true, so the first branch runs and prints Borrowing 8 books."
+   },
+   "a": [
+    "Borrowing 8 books"
+   ]
+  },
+  {
+   "id": "x-d4-limit-boundary",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "測試數據",
+    "邊界"
+   ],
+   "zh": {
+    "s": "承上題，以下哪一組測試數據最能測試 `n <= LIMIT` 的邊界？",
+    "x": "邊界在 8：8 應被接受，9 應被拒絕，一對數據便能驗證 <= 有沒有寫錯成 <。7 和 8 都應被接受，測不到拒絕的一方。",
+    "o": [
+     "1 和 20",
+     "7 和 8",
+     "0 和 100",
+     "8 和 9"
+    ]
+   },
+   "en": {
+    "s": "Following on, which pair of test data best tests the boundary of `n <= LIMIT`?",
+    "x": "The boundary is at 8: 8 should be accepted and 9 rejected, so this pair shows whether <= was mistyped as <. 7 and 8 are both accepted, so the rejecting side is never tested.",
+    "o": [
+     "1 and 20",
+     "7 and 8",
+     "0 and 100",
+     "8 and 9"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d4-max-updates",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "Python",
+    "列表",
+    "追蹤"
+   ],
+   "zh": {
+    "s": "執行以下程式時，`max_val = L[i]` 一共執行了多少次？\n\n```text\nL = [56, 81, 47, 81, 90, 33]\nmax_val = L[0]\nfor i in range(1, len(L)):\n    if L[i] > max_val:\n        max_val = L[i]\n```",
+    "x": "81 > 56 更新一次；第二個 81 不大於 81，不更新；90 > 81 再更新一次；共 2 次。"
+   },
+   "en": {
+    "s": "When the program below runs, how many times does `max_val = L[i]` execute?\n\n```text\nL = [56, 81, 47, 81, 90, 33]\nmax_val = L[0]\nfor i in range(1, len(L)):\n    if L[i] > max_val:\n        max_val = L[i]\n```",
+    "x": "81 > 56 updates once; the second 81 is not greater than 81, so no update; 90 > 81 updates again: 2 times."
+   },
+   "a": [
+    "2"
+   ]
+  },
+  {
+   "id": "x-d4-search-and",
+   "t": "D",
+   "d": 2,
+   "k": "m",
+   "tags": [
+    "Python",
+    "布爾運算",
+    "搜尋"
+   ],
+   "zh": {
+    "s": "以下程式由列表 L 的**尾部向前**搜尋，找出最後一個雙數的索引。空格應填哪一個邏輯運算子？\n\n```text\ni = len(L) - 1\npos = -1\nwhile i >= 0 ____ pos == -1:\n    if L[i] % 2 == 0:\n        pos = i\n    i -= 1\n```",
+    "x": "要「仍未越過列表頭」**而且**「仍未找到」才繼續。若用 or，沒有雙數時 i 會變成負數繼續讀取；找到後也不會停止，結果會被前面的雙數覆蓋。",
+    "o": [
+     "`or`",
+     "`not`",
+     "`in`",
+     "`and`"
+    ]
+   },
+   "en": {
+    "s": "The program below searches list L **from the end backwards** to find the index of the last even number. Which logical operator goes in the blank?\n\n```text\ni = len(L) - 1\npos = -1\nwhile i >= 0 ____ pos == -1:\n    if L[i] % 2 == 0:\n        pos = i\n    i -= 1\n```",
+    "x": "Continue only while the start of the list has not been passed **and** nothing has been found. With or, a list with no even number keeps going with negative i, and the search would not stop after a match, so an earlier even number would overwrite it.",
+    "o": [
+     "`or`",
+     "`not`",
+     "`in`",
+     "`and`"
+    ]
+   },
+   "a": 3
+  },
+  {
+   "id": "x-d4-search-result",
+   "t": "D",
+   "d": 2,
+   "k": "f",
+   "tags": [
+    "Python",
+    "搜尋",
+    "追蹤"
+   ],
+   "zh": {
+    "s": "承上題（空格已填 `and`），若 `L = [7, 12, 5, 20, 9]`，程式結束後 pos 的值是多少？",
+    "x": "由尾部開始：L[4] = 9 是單數，L[3] = 20 是雙數，pos = 3；找到後迴圈停止，所以 12 不會覆蓋它。"
+   },
+   "en": {
+    "s": "Following on (the blank is `and`), if `L = [7, 12, 5, 20, 9]`, what is pos when the program finishes?",
+    "x": "Starting from the end: L[4] = 9 is odd and L[3] = 20 is even, so pos = 3; the loop then stops, so 12 never overwrites it."
+   },
+   "a": [
+    "3"
+   ]
+  }
+ ]
+}

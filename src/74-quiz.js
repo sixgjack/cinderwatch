@@ -126,6 +126,8 @@ const QZ = (() => {
       return p.trim() ? p.trim().split(/\n{2,}/).map(par => '<p>' + inline(par) + '</p>').join('') : '';
     }).join('');
   }
+  // A question's diagram (inline SVG drawn for the game), in the current language when it has two.
+  function figHTML(q) { const fg = (q[S.lang] && q[S.lang].fig) || q.fig || (q.zh && q.zh.fig) || (q.en && q.en.fig); return fg ? '<div class="qz-fig" data-act="fig" aria-hidden="true">' + fg + '<i></i></div>' : ''; }
   const norm = v => String(v).normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/[，、]/g, ',').replace(/^\$/, '');
   const text = (q, f) => (q[S.lang] && q[S.lang][f]) || q.zh[f];
   const anyOf = a => a[Math.floor(Math.random() * a.length)];
@@ -196,7 +198,7 @@ const QZ = (() => {
     for (let i = ids.length - 1; i >= 0 && list.length < max; i--) { const q = BY.get(ids[i]); if (q && !seen.has(q.id)) { seen.add(q.id); list.push(q); } }
     if (!list.length) return '';
     return '<details class="qz-review"' + (list.length <= 3 ? ' open' : '') + '><summary>' + L('重溫答錯的題目', 'Review the questions you missed') + ' (' + list.length + ')</summary>' +
-      list.map(q => '<div class="qz-rev">' + md(text(q, 's')) + '<p class="qz-ans">' + L('答案：', 'Answer: ') + answerHTML(q) + '</p>' + md(text(q, 'x')) + '</div>').join('') + '</details>';
+      list.map(q => '<div class="qz-rev">' + md(text(q, 's')) + figHTML(q) + '<p class="qz-ans">' + L('答案：', 'Answer: ') + answerHTML(q) + '</p>' + md(text(q, 'x')) + '</div>').join('') + '</details>';
   }
   function answerHTML(q) { return q.k === 'm' ? (q.yn ? '' : '<b>' + 'ABCDEFG'[q.a] + '.</b> ') + inline(text(q, 'o')[q.a]) : '<code>' + esc(q.a[0]) + '</code>'; }
   function langSwitch() {
@@ -221,6 +223,7 @@ const QZ = (() => {
       const c = Q.cur, q = c.q, top = TOPICS.find(t => t[0] === q.t) || ['', q.t, '', q.t, ''];
       h += '<div class="qz-head"><span class="qz-act">' + esc(L(c.spec.zh, c.spec.en)) + '</span><span class="qz-chip">' + esc(L(top[1], top[3])) + '</span><span class="qz-chip d' + q.d + '">' + DIFF[q.d][S.lang === 'en' ? 1 : 0] + '</span>' + (r.streak > 1 ? '<span class="qz-chip streak">' + L('連對 ', 'Streak ') + r.streak + '</span>' : '') + '</div>';
       h += '<div class="qz-stem" id="qz-title">' + md(text(q, 's')) + '</div>';
+      h += figHTML(q);
       if (!c.done) {
         if (q.k === 'm') h += '<div class="qz-opts' + (q.yn ? ' yn' : '') + '">' + text(q, 'o').map((o, i) => '<button type="button" class="qz-opt' + (q.yn ? (i ? ' no' : ' yes') : '') + '" data-act="opt" data-i="' + i + '"' + (i === 0 ? ' autofocus' : '') + '><b>' + (q.yn ? i + 1 : 'ABCDEFG'[i]) + '</b><span>' + inline(o) + '</span></button>').join('') + '</div>';
         else h += '<form class="qz-fill" data-act="fill"><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' + L('答案', 'Answer') + '" placeholder="' + L('輸入答案', 'Type your answer') + '" autofocus><button type="submit" class="qz-go">' + L('提交', 'Submit') + '</button></form>';
@@ -263,6 +266,7 @@ const QZ = (() => {
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM' || el.disabled) return;
     const a = el.dataset.act; audioUnlock();
     const lob = Q.view === 'lobby', box = lob ? Q.lroot : Q.card;
+    if (a === 'fig') { el.classList.toggle('big'); return; }
     if (a === 'lang') { S.lang = el.dataset.lang; save(); if (lob) renderLobby(); else render(); const b = box.querySelector('[data-lang="' + S.lang + '"]'); if (b) b.focus({ preventScroll: true }); }
     else if (a === 'play') startGame('normal');
     else if (a === 'review') startGame('review');

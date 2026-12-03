@@ -3010,7 +3010,7 @@
    ],
    "zh": {
     "s": "CSS 選擇器 `#menu` 會選取：",
-    "x": "# 選取 id，而同一頁面內每個 id 應該只出現一次。",
+    "x": "`#` 選取 id，而同一頁面內每個 id 應該只出現一次。",
     "o": [
      "`class=\"menu\"` 的元素",
      "`id=\"menu\"` 的元素",
@@ -3020,7 +3020,7 @@
    },
    "en": {
     "s": "The CSS selector `#menu` selects:",
-    "x": "# picks an id, and each id should appear only once on a page.",
+    "x": "`#` picks an id, and each id should appear only once on a page.",
     "o": [
      "elements with `class=\"menu\"`",
      "the element with `id=\"menu\"`",

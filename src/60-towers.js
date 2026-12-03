@@ -529,7 +529,7 @@ class Tower {
       // Ice shards thrown outward and a low frost mist, so the pulse reads at a glance.
       for (let i = 0, n = fxN(16); i < n; i++) { const a = i / n * TAU + rnd() * .2; fxPart(this.x + Math.cos(a) * .6, this.y + rr(.3, .9), this.z + Math.sin(a) * .6, Math.cos(a) * rr(6, 12), rr(1, 3.2), Math.sin(a) * rr(6, 12), rr(.5, .9), rr(.05, .09), .85, 1.6, 2.7, { drag: .3, grav: 6, streak: 1 }); }
       fxRing(this.x, this.y + .1, this.z, r * .7, [1.1, 1.8, 2.6], .9, .5);
-      for (let i = 0; i < 6; i++) { const a = rnd() * TAU, q = rr(.3, r * .8); fxSmoke(this.x + Math.cos(a) * q, this.y + .3, this.z + Math.sin(a) * q, rr(-.2, .2), rr(1.2, 2.4), rr(-.2, .2), rr(2, 3.4), rr(1.2, 2), .75, .9, 1.25, .22, { drag: .5, rise: .1 }); }
+      for (let i = 0; i < 6; i++) { const a = rnd() * TAU, q = rr(.3, r * .8); fxSmoke(this.x + Math.cos(a) * q, this.y + .3, this.z + Math.sin(a) * q, rr(-.5, .5), rr(.2, .5), rr(-.5, .5), rr(1.2, 2), rr(.8, 1.3), 1.4, .75, .9, 1.25, .2, { drag: .5, rise: .1 }); }
       lightFlash(cp.x, cp.y, cp.z, 0xa0d8ff, 260, .25, 12); sfx('charge', this.x, this.z, .7, .8);
     }
   }
