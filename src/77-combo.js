@@ -33,7 +33,7 @@ function rxShow(m, k) {
 }
 // Called from modHit for direct tower hits. Returns the damage multiplier.
 function react(m, dmg, kind, tower) {
-  if (RX.busy || !tower || kind === 'burn' || kind === 'poison') return 1;
+  if (RX.busy || !tower || kind === 'burn' || kind === 'poison') return soakMul(m, tower);
   const e = ELEM[tower.kind]; if (!e) return 1;
   let mul = 1, k = null;
   if (!(m.rxAt > G.t - .7)) {
@@ -50,7 +50,7 @@ function react(m, dmg, kind, tower) {
     m.rxAt = G.t; RX.busy = true; rxShow(m, k);
     const by = tower.alive ? tower : null, top = [m.x, m.y + m.hitH, m.z];
     try {
-      if (k === 'conduct') { mul = 1.5; for (const o of near(m, 3.2, 3)) { fxBolt(top, [o.x, o.y + o.hitH, o.z], .22, [.6, 1.1, 2.6], .07); hitMonster(o, dmg * .6, 'bolt', 0, 0, by); } sfx('zap', m.x, m.z, .5, rnd()); }
+      if (k === 'conduct') { mul = 1.5; for (const o of isSoaked(m) ? near(m, SOAK.chainR, SOAK.chainN) : near(m, 3.2, 3)) { fxBolt(top, [o.x, o.y + o.hitH, o.z], .22, [.6, 1.1, 2.6], .07); hitMonster(o, dmg * .6, 'bolt', 0, 0, by); } sfx('zap', m.x, m.z, .5, rnd()); }
       else if (k === 'superc') { mul = 1.3; m.sunT = 4; m.sunF = Math.max(m.sunF || 0, .25); }
       else if (k === 'melt') { mul = 2; m.frostT = 0; m.slowT = Math.min(m.slowT, .2); m.wetU = G.t + 4; fxSmoke(m.x, m.y + m.hitH, m.z, 0, 1.4, 0, 1.2, .5, 1.6, 1, 1, 1, .35, { drag: .6, rise: .3 }); sfx('ignite', m.x, m.z, .5, .3); }
       else if (k === 'toxic') { const p = Math.max(dmg, (m.poisonD || 0) * (m.poisonN || 1) * 4); m.poisonT = 0; m.poisonN = 0; fxTimed(4, m.x, m.y + .08, m.z, 4.4, 4.4, 1, 2.4, .4, .7, .5, { ground: true }); for (const o of near(m, 2.3, 8).concat([m])) hitMonster(o, p, 'blast', o.x - m.x, o.z - m.z, by); sfx('squelch', m.x, m.z, .7, .4); }
@@ -61,8 +61,20 @@ function react(m, dmg, kind, tower) {
     } finally { RX.busy = false; }
   }
   if (e === 'shock' || e === 'fire' || e === 'ice' || e === 'light') { m.mk = e; m.mkAt = G.t; }
-  return mul;
+  return mul * soakMul(m, tower);
 }
+// Soaked monsters (Environs, 89n-environs.js: flood water or slush sets m.soakU). Shock does x1.6 and its
+// conduct chain reaches 5 monsters within 5; fire (burning too) does half; ice towers' slows and freezes
+// last twice as long. Weather rain only makes a monster wet (conduct), not soaked.
+const SOAK = { shock: 1.6, fire: .5, ice: 2, chainR: 5, chainN: 5 };
+const isSoaked = m => m.soakU > G.t && !m.fly;
+function soakMul(m, tower) {
+  if (!tower || !isSoaked(m)) return 1;
+  const e = ELEM[tower.kind];
+  if (e === 'ice' && m.slowT > 0 && m.elite !== 'warded') m.frostT = Math.max(m.frostT || 0, m.slowT);
+  return e === 'shock' ? SOAK.shock : e === 'fire' ? SOAK.fire : 1;
+}
+{ const slow0 = slowMonster; slowMonster = function (m, f, t) { return slow0(m, f, isSoaked(m) ? t * SOAK.ice : t); }; }
 
 // Ultimates: a level-6 tower gets one strong skill on a 50-second cooldown. In learning mode it needs a
 // right answer first. The upgrade button becomes the ultimate button; U fires it.

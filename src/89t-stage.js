@@ -98,8 +98,9 @@ function stageOpen(mode) {
   }
   if (mode === 'forge') {
     const g = buildForge(); g.visible = true;
-    // Forge light: a warm lamp-like key from the front left over a dim blue night, little mist.
-    const L = lookOf(BIOMES.find(b => b.key === 'ashen')); L.mc = [1.0, .8, .58]; L.mi[0] = 1.9; L.hi[0] *= 1.5; L.fi[0] = .5; L.grade[1] *= 1.12; L.mist[3] *= .25;
+    // Forge light: a warm lamp-like key from the front left over a blue dusk, almost no mist, so the tower
+    // on the plinth reads clearly through the workshop page's open window.
+    const L = lookOf(BIOMES.find(b => b.key === 'ashen')); L.mc = [1.0, .84, .62]; L.mi[0] = 2.7; L.hs = [.5, .58, .8]; L.hg = [.22, .18, .14]; L.hi[0] *= 2.4; L.fc = [.55, .62, .9]; L.fi[0] = .8; L.grade[1] *= 1.16; L.mist[3] *= .1;
     STAGE.look = L; STAGE.sun = [-26, 38, 40];
     for (const [x, y, z] of FORGE.fires) { const p = stageW(g, x, y, z); STAGE.flames.push(addFlame({ x: p.x, y: p.y, z: p.z, size: .42, layers: 2, glow: .55, embers: .6, r: 1, g: .5, b: .16 })); }
     const hp = stageW(g, 0, .95, -3.8); STAGE.flames.push(addFlame({ x: hp.x, y: hp.y, z: hp.z, size: .5, layers: 2, glow: .6, embers: .8, r: 1, g: .46, b: .14 }));
@@ -126,6 +127,21 @@ function stageAim(x, y, z, zoom, side) {
   CAM.mx = x + cr[0] * off; CAM.mz = z + cr[1] * off;
 }
 
+// The forge camera frames the tower and its plinth inside the workshop page's open window (STAGE.hole,
+// the .wk-hole element), so the rack, the plaque and the work orders never cover it.
+function forgeAim(top) {
+  const W = innerWidth, H = innerHeight, h = STAGE.hole; let r = h && h.isConnected ? h.getBoundingClientRect() : null;
+  if (!r || r.width < 60 || r.height < 60) r = { left: W * .25, top: H * .2, width: W * .5, height: H * .6 };
+  const e = CAM.elev, sy = Math.sin(CAM.yaw), cy = Math.cos(CAM.yaw), cr = [cy, 0, -sy], cu = [-Math.sin(e) * sy, Math.cos(e), -Math.sin(e) * cy];
+  // On screen the tower (plinth included) is about this tall and wide, in world units.
+  const tall = (top * 1.25 + .7) * Math.cos(e) + 2.2 * Math.sin(e), wide = 4.4;
+  const vh = Math.max(tall * H / r.height, wide * H / r.width) * 1.04, zoom = (CAM.base || 30) / vh, vw = vh * W / H;
+  const ox = (r.left + r.width / 2) / W - .5, oy = (r.top + r.height / 2) / H - .5;
+  const p = stageW(FORGE.g, 0, (.52 + top) / 2 - .15, 0), lift = oy * vh - (-R.shiftY + (R.hudTop || 0) / R.dh * vh * .5);
+  CAM.man = true; CAM.za = null; CAM.mzoom = zoom;
+  CAM.mx = p.x - cr[0] * ox * vw + cu[0] * lift; CAM.y = p.y + cu[1] * lift; CAM.mz = p.z - cr[2] * ox * vw + cu[2] * lift;
+}
+
 // ---- Every frame (from step in 90-main.js) ----
 function stageTick(dt) {
   const m = STAGE.mode; if (!m) return; STAGE.t += dt;
@@ -133,7 +149,7 @@ function stageTick(dt) {
   if (m === 'keep' && G.B) { const b = G.B.beacon; stageAim(b.x, b.y + .6, b.z, 1.55, side); return; }
   stageSun();
   if (m === 'forge') {
-    const t0 = STAGE.disp, top = t0 ? Math.min(4.5, towerTop(t0)) : 2.5, p = stageW(FORGE.g, 0, .5 + top * .45, 0); stageAim(p.x, p.y, p.z, 2.5, side);
+    const t0 = STAGE.disp; forgeAim(t0 ? Math.min(9, towerTop(t0)) : 2.5);
     const t = STAGE.disp; if (t) { LT.emitters[DISP_IDX] = t.em; if (t.state !== 'active' || !UNSAFE_UPD.has(t.kind)) t.update(dt); else { t.appear = 1; updateTierFX(t, dt); t.em.on = 1; } t.group.rotation.y = t.yaw + Math.sin(STAGE.t * .4) * .35; t.em.I = Math.min(t.em.I, 3.2); t.em.range = 9; const stars = META.D.stars[t.kind] || 0; for (let i = 0; i < stars; i++) { const a = STAGE.t * 1.2 + i / stars * TAU, top = towerTop(t); FX.add.push(t.x + Math.cos(a) * 1.7, t.y + top * .55 + Math.sin(STAGE.t * 2 + i) * .2, t.z + Math.sin(a) * 1.7, .3, .3, 0, 0, 2.8, 2.3, .6, 1, 0, 0, 0, 0); } }
     return;
   }

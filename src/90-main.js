@@ -4,7 +4,7 @@ const _cr = new THREE.Vector3(), _cu = new THREE.Vector3(), _cd = new THREE.Vect
 function applyCamera() {
   const cam = R.cam, e = CAM.elev, sy = Math.sin(CAM.yaw), cy = Math.cos(CAM.yaw);
   _cd.set(Math.cos(e) * sy, Math.sin(e), Math.cos(e) * cy); _cr.set(cy, 0, -sy); _cu.set(-Math.sin(e) * sy, Math.cos(e), -Math.sin(e) * cy);
-  const aspect = R.dw / R.dh, base = Math.max(R.viewH, lerp(R.fitTall, R.fitW, smooth(.62, 1.15, aspect)) / aspect), vh = base / CAM.zoom;
+  const aspect = R.dw / R.dh, base0 = Math.max(R.viewH, lerp(R.fitTall, R.fitW, smooth(.62, 1.15, aspect)) / aspect), base = base0 * camFit(base0, aspect), vh = base / CAM.zoom;
   CAM.base = base; CAM.aspect = aspect;
   R.px = vh / R.ih; R.viewW = vh * aspect; R.dofScale = base / R.viewH / CAM.zoom;
   _ct.set(CAM.x, CAM.y, CAM.z).addScaledVector(_cr, FX.shakeX).addScaledVector(_cu, FX.shakeY - R.shiftY + (R.hudTop || 0) / R.dh * vh * .5);
@@ -18,8 +18,18 @@ function applyCamera() {
   R.focusZ = CAM.dist;
   R.dofD = (BH - _ct.x) * _cd.x - _ct.y * _cd.y + (BH - _ct.z) * _cd.z;
 }
+// Two-land boards are bigger: at zoom 1 the camera widens its view (CAM.K) until both lands fit the screen,
+// and centres on them (camC: the ground point under the middle of the lands' screen box).
+function camFit(base0, aspect) {
+  const B = G.B, e = B && B.ext; if (!e) { CAM.K = 1; CAM.c0 = null; return 1; }
+  const m = 2.5, K = Math.max(1, (e.u1 - e.u0 + m) / (base0 * aspect), (e.v1 - e.v0 + m + (R.hudTop || 0) / R.dh * base0) / base0);
+  const yaw = CAM.yaw, el = CAM.elev, sy = Math.sin(yaw), cy = Math.cos(yaw), uc = (e.u0 + e.u1) / 2, b = ((e.v0 + e.v1) / 2 - Math.cos(el) * .4) / -Math.sin(el);
+  CAM.K = K; CAM.c0 = [cy * uc + sy * b, -sy * uc + cy * b]; return K;
+}
+function camK() { return CAM.K || 1; }
+function camC() { return CAM.c0 || [0, 0]; }
 function updateCamera(dt) {
-  const B = G.B; let wx = 0, wz = 0, ws = 7, boss = false;
+  const B = G.B, K = camK(), c0 = camC(); let wx = c0[0] * 7, wz = c0[1] * 7, ws = 7, boss = false;
   if (G.phase === 'play' || G.phase === 'defeat') {
     for (const m of G.mons) {
       if (m.dead || (!m.vis && !m.fly)) continue;
@@ -28,9 +38,10 @@ function updateCamera(dt) {
     }
     for (const t of G.towers) if (t.recent > 5) { const w = Math.min(4, t.recent / 20); wx += t.x * w; wz += t.z * w; ws += w; }
   }
-  let tx = wx / ws, tz = wz / ws; const l = Math.hypot(tx, tz), lim = lerp(10.5, 6.5, smooth(.62, 1.15, CAM.aspect)); if (l > lim) { tx *= lim / l; tz *= lim / l; }
+  let tx = wx / ws - c0[0], tz = wz / ws - c0[1]; const l = Math.hypot(tx, tz), lim = B && B.ext ? 0 : lerp(10.5, 6.5, smooth(.62, 1.15, CAM.aspect)); if (l > lim) { tx *= lim / l; tz *= lim / l; }
+  tx += c0[0]; tz += c0[1];
   const away = G.phase === 'clear' || G.phase === 'crumble' || G.phase === 'rise';
-  if (away) { tx = 0; tz = 0; }
+  if (away) { tx = c0[0]; tz = c0[1]; }
   CAM.fx = damp(CAM.fx, tx, .9, dt); CAM.fz = damp(CAM.fz, tz, .9, dt);
   CAM.sx = damp(CAM.sx, CAM.fx, .8, dt); CAM.sz = damp(CAM.sz, CAM.fz, .8, dt);
   if (away) { CAM.man = false; CAM.za = null; }
@@ -46,17 +57,18 @@ function updateCamera(dt) {
 }
 
 function camGrab() { if (!CAM.man) { CAM.man = true; CAM.mx = CAM.x; CAM.mz = CAM.z; CAM.mzoom = CAM.zoom; } }
-function camZoomMin() { return Math.min(1, CAM.base * CAM.aspect / 56, CAM.base / 46); }
+function camZoomMin() { const K = camK(); return Math.min(1, CAM.base * CAM.aspect / (56 * K), CAM.base / (46 * K)); }
+const camClampX = v => clamp(v, -BH + 1, BH - 1), camClampZ = v => clamp(v, -BH + 1, BH - 1);
 function camPan(dx, dy) {
   if (G.phase === 'crumble' || G.phase === 'rise' || G.phase === 'clear') return;
   camGrab(); const upp = CAM.base * CAM.aspect / CAM.mzoom / R.dw, se = Math.sin(CAM.elev), sy = Math.sin(CAM.yaw), cy = Math.cos(CAM.yaw), du = dx * upp, dv = -dy * upp;
-  CAM.mx = clamp(CAM.mx - cy * du + sy * dv / se, -17, 17); CAM.mz = clamp(CAM.mz + sy * du + cy * dv / se, -17, 17);
+  CAM.mx = camClampX(CAM.mx - cy * du + sy * dv / se); CAM.mz = camClampZ(CAM.mz + sy * du + cy * dv / se);
 }
 function camZoomAt(f, px, py) {
   if (G.phase === 'crumble' || G.phase === 'rise' || G.phase === 'clear') return;
   camGrab(); const z0 = CAM.mzoom, z1 = clamp(z0 * f, camZoomMin(), 3), k = 1 - z0 / z1, upp = CAM.base * CAM.aspect / z0 / R.dw;
   const a = (px - R.dw / 2) * upp * k, b = -(py - R.dh / 2) * upp * k / Math.sin(CAM.elev), sy = Math.sin(CAM.yaw), cy = Math.cos(CAM.yaw);
-  CAM.mx = clamp(CAM.mx + cy * a - sy * b, -17, 17); CAM.mz = clamp(CAM.mz - sy * a - cy * b, -17, 17); CAM.mzoom = z1;
+  CAM.mx = camClampX(CAM.mx + cy * a - sy * b); CAM.mz = camClampZ(CAM.mz - sy * a - cy * b); CAM.mzoom = z1;
 }
 function camReset() { CAM.man = false; CAM.za = null; }
 function camZoomTo(z, px, py, rate) { CAM.za = { to: clamp(z, camZoomMin(), 3), px: px === undefined ? R.dw / 2 : px, py: py === undefined ? R.dh / 2 : py, rate }; }
@@ -110,6 +122,7 @@ function step(rdt) {
   }
   updateDebris(dt, FX.groundAt, d => { UI.coinFrom(d.p.x, d.p.y, d.p.z, d.value || 0); fxTimed(5, d.p.x, d.p.y, d.p.z, .5, .5, 2.4, 1.8, .6, .8, .12); });
   updatePhase(dt);
+  if (OPENDAY.on) OPENDAY.tick(dt); // Open Day: wave pacing, prompts and the result card (89w-openday.js)
   updateCamera(dt);
   updateLights(dt, G.t, CAM.x, CAM.z);
   _torch.length = 0;

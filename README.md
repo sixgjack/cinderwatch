@@ -29,12 +29,40 @@ This fork turns Cinderwatch into a revision game for HKDSE ICT. The page opens o
 
 URL options: `#demo=1` for the original self-playing game, `#lang=en`, and `#topics=D,EC` to preset topics (`A`-`E` compulsory, `EA` `EB` `EC` electives), which is handy for a link handed out to a class.
 
+**Question packs.** Before each run (normal, review or endless) students pick a question pack in a game-style picker; one tap on the last-used pack goes straight in. HKDSE ICT is built in (embedded in `index.html`); other subjects are JSON files in `data/packs/`, which teachers can make from an Excel / Google Sheets CSV with `tools/pack_from_csv.py` and check with `tools/check_questions.py`. `tools/build.py` writes them to `packs/<id>.json` next to `index.html`, and the game fetches a pack only when it is chosen, so **deploy `index.html` together with the `packs/` folder**. Progress, missed questions and the review run are kept per pack; tower unlocks, warden level and the leaderboard are shared. `#pack=<id>&topics=T1,T2` preselects a pack for a lesson link. A 20-question sample pack (`s1-computing-sample`) shows the format. Guide (中文 / English): [docs/QUESTION-PACKS.md](docs/QUESTION-PACKS.md).
+
 **Questions.** `data/questions.json` holds 275 original HKDSE ICT-style questions (multiple choice and short answer, Chinese and English, with explanations), covering Compulsory A-E and Electives A-C. They come from the 學誌 · 編程書院 practice bank and were written for this, not copied from past papers. Pseudocode is shown in DSE style in each language. To refresh them:
 
 ```sh
 node --experimental-strip-types tools/import_questions.mjs /path/to/codelab
 python3 tools/build.py
 ```
+
+## Open Day mode (開放日模式)
+
+A five-minute version for a school open day booth, for primary pupils (about P3–P6) and their
+parents: open **https://tower.sixgjack.com/#openday=1** on booth PCs, tablets or phones (QR code).
+
+- Start screen with one big 開始 button, three picture steps and a 中文 / English switch; no lobby,
+  names, logins, gifts or level-ups.
+- One fixed map, five short waves ending with a small boss, four towers (archer, bombard, frost,
+  guard), generous gold. Building and upgrading each ask one question; a wrong answer shows the right
+  one and offers another question. Speed, selling, materials, artifacts, quests, weather, omens and
+  the other advanced parts are hidden.
+- A pixel result card (stars, questions right, monsters defeated, castle safe or not, a rank and
+  today's best on this browser), then back to the start screen after 30 s; 60 s with no input during
+  a game also returns there.
+- Kiosk-safe: the mode never writes the normal saves (it keeps only `cinderwatch.openday.v1`, today's
+  best score).
+
+To change it:
+- **Title text** under the game name: `OPENDAY_TITLE` at the top of `src/89w-openday.js`
+  (default 開放日 / Open Day). **Map**: `OPENDAY_MAP` (biome key and seed) just below it; an unknown
+  key falls back to `OPENDAY_MAP_FALLBACK`.
+- **Questions**: edit `tools/openday_questions.py`, then run it to write `data/openday-questions.json`,
+  check with `python3 tools/check_questions.py data/openday-questions.json` (and `--preview ... OUTDIR`
+  for the pictures), and rebuild. These questions are embedded on their own (`QBANK_OPEN`) and never
+  appear in a normal run; the HKDSE bank never appears in Open Day mode.
 
 ## Land curriculum: one mechanic a floor
 
@@ -64,6 +92,23 @@ Dev mode (`DEV.on`) still shows every feature everywhere.
 two land masses with their own ground palette, joined by a single bridge the road crosses once.
 The halves carry no elemental bonus — the split is a layout, not another rule.
 
+## Storybook gardens (daylight lands)
+
+Two bright lands in a flat, saturated storybook-garden style (`src/78g-gardens.js`): round puffy
+trees, ball bushes, flower beds, pale paths with a cream kerb and striped steps, and a warm sun
+instead of the moon.
+
+- **Maple Court 楓林庭園** (`maple`) — autumn reds, oranges and yellows, a green-roofed pavilion and
+  a gazebo. Floor 2: a friendly, plain floor right after the tutorial. Effect: +12% gold.
+- **Blossom Vale 櫻花茶庭** (`blossom`) — pinks and whites, a tea house, stone lanterns and an arched
+  bridge over each pond. Floor 9 (rune pads), a bright breather just before Gloomwood.
+
+Their hazards are friendly (a tower gets double attack speed for 10 s) and they never turn to
+night. The generic board props (ruins, graves, bones, gibbets) are swapped for garden pieces only
+while a garden board is dressed. The full order is now: Ashen Pass, Maple Court, Thornwild,
+Winter's Edge, Mirefen, Oasis Verge, Duskmesa, Frostfall, Blossom Vale, Gloomwood, Stormcrag,
+Hollow Deep, Frostfire Rift, Glimmerdeep, Emberscar (15 floors).
+
 ## Boons, omens, elites and three more lands
 
 These come from earlier tower defense design notes (3-pick-1 buffs, land effects, status effects, special enemies), rebuilt for Cinderwatch.
@@ -74,6 +119,15 @@ These come from earlier tower defense design notes (3-pick-1 buffs, land effects
 - **Elite monsters.** From wave 4, a growing share of monsters are Shielded, Swift, Regenerating, Warded (can't be slowed or set alight) or Vengeful (stuns nearby towers as it dies). Elites have a coloured aura and a coloured frame on their health bar, and pay double gold.
 - **Bosses that hit towers.** The Brood Queen webs and the Buried King curses nearby towers so they reload slower. New bosses: the Prism Warden puts crystal shields on monsters around it, the Storm Herald calls lightning down on towers, and the Thornmother's vines slow towers while she heals.
 - **Three new lands:** **Glimmerdeep** (violet crystal caverns), **Stormcrag** (rain and lightning that sometimes strikes monsters on the road) and **Thornwild** (overgrown ruins, mushrooms and fireflies), for eight lands in all. `#biome=crystal`, `#biome=storm` or `#biome=verdant` starts in one.
+
+## Deeper tricks: two elite traits, the Crystal Husk, four boons and three monsters
+
+Ideas taken from the owner's older tower defense game and rebuilt under new names. Nothing here appears on floors 1-3.
+
+- **Elite traits (floor 4+, ground monsters).** **閃現 Blinking**: a violet rune lights the road ahead for one second, then the elite jumps 15-25% of the road onto it (twice at most, never into the last stretch). **分裂 Splitting**: on death it splits into two smaller copies with a third of its health each; the copies are not elites and pay a quarter of the bounty.
+- **晶殼形態 Crystal Husk (floor 4+).** At half health a boss grows crystal shards worth 25% of its health, shown as a cyan bar over its health bar. Damage breaks the husk first. A right answer on the weak point (`B`) shatters it at once; a wrong answer leaves it.
+- **Four boons** in the draft: **分矢 Twin Fletch** (archers and repeaters may loose a second, cyan-trailed arrow at 60% damage), **透甲矢 Through-Shot** (arrows fly on to 1-3 more monsters at 70%, red-gold trail), **引雷 Static Charge** (tower hits may arc lightning to a nearby monster at 50%), **石膚 Stoneskin** (each wave every tower gets a stone shield of 10-40% of its health, shown as a ring and orbiting stones).
+- **Three monsters:** **逃竄地精 Skulker** (floor 4+: badly hurt, it runs back up the road to heal under a gold ring; kill it while it flees for a bag of gold), **衝角野豬 Tuskcharger** (floor 5+: charges at speed the first time a tower can reach it, then tires), **裂隙狐 Riftfox** (floor 6+: a shimmer opens a few steps ahead and it blinks there). Each has a codex entry and a first-sighting card.
 
 ## Six levels, tower health and five more towers
 
@@ -145,6 +199,17 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 - **Gold thief**: from wave 2, now and then a golden rat dashes down the road. Catch it for a pile of gold; if it escapes it steals some gold (never a life).
 - **Tutorial**: in learning mode, an arrow points once at each control as it becomes useful: a pad, the quick bar, the wave call, upgrading, the boss weak point and an ultimate. Resetting progress replays it.
 
+## The lobby (大廳)
+
+The lobby (`renderLobby` in `src/74-quiz.js`, `.lb-*` rules in `src/shell.html`) is a thin pixel overlay on the live battlefield: the AI battle keeps playing and about 89% of a 1280×720 screen stays clear.
+
+- **Player chip** (top left): warden level, name, rank title, warden XP bar and the currencies (祈願符, 烽火精華, 精鐵, 魔晶, 首領之核). Clicking it opens the 守城者 drawer (rank, stats, next tower, name, achievements, level rewards).
+- **開始守城** (bottom centre): starts a run; under it the start floor ("第 1 層 / 13 · 地名") and a 13-segment strip of the dungeon route (reached floors dark, deepest marked).
+- **Dock**: 祈願 (draw page), 工坊 (workshop page), 烽火 (beacon page), 任務 (drawer: today's quests with claim buttons, the bonus, login streak, the next goal, a link to the goals page), 更多 (drawer: 無盡試煉, 錯題特訓, 地城征途 floor picker, 圖鑑, 排行榜, 塔與出戰, 課題, 成就, 玩法, 設定, 看 AI 示範, 登記名字, and 地圖一覽 in dev mode). A drawer opened from 更多 has a back button.
+- **Badges** (`lobbyBadges`): charms on 祈願, "!" on 工坊 when a perk is affordable, "!" on 烽火 when a skill or element is affordable, and the number of claimable quests on 任務.
+- **Keys**: Enter starts (unless a button has focus), ←/→ move along the dock (or step floors in the route drawer), ↑/↓ move inside a drawer, Esc closes it. Clicking the open scene also closes a drawer. On a phone (≤ 760 px) the start button is full width with the five icons in a row under it.
+- Dock icons `wish`, `hammer`, `scroll` and `gear` are in `src/70-pixelfont.js`.
+
 ## Game-style pages, the draw ceremony, battle visibility and the warden level
 
 - **Pages in the game's own look** (`src/89q-pages.js`): the lobby's 9-slice pixel frames, pixel-font headings, pixel icons, and a real 3D scene on the left (`src/89t-stage.js`): the mountain shrine for the draw, a forge island with the real tower model for the workshop (it is rebuilt with its upgrade animation and evolves one look every 3 upgrade levels), and the camera on the castle of the live battlefield for the beacon page.
@@ -161,6 +226,7 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 
 - **Lasting progress** (`src/89p-meta.js`, localStorage `cinderwatch.meta.v1`): materials are kept between runs, so players farm them on any floor.
 - **工坊 Workshop**: three upgrades per tower kind (power, reach and one of its own, e.g. the guard post's forged blades: footmen +8% health and damage a level), paid with materials. Tower stars from duplicate draws add +3% damage each.
+- **Workshop page, "forge bench with work orders"** (`shopHTML` in `src/89q-pages.js`, `.wk-*` in `src/shell.html`): a stone top bar with the currencies; a wooden 兵器架 rack of every tower that can be owned (pips show its look level; towers not owned are dark with a lock and, when picked, say they come from 山神祈願 with a button there); the real 3D tower on the forge plinth in the open middle (`forgeAim` in `src/89t-stage.js` frames it inside the page's `.wk-hole`, so nothing covers it on any screen); a hanging wooden plaque with name and stars; 造型之路, the six looks (one every 3 upgrade levels); and three parchment 工單, one per upgrade: level pips, current → next value (computed from the same numbers the battle uses), the materials needed against what is owned, and either a 鍛造 hammer button (with a READY tab) or a "素材不足" plate and a 去刷 line naming where the missing material drops. All text is pixel text; the frames are 9-slice pixel SVGs (`--wood`, `--parch`, `--stone`, `--slot` on `.gp-workshop`). On a phone the rack scrolls sideways, the tower sits in the middle and the orders stack below.
 - **山神祈願 Lucky draw** (`src/89q-pages.js`, `src/89s-shrine.js`): the mountain god's shrine, a 3D island in the game's own style. The god is the mountain itself: a mossy stone giant with a carved face, tusks, glowing eyes, a hinged jaw and two hands cupped round an offering bowl, with waterfalls off its shoulders, a shrine gate with a straw rope, stone lanterns with real flames, and pines. The stage brings its own sun (with shadows) and bare ground, so it looks the same whichever land the battle is on. Tap the god to draw: pixel-font cards reveal a tower, star, artifact, materials or embers (SR or better within 10 draws, shown on a pity bar). Six towers to start; the rest are drawn. Charms come from bosses, every 20 right answers, achievements, quests, level-ups and a daily gift (more for a streak).
 - **Artifacts**: the castle equips up to three (e.g. +3 lives, +6% attack speed, +12% fire damage, a shield that blocks the first leak each wave); they last the whole battle.
 - **烽火育成 page**: the beacon's element (fire burns, ice slows, thunder chains, light pierces a line with +50% against bosses), its skills and the artifact slots, with an animated beacon.
@@ -184,12 +250,33 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
   - **Bridge gate (閘門)**: on two-land maps, drop the gate to hold monsters at the bridge for 8 s (45 s cooldown).
   - Each machine shows a small button over it on the map; the AI commander uses them in demo mode.
 
+## Environs: hazards that take sides, floods on the road and three map events
+
+`src/89n-environs.js` (with the soaked-monster rules in `src/77-combo.js`).
+
+- **Fair hazards**: a land's hazard still comes on its own timer, but now it picks a side. Floors 1-2: it always lands on the road and hurts monsters (`落石砸中 3 隻怪物`), never a tower. From floor 3 it alternates, balanced over the floor: a **green ring** means monsters are in danger, a **red ring** a tower. A red warning lasts 2.5 s longer and puts a **加固 / Brace** button (one question) over the tower; a braced tower shrugs the hazard off. Floors 3-6 never destroy: a hit tower is pinned for 5 s and repairs itself. Floor 7+ keeps the old strength for unbraced towers.
+- **Flood on the road** (pump lands: Mirefen, Stormcrag): the flood also covers 8 units of road. Soaked monsters (blue droplet) move 30% faster and take half fire damage, but shock does x1.6 and its conduct chain reaches 5 monsters within 5, and slows and freezes last twice as long. Run the pump, or keep the flood and lean on shock and ice; the HUD plate under the weather shows the rule while it lasts.
+- **Frozen stream (冰河, Winter's Edge)**: monsters slide 30% faster on it; one fire hit melts it into slush for 30 s (45% slower, soaked).
+- **Dust bank (沙塵, Oasis Verge)**: monsters inside are hidden from towers (burning and poison still tick) but 35% slower; a gale tower in range blows it away.
+- **Oil slick (油漬, Emberscar)**: monsters slip 20% faster; a fire hit ignites it for 12 s and every monster crossing burns, but after 4 s the flames scorch the nearest tower (-40% attack speed for 12 s); the oil seeps back 25 s later.
+- Each is that land's one feature (`LAND_FEAT`) with its own first-encounter card. The AI commander braces most threatened towers, keeps a flood when two shock or ice towers cover it, and builds a gale tower next to a dust bank.
+
+## Buff stations: war standards and lamp posts
+
+The war banner is no longer a tower. Lamp posts and war standards are **buff stations** (`src/89-machines.js`): they stand on the map, a right answer switches them on for a while, and towers inside their ring get stronger.
+
+- **War standard (戰旗台)**: click 升旗 and answer. The flag unrolls, a horn sounds, and towers within 7 get **+20% damage and attack speed for 40 s**; then it furls and rests 20 s. It shares the old banner's aura slot, so two standards never stack on one tower.
+- **Lamp post (烽燈)**: click 點燈 and answer. For 90 s towers in the light attack 10% faster and lit monsters take 12% more damage (and in the dark, lit monsters can be hit at all). Besides dark lands, some lit lands now have a lamp as a buff (`MACH_LANDS.glow`).
+- **Placement**: when the board is built, each station is put where its ring covers at least two tower pads, never on the road, a pad, water or the gap (`stationSpot`). `MACH_LANDS.standard` / `.glow` say how many each land gets; floors 1-2 of a learning run have none, and the first floor with one shows its card.
+- **On the map**: the ring shows while a station is on, hovered or being asked about; buffed towers carry a gold glow (lamp) or a red pennant glow and ground ring (standard); the label shows the action, then a countdown.
+- **Old saves**: a save that owned the banner loses it and is refunded once (5 charms, +1 per star, and the workshop materials spent on it), with a notice; its quick-bar slot goes to another owned tower.
+
 ## Changing world, beacon growth and the lobby montage
 
 - **Weather you can see** (`src/86-world.js`): each kind changes the light, colour and haze, and lasts 1.5-2.5 minutes. Night is a weather in several lands, and the Bone Lich, spider queen, warden and mummy king cast a 12-second eclipse; both make any land dark, so lanterns matter everywhere.
 - **Terrain**: tunnels (monsters can't be seen or hit under the rock), mud (slower) and ice (faster) stretches of road, a nest beside the road that releases monsters partway along, and three rune pads per map (+20% damage, +15% range, +15% attack speed for the tower built on them).
 - **Two more two-land maps** (`src/87-lands2.js`): Oasis Verge (sand / marsh) and Winter's Edge (spring / snow); every split map now shows its seam (a lava crack, a rock ridge, a snow line). The dungeon is 13 floors, always in the same order; students open floors by reaching them (dev mode opens all).
-- **Grow the beacon (烽火育成)** (`src/88-beacon.js`): the beacon fires at monsters near it. Embers come from right answers (+1), waves (+3) and floors (+10); the lobby's beacon drawer spends them on six skills (bolt, nova on N, lives, tower aura, starting gold, light).
+- **Grow the beacon (烽火育成)** (`src/88-beacon.js`): the beacon fires at monsters near it. Embers come from right answers (+1), waves (+3) and floors (+10); the lobby's beacon drawer spends them on its skills (bolt, lives, tower aura, starting gold, light, and the castle abilities below).
 - **Gameplay montage**: `media/montage.webm` (37 s, VP8, 960x540). It was tried as the lobby background but looked too soft full screen, so the lobby shows the live battlefield (`LOBBY_REEL = false` in `src/74-quiz.js` turns it back on). It was recorded in dev mode with `window.__rec` (frame by frame with WebCodecs) and packed by `tools/mux_montage.py`. The server serves `/media/*` with byte ranges.
 - **Questions**: 226 more original questions written from the workbook chapter list (`tools/workbook_questions.py` → `data/questions-extra2.json`); the bank is now 632.
 
@@ -197,6 +284,13 @@ Every boss now dies its own way: bone avalanche, shockwaves, ice shatter, goo bu
 
 - **Two-land maps are two separate blocks** (`src/31-terrain.js`): the gorge now cuts right through the board, top to bottom and edge to edge, so each land is its own prism of rock and the bridge is the only link. Ponds and tower pads keep clear of the edge; the gorge floor, river tiles and long bridge piers are gone.
 - **Every tower level looks different** (`src/66-tiers.js`): the whole tower grows with each level (`TIER_SCALE`, up to 1.28x), and each level adds a structure on top of the three hand-built forms: a crenellated ring wall at level 3, four corner turrets with pointed roofs and gems at level 4, taller turrets joined to the tower by flying buttresses with banners at level 5, and at level 6 gold roofs, a golden dais with glowing studs, a wide halo and a beam of light. `Tower.w()` and `towerTop()` follow the scale, so shots and labels still line up.
+
+## Castle abilities (烽火施法)
+
+- **Three aimed abilities** (`src/88-beacon.js` `CAST`, buttons and aiming in `src/72-ui.js`): a column of buttons at the right edge. **天火隕擊 Skyfire strike** (`Z`) drops a fireball on a circle and hits everything in it, ground and air, throwing ground monsters back; **烽煙毒霧 Toxic smoke** (`X`) leaves a cloud for a few seconds that poisons and slows whatever walks through; **烽火光矛 Beacon lance** (`C`) fires a beam from the beacon along the dragged direction, piercing the whole line.
+- **Aiming**: drag a button onto the battlefield and let go. The ground shows the real circle (and the reach around the beacon) or the beam's line, red when out of reach; drag back onto the button or press `Esc` to cancel. A tap on the button and then a tap on the map works too, and so do the keys followed by a click. The view does not move while aiming.
+- **Growth**: each has 5 levels on the 烽火育成 page (damage, size and cooldown improve; the page shows this level's and the next level's numbers). The strike is free from the first learning run (it replaces the old beacon nova and keeps its levels; `N` still arms it); the smoke and the lance need their first level. Outside learning mode all three work, so the lobby's AI battle uses them too.
+- **Element**: the beacon's element colours the effects and adds a twist: fire burns, ice slows, thunder stuns briefly, light reveals ghosts.
 
 ## Workbook-wide question bank and diagrams
 
@@ -263,9 +357,10 @@ In learning mode you are always in command and the AI commander is off. In demo 
 | Click or tap a tower | Upgrade or sell |
 | `1` to `4` | Pick a tower from your loadout |
 | `U` | Upgrade the hovered or selected tower |
-| `X` | Sell the selected tower (press twice, or click Sell twice, to confirm) |
+| `X` | Sell the selected tower (press twice, or click Sell twice, to confirm); with no tower open, arm the toxic smoke |
+| `Z`, `X`, `C` then click the map | Castle abilities: strike, toxic smoke, lance (`Esc` cancels) |
 | `Space` | Call the next wave early |
-| `C`, or click the commander plate | Hand command back to the AI, or take it (learning mode: open topics and progress) |
+| Click the commander plate (or `C` before the lance is learned) | Hand command back to the AI, or take it (learning mode: open topics and progress) |
 | `Q` | Topics, progress and missed questions (learning mode) |
 | `M` | Mute (remembered for next time) |
 | `P` | Pause; you can still look around and build |
@@ -295,6 +390,7 @@ The game plays in portrait and in landscape, and follows the screen when it turn
 | Pinch, or the + and - buttons | Zoom, out to the whole battlefield |
 | Double-tap the ground | Zoom in there; again to zoom back out |
 | Follow the fight | Hand the view back to the camera |
+| Drag a castle-ability button onto the field | Aim and cast it; drag back to the button to cancel (or tap the button, then the field) |
 | The buttons along the bottom | Pause, game speed, sound, zoom and, where the browser allows it, full screen |
 
 The layout keeps clear of notches and home indicators, buttons are sized for fingers, the screen is asked to stay awake while the game is open, and sound stops when the page is in the background. Added to the home screen, it opens full screen.

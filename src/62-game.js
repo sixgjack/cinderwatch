@@ -21,9 +21,10 @@ function waveMenu(k, level) {
 }
 function bossType() { const b = G.B.bio.boss; return b[Math.floor(G.level / BIOMES.length) % b.length]; }
 function buildWave(k, level) {
+  if (OPENDAY.on) return OPENDAY.wave(k); // Open Day: its own short wave table (89w-openday.js)
   const q = [], boss = k === 5, lv = 1 + .25 * level;
   let budget = (34 + 25 * (k - 1)) * lv * G.press * (boss ? .7 : 1), heavy = 0, air = budget * .42;
-  const hpMul = (1 + .13 * (k - 1)) * (1 + .27 * level) * (.85 + .15 * G.press);
+  const hpMul = (1 + .13 * (k - 1)) * (1 + .27 * level) * (.85 + .15 * G.press) * (G.B.roadHp || 1);
   const menu = waveMenu(k, level), tot = menu.reduce((a, b) => a + b[1], 0);
   let t = .6;
   if (boss) q.push({ t: 2.2, type: bossType(), hpMul: (1 + .4 * level) * Math.pow(G.press, .4) });
@@ -169,7 +170,7 @@ function startCrumble() {
     if (best) best.mesh.attach(t.group);
   }
   for (const f of B.flames) removeFlame(f); B.flames.length = 0;
-  for (const p of B.pieces) { p.t = 0; p.delay = .25 + rnd() * .9 + sat((36 - (p.cx + p.cz)) / 72) * 1.3 + (p.kind !== 'chunk' ? .2 : 0); p.vy = 0; }
+  for (const p of B.pieces) { p.t = 0; p.delay = .25 + rnd() * .9 + sat((2 * BH - (p.cx + p.cz)) / (4 * BH)) * 1.3 + (p.kind !== 'chunk' ? .2 : 0); p.vy = 0; }
   FX.groundAt = () => -500; clearFX(); setBoardCasting(B, true);
   sfx('crumble', 0, 0, 1.3); FX.shake = 1.2;
 }
@@ -199,7 +200,7 @@ function startRise() {
   const B = G.B = buildBoard(G.boardSeed++, G.boardIndex++);
   R.scene.add(B.group); activateBoard(B, false);
   setBoardCasting(B, true);
-  for (const p of B.pieces) { p.t = 0; p.delay = sat((p.cx + p.cz + 36) / 72) * 1.7 + rnd() * .25 + (p.kind === 'chunk' ? 0 : 2.0 + rnd() * .3); p.mesh.visible = false; }
+  for (const p of B.pieces) { p.t = 0; p.delay = sat((p.cx + p.cz + 2 * BH) / (4 * BH)) * 1.7 + rnd() * .25 + (p.kind === 'chunk' ? 0 : 2.0 + rnd() * .3); p.mesh.visible = false; }
   sfx('rise', 0, 0, 1.2); UI.banner(QZ.on ? QZ.L('第 ' + (G.level + 1) + ' 層 · ', 'Floor ' + (G.level + 1) + ' · ') + QZ.land(B.bio) : QZ.land(B.bio), 3.6, false);
 }
 function activateBoard(B, lit) {
@@ -209,6 +210,7 @@ function activateBoard(B, lit) {
   for (const f of B.fires) B.flames.push(addFlame(Object.assign({ x: f.x, y: f.y, z: f.z, size: f.size, embers: .5, glow: .8, on: lit ? 1 : 0 }, f.fx)));
   LT.beaconPos = b; LT.beaconOn = lit ? 1 : 0; LT.beaconLevel = 1; LT.envSrc = B.env.slice(0, LT.env.length); LT.envK = lit ? 1 : 0; setBiomeLook(B, lit);
   FX.groundAt = B.heightAt;
+  { const sc = LT.moon.shadow.camera, e = B.duo ? BH * .95 : 31; if (sc.right !== e) { sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.updateProjectionMatrix(); } }
   G.padCov = null;
 }
 function beginBattle(first) {
@@ -227,10 +229,10 @@ function updatePhase(dt) {
   LT.beaconLevel = damp(LT.beaconLevel, G.lives / G.maxLives, 3, dt);
   if (B.beaconFlame) { const f = B.beaconFlame, lv = LT.beaconLevel; f.on = LT.beaconOn; f.size = 2.35 * (.42 + .58 * lv) * (1 - .32 * LT.beaconGutter); f.embers = 1 + 2 * lv + 6 * LT.beaconGutter; }
   for (let i = 1; i < B.flames.length; i++) B.flames[i].on = LT.beaconOn;
-  if (G.phase === 'clear') { if (t > 2.6) { if (RUN.endless) endlessNext(); else setPhase('crumble'); } }
+  if (G.phase === 'clear') { if (t > 2.6 && !OPENDAY.on) { /* Open Day: the board stays up for the result card */ if (RUN.endless) endlessNext(); else setPhase('crumble'); } }
   else if (G.phase === 'defeat') {
     for (const tw of G.towers) { tw.em.on = damp(tw.em.on, 0, 1.5 + tw.idx * .15, dt); if (tw.flame) tw.flame.on = tw.em.on; if (tw.flame2) tw.flame2.on = tw.em.on; }
-    if (t > 4.4) { if (RUN.endless) { const w = waveNumber(); if (w > (META.D.bestEndless || 0)) { META.D.bestEndless = w; metaSave(); } } G.level = 0; runReset(); G.press = Math.max(.8, G.press * .85); G.run++; setPhase('crumble'); }
+    if (t > 4.4 && !OPENDAY.on) { /* Open Day: as above */ if (RUN.endless) { const w = waveNumber(); if (w > (META.D.bestEndless || 0)) { META.D.bestEndless = w; metaSave(); } } G.level = 0; runReset(); G.press = Math.max(.8, G.press * .85); G.run++; setPhase('crumble'); }
   } else if (G.phase === 'crumble') {
     let done = true;
     for (const p of B.pieces) {

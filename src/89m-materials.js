@@ -41,9 +41,11 @@ const INTRO = (() => {
   const Q = [];
   let el = null, wasPaused = false;
   const CARD = {
-    split: ['map', '兩塊大陸', 'Two lands', '地圖分成兩塊大陸，中間是深谷，怪物只能經橋走過去。兩邊的地形令不同元素的塔更強。', 'The map is two lands with a gorge between; monsters cross on the bridge. Each land favours a different tower element.'],
+    split: ['map', '兩塊大陸', 'Two lands', '這一層是兩塊大陸，中間只有一條長橋相連，怪物走完第一塊大陸便過橋到第二塊。兩邊的地形令不同元素的塔更強。', 'This floor is two lands joined by one long bridge: monsters walk across the first land, cross the bridge, then walk the second. Each land favours a different tower element.'],
     gate: ['guard', '閘門', 'Bridge gate', '點擊橋頭的「關閘」並答題：閘門落下，擋住怪物 8 秒。', 'Click "Drop gate" at the bridge and answer: the gate holds monsters for 8 seconds.'],
-    rune: ['star', '符文塔位', 'Rune pads', '發光的塔位有符文：紅色傷害 +20%、藍色射程 +15%、黃色攻速 +15%。', 'Glowing pads carry a rune: red +20% damage, blue +15% range, yellow +15% speed.'],
+    rune: ['star', '符文塔位', 'Rune pads', '有顏色的塔位帶符文，塔位前方的寶石標示顏色：<span style="color:#ff5a44;font-weight:700">紅色</span>傷害 +20%、<span style="color:#4aa8ff;font-weight:700">藍色</span>射程 +15%、<span style="color:#f2ec3a;font-weight:700">黃色</span>攻速 +15%。灰色是普通塔位。', 'Coloured pads carry a rune, shown by the gem at the pad’s front: <span style="color:#ff5a44;font-weight:700">red</span> +20% damage, <span style="color:#4aa8ff;font-weight:700">blue</span> +15% range, <span style="color:#f2ec3a;font-weight:700">yellow</span> +15% attack speed. Grey pads are plain.'],
+    venom: ['star', '綠色符文', 'Green rune', '<span style="color:#5ee05a;font-weight:700">綠色</span>塔位：放在上面的塔令毒和減速多維持 40%。', 'A <span style="color:#5ee05a;font-weight:700">green</span> pad: poison and slows from the tower on it last 40% longer.'],
+    sight: ['star', '白色符文', 'White rune', '<span style="color:#f4f0ff;font-weight:700">白色</span>塔位：放在上面的塔照亮射程內的怪物——在黑暗中也看得見，幽靈不再減傷。', 'A <span style="color:#f4f0ff;font-weight:700">white</span> pad: the tower on it lights every monster in its range — seen in the dark, and ghosts lose their shield.'],
     lamp: ['lantern', '烽燈', 'Lamp posts', '黑暗中，塔打不到沒有燈光照著的怪物。點擊烽燈並答題，點亮 90 秒；附近的塔攻速 +10%。', 'In the dark, towers cannot hit monsters that no light reaches. Click a lamp post and answer to light it for 90 s; towers near it attack 10% faster.'],
     pump: ['hourglass', '洪水與抽水機', 'Floods and the pump', '低地會被水淹：淹水的塔攻速變慢、火系傷害減半（電系反而更強）。點擊抽水機並答題就能排水。', 'Low ground floods: towers in water attack slower and fire towers do half damage (shock does more). Click the pump and answer to drain it.'],
     mud: ['banner', '泥沼', 'Mud', '深色的泥沼路段令怪物減速。', 'Dark mud on the road slows monsters down.'],
@@ -75,6 +77,8 @@ function introBoard() {
     if (B.chasm) INTRO.want('split');
     for (const q of B.machines || []) INTRO.want(q.kind === 'gate' ? 'gate' : q.kind);
     if (B.pads.some(p => p.rune)) INTRO.want('rune');
+    if (B.pads.some(p => p.rune === 'venom')) INTRO.want('venom');
+    if (B.pads.some(p => p.rune === 'sight')) INTRO.want('sight');
     for (const z of B.roadZ || []) INTRO.want(z.kind);
     if ((B.tunnels || []).length) INTRO.want('tunnel');
     if ((B.nests || []).length) INTRO.want('nest');

@@ -92,7 +92,8 @@ function metaMods(M) {
 }
 
 // ---- Lucky draw ----
-const DRAW_T = { R: ['altar', 'cauldron', 'gale', 'bell', 'banner', 'sapper', 'repeater'], SR: ['marksman', 'prism', 'glaive'], SSR: ['meteor', 'alchemy'] };
+// Banner → standard: the war banner left the draw (it stands on the map as a 戰旗台 now, 89-machines.js).
+const DRAW_T = { R: ['altar', 'cauldron', 'gale', 'bell', 'sapper', 'repeater'], SR: ['marksman', 'prism', 'glaive'], SSR: ['meteor', 'alchemy'] };
 const RAR_COL = { N: '#c8c0b0', R: '#7fc8ff', SR: '#d890ff', SSR: '#ffd75a' };
 function drawOnce() {
   const D = META.D; if (D.charms < 1) return null;
@@ -133,4 +134,13 @@ const BELEM = {
 function unlockElem(e) { const D = META.D, c = BELEM[e][4]; if (D.elems.includes(e) || BEACON.ember() < c) return false; BEACON.give(-c); D.elems.push(e); D.elem = e; metaSave(); return true; }
 function setElem(e) { if (!META.D.elems.includes(e)) return false; META.D.elem = e; metaSave(); return true; }
 
+// Banner → standard: a save that owned the banner tower loses it and gets a one-time refund: 5 charms, 1 more per
+// star, and the materials spent on its workshop perks. The quick bar is fixed in 74-quiz.js; the notice is in 89-machines.js.
+(() => {
+  const D = META.D, i = D.owned.indexOf('banner'); if (i < 0) return;
+  const ch = 5 + (D.stars.banner || 0), back = { ore: 0, crystal: 0, core: 0 };
+  for (const l of D.perks.banner || []) for (let k = 0; k < l; k++) for (const m in PERK_COST[k]) back[m] += PERK_COST[k][m];
+  D.owned.splice(i, 1); delete D.stars.banner; delete D.perks.banner; D.charms += ch; for (const m in back) D.mats[m] += back[m]; metaSave();
+  setTimeout(() => stationNotice(ch, back), 2500);
+})();
 perkSnapshot(); applyPerks();

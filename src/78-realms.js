@@ -105,13 +105,16 @@ function visionTick(dt) {
   VIS.t -= dt; if (VIS.t > 0) return; VIS.t = .12;
   const B = G.B; if (!B) return;
   const lamps = (B.machines || []).filter(q => q.kind === 'lamp' && q.lit > 0), dark = isDarkNow();
+  const seers = G.towers.filter(t => t.alive && runeOf(t) === 'sight');
   for (const m of G.mons) {
     if (m.dead) continue;
-    let lit = false;
+    let lit = false, seer = false;
     for (const q of lamps) if (dist2(q.wx, q.wz, m.x, m.z) < LAMP_R * LAMP_R) { lit = true; break; }
+    // White rune: a tower on it lights every monster in its range (seen in the dark, ghosts lose their shield).
+    for (const t of seers) if (dist2(t.x, t.z, m.x, m.z) < t.range * t.range) { m.litU = Math.max(m.litU || 0, G.t + .3); seer = true; break; }
     if (lit) { m.litU = G.t + .25; m.litF = .12; } else m.litF = 0;
     if (!dark) { m.dark = false; continue; }
-    let seen = lit || m.def.boss || m.burnT > 0 || m.weakT > 0 || m.dying > 0 || dist2(B.beacon.x, B.beacon.z, m.x, m.z) < BEACON.sight() ** 2;
+    let seen = lit || seer || m.def.boss || m.burnT > 0 || m.weakT > 0 || m.dying > 0 || dist2(B.beacon.x, B.beacon.z, m.x, m.z) < BEACON.sight() ** 2;
     if (!seen) for (const e of B.env) if (dist2(e.x, e.z, m.x, m.z) < 12) { seen = true; break; }
     m.dark = !seen;
   }
@@ -134,11 +137,13 @@ function realmsNewBoard() {
   for (const m of G.mons) m.dark = false;
   ECLIPSE.t = 0;
   machinesNewBoard(); introBoard(); for (const p of G.pickups) R.scene.remove(p.mesh); G.pickups.length = 0;
+  envNewBoard(); // Environs: flood on the road, frozen stream, dust bank, oil slick (89n-environs.js)
   if (B.bio.dark) setTimeout(() => G.B === B && UI.banner(QZ.L('黑暗：塔只打得到燈光下的怪物 → 點亮烽燈', 'Dark: towers can only hit lit monsters → light the lamps'), 3.6, false), 4200);
   if (B.bio.split) { const za = ZONE[B.bio.split.a], zb = ZONE[B.bio.split.b], ea = Object.keys(za.mul)[0], eb = Object.keys(zb.mul)[0]; setTimeout(() => G.B === B && UI.banner(QZ.L(za.zh + '：' + ELEM_NAME[ea][0] + ' +30% · ' + zb.zh + '：' + ELEM_NAME[eb][0] + ' +30%', za.en + ': ' + ELEM_NAME[ea][1] + ' +30% · ' + zb.en + ': ' + ELEM_NAME[eb][1] + ' +30%'), 3.6, false), 4200); }
 }
 // The AI commander builds lanterns in the dark.
 function aiExtraOpts(opts, towers, empty, N) {
+  envAIOpts(opts, towers, empty); // Environs: a gale tower for a dust bank (89n-environs.js)
   return; // lanterns were replaced by lamp posts on the map (89-machines.js)
   if (!isDarkNow()) return;
   const nl = towers.filter(t => t.kind === 'lantern').length; if (nl >= 1 + Math.floor(N / 5)) return;
@@ -193,6 +198,7 @@ BIOME_DRESS.deep = function (X) {
   for (let s = 10; s < B.L - 6; s += rng.range(7, 10)) {
     const i = clamp(Math.round(s / PATH_STEP), 2, B.n - 3), px = B.px[i], pz = B.pz[i], nx = -B.tz[i], nz = B.tx[i], d = ROAD_HALF + .45;
     if (B.dStrAt && B.dStrAt(px, pz) < 2.5) continue;
+    if (!B.padClear(px, pz, d + .2)) continue;
     const T = new Soup(), y0 = X.H(px, pz), top = 3.6, wd = COL.woodD, ir = COL.iron;
     for (const sg of [-1, 1]) { const ax = nx * d * sg, az = nz * d * sg, gy = X.H(px + ax, pz + az) - y0; S_post(T, ax, gy - .3, az, top - gy + .3, wd); }
     T.seg([nx * d, top, nz * d], [-nx * d, top, -nz * d], .13, .13, wd, { l: L_WOOD, n: 6 });

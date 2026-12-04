@@ -7,6 +7,8 @@ const UI = (() => {
     hud: [], tips: [], tip: null, keys: new Set(), sndArmed: false, vvT: 0, vvN: 0,
   };
   const COLR = { bg: 'rgba(9,11,17,0.86)', bg2: 'rgba(24,27,38,0.94)', bd: '#5d4c35', bdHi: '#e8b04a', tx: '#efe4cd', dim: '#a79e8a', amber: '#e8b04a', ember: '#ff8a3c', cold: '#8fc7ff', red: '#e5553c', dark: '#0b0d14', ok: '#9fd08a' };
+  // Open Day (89w-openday.js): when the mode is on, the HUD drops the advanced parts and every control is touch-sized.
+  const OD = () => OPENDAY.on;
   const _pv = new THREE.Vector3(), _o = new THREE.Vector3(), _d = new THREE.Vector3();
   function proj(x, y, z) { _pv.set(x, y, z).project(R.cam); return { x: (_pv.x * .5 + .5) * R.dw, y: (1 - (_pv.y * .5 + .5)) * R.dh }; }
   U.proj = proj;
@@ -42,6 +44,7 @@ const UI = (() => {
       m.frustumCulled = false; m.visible = false; m.renderOrder = 6; m.seg = seg; R.scene.add(m); return m;
     };
     U.rangeMesh = mk(96, new THREE.Color(1.5, 1.15, .6)); U.padMesh = mk(40, new THREE.Color(2.2, 1.7, .9));
+    U.aimDisc = mk(64, new THREE.Color(1, 1, 1)); U.aimRing = mk(96, new THREE.Color(1, 1, 1)); U.aimReach = mk(96, new THREE.Color(1, 1, 1)); U.aimLine = mk(48, new THREE.Color(1, 1, 1)); U.zone = [0, 1, 2].map(() => [mk(64, new THREE.Color(.35, 1.5, .28)), mk(96, new THREE.Color(.5, 2.2, .4))]);
     U.touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
     const D = () => R.dpr || 1, pos = e => [e.clientX * D(), e.clientY * D()];
     window.addEventListener('pointerdown', e => {
@@ -49,8 +52,8 @@ const UI = (() => {
       U.ptrs.set(e.pointerId, { x, y, x0: x, y0: y });
       audioGesture();
       CAM.za = null;
-      if (U.ptrs.size === 1) { const b = btnAt(x, y); U.gest = { mode: 'tap', hud: !!b || hudAt(x, y), btn: b }; U.press = b ? b.id : null; }
-      else if (U.ptrs.size === 2) { const [a, b] = [...U.ptrs.values()]; U.gest = { mode: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; U.press = null; }
+      if (U.ptrs.size === 1) { const b = btnAt(x, y); if (!b && U.aim && !hudAt(x, y) && G.phase === 'play') { U.gest = { mode: 'aim' }; U.press = null; } else { U.gest = { mode: 'tap', hud: !!b || hudAt(x, y), btn: b }; U.press = b ? b.id : null; } }
+      else if (U.ptrs.size === 2) { if (U.gest && U.gest.mode === 'aim') U.aim = null; const [a, b] = [...U.ptrs.values()]; U.gest = { mode: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; U.press = null; }
       e.preventDefault();
     }, { passive: false });
     window.addEventListener('pointermove', e => {
@@ -62,6 +65,8 @@ const UI = (() => {
         p.x = x; p.y = y; const [a, b] = [...U.ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
         camPan(cx - g.cx, cy - g.cy); camZoomAt(d / g.d, cx, cy); g.d = d; g.cx = cx; g.cy = cy; return;
       }
+      if (g && g.mode === 'tap' && g.btn && g.btn.cast && Math.hypot(x - p.x0, y - p.y0) > (U.touch ? 10 : 6) * D()) { U.press = null; if (castReady(g.btn.cast)) { g.mode = 'aim'; U.aim = { id: g.btn.cast, drag: true }; U.menu = null; U.armed = null; sfx('uiHover', CAM.x, CAM.z, .8); } else { g.mode = 'dead'; deny(); } }
+      if (g && (g.mode === 'aim' || g.mode === 'dead')) { p.x = x; p.y = y; return; }
       if (g && g.mode === 'tap' && !g.hud && Math.hypot(x - p.x0, y - p.y0) > (U.touch ? 10 : 6) * D()) { g.mode = 'pan'; U.press = null; }
       if (g && g.mode === 'pan') camPan(x - p.x, y - p.y);
       p.x = x; p.y = y;
@@ -69,7 +74,7 @@ const UI = (() => {
     const up = e => {
       const p = U.ptrs.get(e.pointerId); if (!p) return; U.ptrs.delete(e.pointerId); audioGesture(); U.keepAwake();
       const g = U.gest;
-      if (U.ptrs.size === 0) { if (g && g.mode === 'tap' && e.type === 'pointerup') onTap(p.x, p.y, g.btn); U.gest = null; U.press = null; if (U.touch) U.inside = false; }
+      if (U.ptrs.size === 0) { if (g && g.mode === 'aim') { if (e.type === 'pointerup') { const [ux, uy] = pos(e); aimRelease(ux, uy); } else U.aim = null; } if (g && g.mode === 'tap' && e.type === 'pointerup') onTap(p.x, p.y, g.btn); U.gest = null; U.press = null; if (U.touch) U.inside = false; }
       else if (g && g.mode === 'pinch') U.gest = { mode: 'pan' };
     };
     window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -94,10 +99,11 @@ const UI = (() => {
       const k = e.key;
       if (k >= '1' && k <= '6') { const kd = QZ.loadout()[+k - 1]; if (kd) { if (U.swap) swapSlot(+k - 1); else pickKind(kd); } e.preventDefault(); }
       else if (k === ' ' || k === 'Enter') { callWave(); e.preventDefault(); }
-      else if (k === 'Escape') { if (U.swap) closeSwap(); else U.closeMenu(); }
+      else if (k === 'Escape') { if (U.aim) { U.aim = null; sfx('uiClick', CAM.x, CAM.z, .5); } else if (U.swap) closeSwap(); else U.closeMenu(); }
       else if (k === 'u' || k === 'U') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); if (t.lvl >= TOWER_MAX) doUlt(t); else doUpgrade(t); } }
       else if (k === 'b' || k === 'B') { touchInput(); doWeak(); }
-      else if (k === 'n' || k === 'N') { touchInput(); if (!fireNova()) deny(); }
+      else if (k === 'z' || k === 'Z' || k === 'n' || k === 'N') { touchInput(); castBtn('nova'); }
+      else if ((k === 'x' || k === 'X') && !(U.menu && U.menu.tower) && G.phase === 'play') { touchInput(); castBtn('smog'); }
       else if (k === 't' || k === 'T') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); cycleTarget(t); } }
       else if (k === 'r' || k === 'R') { const t = (U.menu && U.menu.tower) || (U.hover && U.hover.tower); if (t) { touchInput(); doRepair(t); } }
       else if (k === 'x' || k === 'X' || k === 'Delete' || k === 'Backspace') { const t = U.menu && U.menu.tower; if (t) { touchInput(); if (U.menu.sellArm) doSell(t); else { U.menu.sellArm = true; sfx('uiHover', t.x, t.z, .8); } } }
@@ -107,7 +113,7 @@ const UI = (() => {
       else if (k === 'm' || k === 'M') { setMute(!AU.muted); }
       else if (k === '+' || k === '=') { camZoomBy(1.4); }
       else if (k === '-' || k === '_') { camZoomBy(1 / 1.4); }
-      else if (k === 'c' || k === 'C') { toggleCommand(); }
+      else if (k === 'c' || k === 'C') { if (G.phase === 'play' && castOK('lance')) { touchInput(); castBtn('lance'); } else toggleCommand(); }
       else if (k === 'f' || k === 'F' || k === 'Home') { camReset(); }
     });
   }
@@ -161,7 +167,7 @@ const UI = (() => {
   function swapPut(i, k) { const sw = U.swap; QZ.setSlot(i, k); sw.held = null; sw.slot = null; sw.flash = i; sw.ft = performance.now(); sfx('coin', CAM.x, CAM.z, .8, 1.3); }
   function swapSlot(i) { const sw = U.swap; if (!sw) return; if (sw.held) return swapPut(i, sw.held); sw.slot = sw.slot === i ? null : i; sfx('uiHover', CAM.x, CAM.z, .7); }
   function swapCard(k) { const sw = U.swap; if (!sw) return; if (sw.slot !== null) return swapPut(sw.slot, k); sw.held = sw.held === k ? null : k; sfx('uiHover', CAM.x, CAM.z, .7); }
-  function goHome() { if (!QZ.on) return; PAGES.confirm(tr('返回大廳？', 'BACK TO THE LOBBY?'), tr('今局會結束。答題紀錄、素材和等級都會保留。', 'This run ends. Your answers, materials and level are kept.'), tr('返回大廳', 'Leave'), tr('繼續戰鬥', 'Keep playing'), () => { closeSwap(); U.closeMenu(); QZ.leaveRun(); }); }
+  function goHome() { if (OD()) return OPENDAY.home(); if (!QZ.on) return; PAGES.confirm(tr('返回大廳？', 'BACK TO THE LOBBY?'), tr('今局會結束。答題紀錄、素材和等級都會保留。', 'This run ends. Your answers, materials and level are kept.'), tr('返回大廳', 'Leave'), tr('繼續戰鬥', 'Keep playing'), () => { closeSwap(); U.closeMenu(); QZ.leaveRun(); }); }
   function cycleSpeed() { G.speed = G.speed % 3 + 1; if (G.paused) G.paused = false; sfx('uiClick', CAM.x, CAM.z, .6); }
   function soundTap() { if (AU.ready && U.sndArmed) setMute(!AU.muted); }
   U.sawMonster = type => { CODEX.saw('m:' + type); if (G.seen[type]) return; G.seen[type] = 1; if (MON[type].tip && U.tips.length < 4) U.tips.push(type); };
@@ -198,19 +204,73 @@ const UI = (() => {
   function touchInput() { U.idle = 0; U.manual = true; }
   function toggleCommand() { if (QZ.on) { QZ.openPanel(); return; } U.setManual(!U.manual); U.idle = 0; sfx('uiClick', CAM.x, CAM.z, .8); }
   function deny() { U.deny = 1; sfx('uiDeny', CAM.x, CAM.z, .6); buzz([18, 40, 18]); }
+  // Castle abilities (src/88-beacon.js CAST): tap a button to arm it (then tap the map), or drag from the
+  // button onto the battlefield and let go. Dragging back onto the button or Esc cancels.
+  function castBtn(id) {
+    if (U.aim && U.aim.id === id) { U.aim = null; sfx('uiClick', CAM.x, CAM.z, .5); return; }
+    if (!castReady(id)) { deny(); return; }
+    U.aim = { id, drag: false }; U.menu = null; U.armed = null; sfx('uiHover', CAM.x, CAM.z, .8); buzz(8);
+  }
+  function aimPoint(sx, sy) {
+    const B = G.B; if (!B) return null; const cam = R.cam; _o.set(sx / R.dw * 2 - 1, 1 - sy / R.dh * 2, -1).unproject(cam); cam.getWorldDirection(_d);
+    if (_d.y > -.05) return null;
+    let h = B.beacon.y - 1, x = 0, z = 0; for (let i = 0; i < 7; i++) { const t = (h - _o.y) / _d.y; x = _o.x + _d.x * t; z = _o.z + _d.z * t; h = B.heightAt(x, z); }
+    return isFinite(x) && isFinite(z) ? { x, z } : null;
+  }
+  function aimRelease(x, y) {
+    const a = U.aim; if (!a) return;
+    if (U.hud.some(b => b.cast === a.id && inRect(b, x, y, U.touch ? 44 : 0))) { U.aim = null; sfx('uiClick', CAM.x, CAM.z, .5); return; }
+    const pt = aimPoint(x, y);
+    if (pt && castValid(a.id, pt.x, pt.z) && castFire(a.id, pt.x, pt.z)) { touchInput(); U.aim = null; buzz([20, 30, 40]); return; }
+    deny(); if (a.drag) U.aim = null;
+  }
+  function setStrip(mesh, x0, z0, ux, uz, len, hw) {
+    const P = mesh.geometry.attributes.position, a = P.array, H = G.B.heightAt, n = mesh.seg;
+    for (let i = 0; i <= n; i++) { const d = len * i / n; for (let k = 0; k < 2; k++) { const o2 = k ? hw : -hw, x = x0 + ux * d - uz * o2, z = z0 + uz * d + ux * o2, o = (i * 2 + k) * 3; a[o] = x; a[o + 1] = H(x, z) + .12; a[o + 2] = z; } }
+    P.needsUpdate = true; mesh.visible = true;
+  }
+  function aimPreview() {
+    const M = [U.aimDisc, U.aimRing, U.aimReach, U.aimLine];
+    if (U.aim && (G.phase !== 'play' || !G.B || !castOK(U.aim.id) || QZ.blocking())) U.aim = null;
+    const a = U.aim; if (!a) { for (const m of M) m.visible = false; return; }
+    const live = (U.gest && U.gest.mode === 'aim') || (!U.touch && U.inside), onBtn = U.hud.some(b => b.cast === a.id && inRect(b, U.mx, U.my, 0));
+    const pt = live && !onBtn ? aimPoint(U.mx, U.my) : null, st = castStat(a.id), b = G.B.beacon;
+    a.pt = pt; a.ok = !!pt && castValid(a.id, pt.x, pt.z); a.onBtn = onBtn;
+    const c = castCol(), pulse = .5 + .5 * Math.sin(G.t * 7), col = a.ok ? (a.id === 'smog' ? [.5, 2.2, .45] : c) : [2.6, .3, .2];
+    for (const m of M) { m.material.color.setRGB(col[0] * .7, col[1] * .7, col[2] * .7); m.visible = false; }
+    if (a.id === 'lance') {
+      if (pt) { const dx = pt.x - b.x, dz = pt.z - b.z, l = Math.hypot(dx, dz) || 1; setStrip(U.aimLine, b.x, b.z, dx / l, dz / l, st.len, st.w); U.aimLine.material.opacity = .32 + .18 * pulse; }
+      return;
+    }
+    setRing(U.aimReach, b.x, b.z, st.reach, .08); U.aimReach.material.opacity = .2; U.aimReach.material.color.setRGB(c[0] * .5, c[1] * .5, c[2] * .5);
+    if (!pt) return;
+    setRing(U.aimRing, pt.x, pt.z, st.r - .14, .14); U.aimRing.material.opacity = .55 + .3 * pulse;
+    setRing(U.aimDisc, pt.x, pt.z, 0, st.r); U.aimDisc.material.opacity = .16 + .06 * pulse;
+  }
+  // Toxic smoke on the ground: a green disc and edge for each cloud while it lasts.
+  function zonePreview() {
+    const Q = G.phase === 'play' && G.B ? CAST.clouds : [];
+    U.zone.forEach(([d, r], i) => {
+      const q = Q[i]; if (!q) { d.visible = false; r.visible = false; return; }
+      const a = sat(Math.min((q.T - q.t) / .25, q.t / .6)), pulse = .5 + .5 * Math.sin(G.t * 4 + i);
+      setRing(d, q.x, q.z, 0, q.r); d.material.opacity = (.2 + .07 * pulse) * a;
+      setRing(r, q.x, q.z, q.r - .13, .13); r.material.opacity = (.5 + .2 * pulse) * a;
+    });
+  }
+  U.castBtn = castBtn; U.aimPoint = aimPoint;
   // In learning mode each command first waits on a question (QZ.ask); the checks up front keep
   // students from answering for a command that could not happen anyway.
   function doBuild(pad, kind) {
     touchInput(); const go = () => { if (buildTower(pad, kind, true)) { sfx('uiClick', pad.x, pad.z, .8); buzz(12); U.menu = null; U.armed = null; return true; } deny(); return false; };
-    if (!QZ.on) return go();
+    if (!QZ.on && !OD()) return go();
     if (pad.tower || G.gold < tcost(kind, 0) || G.phase !== 'play') { deny(); return false; }
     U.menu = null; U.armed = null;
     return QZ.ask({ zh: '建造' + QZ.tower(kind, 0) + '（' + tcost(kind, 0) + ' 金幣）', en: 'Build a ' + QZ.tower(kind, 1) + ' (' + tcost(kind, 0) + ' gold)', pref: 1, at: pad }, go);
   }
   function doUpgrade(t) {
     const go = () => { if (upgradeTower(t, true)) { sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; } deny(); return false; };
-    if (!QZ.on) return go();
-    if (!t || t.lvl >= TOWER_MAX || t.state !== 'active' || G.phase !== 'play' || G.gold < tcost(t.kind, t.lvl + 1) || !matOK(matNeed(t.kind, t.lvl + 1))) { deny(); if (t && t.lvl < TOWER_MAX && !matOK(matNeed(t.kind, t.lvl + 1))) UI.floatText(t.x, t.y + towerTop(t) + .8, t.z, tr('需要', 'Needs ') + matText(matNeed(t.kind, t.lvl + 1)), '#ff9a7a', 0, 0); return false; }
+    if (!QZ.on && !OD()) return go();
+    if (!t || t.lvl >= (OD() ? OPENDAY.MAXLV : TOWER_MAX) || t.state !== 'active' || G.phase !== 'play' || G.gold < tcost(t.kind, t.lvl + 1) || !matOK(matNeed(t.kind, t.lvl + 1))) { deny(); if (t && t.lvl < TOWER_MAX && !matOK(matNeed(t.kind, t.lvl + 1))) UI.floatText(t.x, t.y + towerTop(t) + .8, t.z, tr('需要', 'Needs ') + matText(matNeed(t.kind, t.lvl + 1)), '#ff9a7a', 0, 0); return false; }
     U.menu = null;
     return QZ.ask({ zh: '升級' + QZ.tower(t.kind, 0) + '至第 ' + (t.lvl + 2) + ' 級（' + tcost(t.kind, t.lvl + 1) + ' 金幣）', en: 'Upgrade the ' + QZ.tower(t.kind, 1) + ' to level ' + (t.lvl + 2) + ' (' + tcost(t.kind, t.lvl + 1) + ' gold)', pref: t.lvl >= 2 ? 3 : 2, at: t }, go);
   }
@@ -319,7 +379,8 @@ const UI = (() => {
     pollGamepad(dt);
     if (U.menu) { U.menu.t += dt; if ((U.menu.tower && !U.menu.tower.alive) || G.phase !== 'play') U.menu = null; else if (U.menu.pad.tower !== U.menu.tower) U.menu.tower = U.menu.pad.tower; }
     if (G.phase !== 'play') { U.armed = null; U.hover = null; }
-    else U.hover = (U.inside && !U.touch && !U.hotBtn && !U.panning) ? pickPad(U.mx, U.my) : null;
+    else U.hover = (U.inside && !U.touch && !U.hotBtn && !U.panning && !U.aim) ? pickPad(U.mx, U.my) : null;
+    aimPreview(); zonePreview();
     if (U.goldShown > G.gold) U.goldShown = G.gold;
     if (!U.coins.length && U.goldShown < G.gold) U.goldShown = Math.min(G.gold, U.goldShown + Math.max(1, (G.gold - U.goldShown) * 6 * dt));
     const tgt = U.menu ? U.menu : (U.gp.active && U.gp.sel >= 0 && G.phase === 'play' ? { pad: G.B.pads[U.gp.sel], tower: G.B.pads[U.gp.sel].tower } : U.hover);
@@ -329,13 +390,13 @@ const UI = (() => {
       let range = 0; if (tgt.tower) range = tgt.tower.range; else { const kind = (U.menu && (U.menu.sel || (U.hotBtn && U.hotBtn.kind))) || U.armed || (U.menu && U.btns[U.menu.focus] && U.gp.active && U.btns[U.menu.focus].kind) || 'archer'; range = towerRange(kind, 0); }
       setRing(U.rangeMesh, pad.x, pad.z, range, .07); U.rangeMesh.material.opacity = .34;
     } else { U.padMesh.visible = false; U.rangeMesh.visible = false; }
-    R.canvas.style.cursor = U.panning ? 'grabbing' : (U.hotBtn || U.hover || U.hudHot) ? 'pointer' : 'default';
+    R.canvas.style.cursor = U.aim && !U.hudHot ? 'crosshair' : U.panning ? 'grabbing' : (U.hotBtn || U.hover || U.hudHot) ? 'pointer' : 'default';
   }
 
   function draw() {
     const c = U.ctx, s = U.s, W = R.dw, H = R.dh, pad = 5 * s, LH = PX.LINE * s;
     c.clearRect(0, 0, W, H); U.btns.length = 0; let hot = null;
-    if (QZ.inLobby()) { U.hud.length = 0; return; }
+    if (QZ.inLobby() || OPENDAY.cover()) { U.hud.length = 0; return; }
     const pix = Math.max(1, Math.round(R.dh / R.ih));
     for (const b of G.hbars) {
       const p = proj(b.x, b.y, b.z), w = (b.boss ? 34 : b.tw ? 16 : b.man ? 8 : 9) * pix, h = (b.boss ? 2 : 1) * pix, x = Math.round(p.x - w / 2), y = Math.round(p.y);
@@ -344,8 +405,9 @@ const UI = (() => {
       c.fillStyle = b.el || COLR.dark; c.fillRect(x - pix, y - pix, w + 2 * pix, h + 2 * pix); if (b.el) { c.fillStyle = COLR.dark; c.fillRect(x, y, w, h); }
       c.fillStyle = b.tw ? (b.down ? '#8a96b0' : b.f > .5 ? '#5fd38a' : b.f > .25 ? '#e0c040' : '#e04a32') : b.man ? '#7fb6ea' : b.burn ? '#ff9a3c' : (b.f > .5 ? '#d9a13c' : b.f > .25 ? '#e0762c' : '#e04a32'); c.fillRect(x, y, Math.max(pix, Math.round(w * b.f)), h);
       if (b.sh > 0) { c.fillStyle = '#9fd4ff'; c.fillRect(x, y - 2 * pix, Math.max(pix, Math.round(w * Math.min(1, b.sh))), pix); }
+      if (b.hk > 0) { c.fillStyle = COLR.dark; c.fillRect(x - pix, y - 6 * pix, w + 2 * pix, 4 * pix); c.fillStyle = '#8ff4ff'; c.fillRect(x, y - 5 * pix, Math.max(pix, Math.round(w * b.hk)), 2 * pix); } // Crystal Husk bar (63-mods.js)
       c.globalAlpha = 1;
-      if (b.boss) text(b.type ? QZ.mname(b.type) : b.name, p.x, y - LH - 2 * pix, COLR.tx, { align: 'c', outline: COLR.dark });
+      if (b.boss) text(b.type ? QZ.mname(b.type) : b.name, p.x, y - LH - (b.hk > 0 ? 7 : 2) * pix, COLR.tx, { align: 'c', outline: COLR.dark });
     }
     const [iL, iT, iR, iB] = R.safe, Wr = W - iR, Hb = H - iB, tch = U.touch, mouse = U.inside && !tch && !U.panning;
     const over = (x, y, w, h) => mouse && U.mx >= x && U.mx <= x + w && U.my >= y && U.my <= y + h;
@@ -362,7 +424,7 @@ const UI = (() => {
       PX.icon(c, st[0], x, iy, s, st[0] === 'flame' ? .55 + .45 * (G.lives / G.maxLives) : 1); if (st[0] === 'coin') { goldPos.x = x + iw * s / 2; goldPos.y = iy + ih * s / 2; }
       x += iw * s + 2 * s; text(st[1], x, y0 + Math.round((hS - LH) / 2) + s, st[2]); x += Math.max(tw(st[1]), tw('000')) + 6 * s;
     }
-    const wn = (QZ.on ? tr('第 ' + (G.level + 1) + ' 層 · ', 'Floor ' + (G.level + 1) + ' · ') : '') + tr('第 ' + Math.max(1, waveNumber()) + ' 波', 'Wave ' + Math.max(1, waveNumber())), callable = G.phase === 'play' && !G.spawning && !G.bossWave && G.nextIn > .4;
+    const wn = (QZ.on ? tr('第 ' + (G.level + 1) + ' 層 · ', 'Floor ' + (G.level + 1) + ' · ') : '') + tr('第 ' + Math.max(1, waveNumber()) + ' 波', 'Wave ' + Math.max(1, waveNumber())), callable = G.phase === 'play' && !G.spawning && !G.bossWave && G.nextIn > .4 && !OD();
     let sub, frac = -1;
     if (G.phase === 'play') { if (!G.spawning && !G.bossWave && G.nextIn > 0) { sub = callable && (tch || over(U.waveRect ? U.waveRect.x : -1, U.waveRect ? U.waveRect.y : -1, U.waveRect ? U.waveRect.w : 0, U.waveRect ? U.waveRect.h : 0)) ? (tch ? tr('點擊召喚 · +', 'Tap to call · +') : tr('立即召喚 · +', 'Call now · +')) + Math.round(G.nextIn * 3) : tr('下一波：' + Math.ceil(G.nextIn) + ' 秒', 'Next wave in ' + Math.ceil(G.nextIn)); frac = 1 - G.nextIn / 6.5; } else { const n = G.mons.length + G.queue.length; sub = tr('路上 ' + n + ' 隻', n + ' on the road'); } }
     else sub = G.phase === 'defeat' ? tr('烽火熄滅了', 'The fire has died') : G.phase === 'clear' ? tr('首領已被擊倒', 'Boss defeated') : tr('新戰場即將出現', 'A new pass awaits');
@@ -405,9 +467,9 @@ const UI = (() => {
         if (hotIt && !tch) { const l = QZ.mname(hotIt.it.g.type) + ' · ' + QZ.mtip(hotIt.it.g.type), w = tw(l) + pad * 2, xx = clamp(Math.round(hotIt.x), 4 * s + iL, Wr - w - 4 * s); plate(xx, yp + ch + 2 * s, w, LH + pad, { bd: COLR.bdHi }); text(l, xx + pad, yp + ch + 2 * s + Math.round(pad / 2), COLR.tx); }
       }
     }
-    const hotC = over(xc, yc, cW, hW); U.cmdRect = { id: 'cmd', x: xc, y: yc, w: cW, h: hW, hot: hotC, fn: toggleCommand, hud: true }; U.hud.push(U.cmdRect); if (hotC) U.hudHot = true;
+    if (!OD()) { const hotC = over(xc, yc, cW, hW); U.cmdRect = { id: 'cmd', x: xc, y: yc, w: cW, h: hW, hot: hotC, fn: toggleCommand, hud: true }; U.hud.push(U.cmdRect); if (hotC) U.hudHot = true;
     plate(xc, yc, cW, hW, hotC ? { bd: COLR.bdHi, bg: COLR.bg2 } : you ? { bd: COLR.bdHi } : {});
-    PX.icon(c, ic, xc + pad, yc + pad - s, s); text(ct, xc + pad + icw + 3 * s, yc + pad, you ? COLR.amber : COLR.tx); text(cs, xc + pad, yc + pad + LH + s, COLR.dim);
+    PX.icon(c, ic, xc + pad, yc + pad - s, s); text(ct, xc + pad + icw + 3 * s, yc + pad, you ? COLR.amber : COLR.tx); text(cs, xc + pad, yc + pad + LH + s, COLR.dim); } else U.cmdRect = null;
     // Today's quests, tracked during a learning run.
     if (QZ.on && (G.phase === 'play' || G.phase === 'clear') && Wr - iL > 150 * s) {
       const ql = QUEST.roll().list.filter(q => !q.claimed), hd = tr('今日任務', "Today's quests");
@@ -421,6 +483,8 @@ const UI = (() => {
       }
     }
     { const wl = wxLabel(), ww = tw(wl) + pad * 2, hh = LH + pad * 2 - s; let wy = y0 + hS + g3; if (wl && x0 + ww < W - 10 * s && (yw >= wy + hh + g3 || xw >= x0 + ww + g3) && (yc >= wy + hh + g3 || xc >= x0 + ww + g3)) { plate(x0, wy, ww, hh, { bd: '#3a4a66' }); text(wl, x0 + pad, wy + pad - s, '#b8d4ff'); wy += hh + g3; }
+      // Environs: the rule of an active map event (flood, frozen stream, dust, oil) under the weather (89n-environs.js).
+      for (const [el, ec] of envLabels()) { const ew = tw(el) + pad * 2; if (x0 + ew < W - 10 * s && (yw >= wy + hh + g3 || xw >= x0 + ew + g3) && (yc >= wy + hh + g3 || xc >= x0 + ew + g3)) { plate(x0, wy, ew, hh, { bd: ec }); text(el, x0 + pad, wy + pad - s, '#d8ecff'); wy += hh + g3; } }
       // Materials carried this run.
       U.matPos = U.matPos || {}; U.matBump = Math.max(0, (U.matBump || 0) - R.frameDt * 4);
       if (MAT_KEYS.some(k => G.mats[k] > 0) || SHOW.fly.length) { let mw = pad; for (const k of MAT_KEYS) mw += PX.iconSize(MATS[k].icon)[0] * s + 2 * s + tw('' + G.mats[k]) + 5 * s; mw += pad - 5 * s; if (x0 + mw < xw - g3 || wy >= yw + hW) { const bump = Math.round(U.matBump * 2 * s); plate(x0, wy - bump, mw, hh + bump, { bd: U.matBump > .1 ? '#9fd0ff' : '#4a5a7a' }); let mx = x0 + pad; for (const k of MAT_KEYS) { const [iw, ih] = PX.iconSize(MATS[k].icon); PX.icon(c, MATS[k].icon, mx, wy + Math.round((hh - ih * s) / 2), s, G.mats[k] ? 1 : .35); U.matPos[k] = [mx + iw * s / 2, wy + hh / 2]; mx += iw * s + 2 * s; text('' + G.mats[k], mx, wy + pad - s, G.mats[k] ? COLR.tx : COLR.dim); mx += tw('' + G.mats[k]) + 5 * s; } wy += hh + g3; } }
@@ -429,7 +493,7 @@ const UI = (() => {
     }
     // Picked-up materials fly to their counter.
     for (let i = SHOW.fly.length - 1; i >= 0; i--) { const f = SHOW.fly[i]; f.t += R.frameDt; const to = U.matPos && U.matPos[f.k]; if (!to) { if (f.t > 1) SHOW.fly.splice(i, 1); continue; } if (!f.sx) { const p = proj(f.x, f.y, f.z); f.sx = p.x; f.sy = p.y; } const u = sat(f.t / .75), e = u * u * (3 - 2 * u), cx = (f.sx + to[0]) / 2, cy = Math.min(f.sy, to[1]) - 60 * s, a = 1 - e; const px = a * a * f.sx + 2 * a * e * cx + e * e * to[0], py = a * a * f.sy + 2 * a * e * cy + e * e * to[1], ic = MATS[f.k].icon, [iw, ih] = PX.iconSize(ic); PX.icon(c, ic, Math.round(px - iw * s), Math.round(py - ih * s), s * 2); if (u >= 1) { SHOW.fly.splice(i, 1); U.matBump = 1; sfx('coin', CAM.x, CAM.z, .5, 1.4); } }
-    const dpr = R.dpr || 1, hB = LH + pad * 2 - s, zb = tch ? Math.max(22 * s, Math.round(40 * dpr)) : hB, yB = Hb - zb - 5 * s; let tipB = null;
+    const dpr = R.dpr || 1, hB = LH + pad * 2 - s, zb = tch || OD() ? Math.max(22 * s, Math.round((OD() ? 48 : 40) * dpr)) : hB, yB = Hb - zb - 5 * s; let tipB = null;
     const sq = (id, x, w, fn, tip, icon, on) => {
       const r = { id, x, y: yB, w, h: zb, fn, hud: true }, hot = over(x, yB, w, zb), down = U.press === id, dy = down ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipB = { x: x + w / 2, tip }; }
       plate(x, yB + dy, w, zb, hot || down ? { bd: COLR.bdHi, bg: COLR.bg2 } : on ? { bd: '#8a6a3a' } : {}); icon(x, yB + dy, hot || down); return r;
@@ -440,9 +504,9 @@ const UI = (() => {
     const corners = (x, y) => { const u = Math.round(zb / 9), q = Math.round(zb / 5), f = isFull(); c.fillStyle = COLR.tx; for (const [ax, ay] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const cx = x + (ax ? zb - q - u : q), cy = y + (ay ? zb - q - u : q), ix = f ? (ax ? -1 : 1) : (ax ? 1 : -1), iy = f ? (ay ? -1 : 1) : (ay ? 1 : -1); c.fillRect(cx, cy, u, u); c.fillRect(cx - ix * u, cy, u, u); c.fillRect(cx, cy - iy * u, u, u); } };
     const play = G.phase === 'play' || G.phase === 'defeat', nR = (fullscreenOK() && tch ? 3 : 2), rightW = nR * zb + (nR - 1) * g3;
     let xl = 5 * s + iL;
-    if (QZ.on) { const house = (x, y, hot) => { const u = Math.max(1, Math.round(zb / 16)), cx = x + Math.round(zb / 2), b = y + Math.round(zb * .74); c.fillStyle = hot ? COLR.amber : COLR.tx; for (let i = 0; i < 5; i++) c.fillRect(cx - (i + 1) * u, b - 7 * u + i * u, (i + 1) * 2 * u, u); c.fillRect(cx - 4 * u, b - 2 * u, 8 * u, 2 * u); c.fillRect(cx - 4 * u, b - 3 * u, u, u); c.fillRect(cx + 3 * u, b - 3 * u, u, u); c.fillStyle = COLR.dark; c.fillRect(cx - u, b - 3 * u, 2 * u, 3 * u); }; sq('home', xl, zb, goHome, tr('返回大廳', 'Back to the lobby'), house, false); xl += zb + g3; }
+    if (QZ.on || OD()) { const house = (x, y, hot) => { const u = Math.max(1, Math.round(zb / 16)), cx = x + Math.round(zb / 2), b = y + Math.round(zb * .74); c.fillStyle = hot ? COLR.amber : COLR.tx; for (let i = 0; i < 5; i++) c.fillRect(cx - (i + 1) * u, b - 7 * u + i * u, (i + 1) * 2 * u, u); c.fillRect(cx - 4 * u, b - 2 * u, 8 * u, 2 * u); c.fillRect(cx - 4 * u, b - 3 * u, u, u); c.fillRect(cx + 3 * u, b - 3 * u, u, u); c.fillStyle = COLR.dark; c.fillRect(cx - u, b - 3 * u, 2 * u, 3 * u); }; sq('home', xl, zb, goHome, OD() ? tr('回到開始畫面', 'Back to the start') : tr('返回大廳', 'Back to the lobby'), house, false); xl += zb + g3; }
     sq('pause', xl, zb, togglePause, G.paused ? tr('繼續 (P)', 'Resume (P)') : tr('暫停 (P)', 'Pause (P)'), bars, G.paused); xl += zb + g3;
-    sq('speed', xl, zb, cycleSpeed, tr('速度 (Tab)', 'Speed (Tab)'), label(G.speed + 'x', G.speed > 1 ? COLR.amber : COLR.tx), G.speed > 1); xl += zb + g3;
+    if (!OD()) { sq('speed', xl, zb, cycleSpeed, tr('速度 (Tab)', 'Speed (Tab)'), label(G.speed + 'x', G.speed > 1 ? COLR.amber : COLR.tx), G.speed > 1); xl += zb + g3; }
     { const on = AU.ready && !AU.muted, icn = on ? 'sound' : 'mute', k = Math.max(s, Math.floor(zb / 14)), [iw2, ih2] = PX.iconSize(icn), lbl = tch ? tr('點擊開聲', 'Tap for sound') : tr('點擊開聲', 'Click for sound'), wl = iw2 * s + 3 * s + tw(lbl) + pad * 2;
       const wide = !AU.ready && xl + wl + g3 + rightW + 5 * s + iR <= W;
       U.soundRect = sq('sound', xl, wide ? wl : zb, soundTap, AU.ready ? (AU.muted ? tr('聲音已關 (M)', 'Sound is off (M)') : tr('聲音已開 (M)', 'Sound is on (M)')) : tr('聲音', 'Sound'), (x, y) => { if (wide) { PX.icon(c, icn, x + pad, y + Math.round((zb - ih2 * s) / 2), s, .85); text(lbl, x + pad + iw2 * s + 3 * s, y + Math.round((zb - LH) / 2) + s, COLR.tx); } else PX.icon(c, icn, x + Math.round((zb - iw2 * k) / 2), y + Math.round((zb - ih2 * k) / 2), k, AU.ready ? 1 : .8); }, !AU.ready);
@@ -457,7 +521,7 @@ const UI = (() => {
     U.qbarRect = null; U.weakRect = null;
     const qNarrow = (() => { const nq = QZ.loadout().length + 2, qw = Math.max(zb, 22 * s); return xr - xl - 2 * g3 < nq * qw + (nq + 1) * g3; })();
     if (G.phase === 'play' && G.B && !(qNarrow && U.menu)) {
-      const ld = QZ.loadout(), nq = ld.length, qw = Math.max(zb, 22 * s), qh = Math.max(zb, 26 * s), wk = weakAvailable(), nv = BEACON.lv('nova') >= 1, nb = nq + 1 + (wk ? 1 : 0) + (nv ? 1 : 0), swLbl = U.swap ? tr('完成', 'Done') : tr('換塔', 'Swap'), swW = Math.max(qw, tw(swLbl) + 2 * pad + Math.round(qw * .5)), wq = (nb - 1) * qw + swW + (nb - 1) * g3 + (wk ? 2 * g3 : 0);
+      const ld = QZ.loadout(), nq = ld.length, qw = Math.max(zb, 22 * s), qh = Math.max(zb, 26 * s), wk = !OD() && weakAvailable(), nb = nq + (OD() ? 0 : 1) + (wk ? 1 : 0), swLbl = U.swap ? tr('完成', 'Done') : tr('換塔', 'Swap'), swW = OD() ? qw : Math.max(qw, tw(swLbl) + 2 * pad + Math.round(qw * .5)), wq = (nb - 1) * qw + swW + (nb - 1) * g3 + (wk ? 2 * g3 : 0);
       const fit = xr - g3 - xl - g3 >= wq, xq0 = fit ? Math.round(clamp((W - wq) / 2, xl + g3, xr - g3 - wq)) : Math.round(clamp((W - wq) / 2, 4 * s + iL, Wr - wq - 4 * s)), yq = fit ? yB + zb - qh : yB - g3 - qh;
       U.qbarRect = { x: xq0, y: yq, w: wq, h: qh };
       const qb = (id, x, w, fn, tip, on, draw, bd) => { const r = { id, x, y: yq, w, h: qh, fn, hud: true }, hot = over(x, yq, w, qh), dn = U.press === id, dy = dn ? s : 0; U.hud.push(r); if (hot) { U.hudHot = true; tipQ = { x: x + w / 2, tip }; } plate(x, yq + dy, w, qh, hot || dn ? { bd: COLR.bdHi, bg: COLR.bg2 } : on ? { bd: '#e8b04a', bg: '#2a2418' } : bd ? { bd } : {}); draw(x, yq + dy, hot); };
@@ -474,18 +538,14 @@ const UI = (() => {
         }, target ? '#e8b04a' : null);
       });
       const xs = xq0 + nq * (qw + g3);
-      qb('qswap', xs, swW, () => { if (U.swap) closeSwap(); else openSwap(); }, sw ? tr('完成換塔 (Esc)', 'Done (Esc)') : tr('換塔：選擇出戰的 6 座塔', 'Swap: choose your 6 towers'), !!sw, (x2, y2) => {
+      if (!OD()) qb('qswap', xs, swW, () => { if (U.swap) closeSwap(); else openSwap(); }, sw ? tr('完成換塔 (Esc)', 'Done (Esc)') : tr('換塔：選擇出戰的 6 座塔', 'Swap: choose your 6 towers'), !!sw, (x2, y2) => {
         const u = Math.max(1, Math.round(qh / 18)), cx = x2 + pad + 4 * u, cy = y2 + Math.round(qh / 2); c.fillStyle = sw ? COLR.amber : COLR.tx;
         c.fillRect(cx - 4 * u, cy - 3 * u, 8 * u, u); c.fillRect(cx + 2 * u, cy - 5 * u, u, 5 * u); c.fillRect(cx + 3 * u, cy - 4 * u, u, 3 * u);
         c.fillRect(cx - 4 * u, cy + 2 * u, 8 * u, u); c.fillRect(cx - 3 * u, cy, u, 5 * u); c.fillRect(cx - 4 * u, cy + u, u, 3 * u);
         text(swLbl, cx + 6 * u, cy - Math.round(LH / 2) + s, sw ? COLR.amber : COLR.tx);
       }, sw ? '#e8b04a' : null);
-      if (nv) {
-        const xn = xs + swW + g3, rdy = NOVA.cd <= 0;
-        qb('nova', xn, qw, () => { if (!fireNova()) deny(); }, tr('烽火新星 [N]', 'Beacon nova [N]'), false, (x2, y2) => { const [iw, ih] = PX.iconSize('meteor'); PX.icon(c, 'meteor', x2 + Math.round((qw - iw * s) / 2), y2 + Math.round((qh - ih * s) / 2) - 2 * s, s, rdy ? 1 : .35); if (!rdy) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, Math.round((qh - 2 * s) * NOVA.cd / novaCD())); text('' + Math.ceil(NOVA.cd), x2 + qw / 2, y2 + qh - LH - s, COLR.dim, { align: 'c' }); } else { c.globalAlpha = .2 + .15 * Math.sin(G.t * 5); c.fillStyle = '#ff9040'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, qh - 2 * s); c.globalAlpha = 1; } }, rdy ? '#ff9040' : null);
-      }
       if (wk) {
-        const xw2 = xs + swW + (nv ? qw + g3 : 0) + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6); U.weakRect = { x: xw2, y: yq, w: qw, h: qh };
+        const xw2 = xs + swW + 3 * g3, pulse = .5 + .5 * Math.sin(G.t * 6); U.weakRect = { x: xw2, y: yq, w: qw, h: qh };
         qb('weak', xw2, qw, () => U.doWeak(), tr('弱點 [B]', 'Weak point [B]'), false, (x2, y2) => { c.globalAlpha = .25 + .35 * pulse; c.fillStyle = '#ff5040'; c.fillRect(x2 + s, y2 + s, qw - 2 * s, qh - 2 * s); c.globalAlpha = 1; const [iw, ih] = PX.iconSize('skull'), k2 = Math.max(s, Math.floor(qw / (iw + 4))); PX.icon(c, 'skull', x2 + Math.round((qw - iw * k2) / 2), y2 + Math.round((qh - ih * k2) / 2), k2, 1); }, '#ff6050');
       }
       yUp = Math.min(yUp, yq - g3);
@@ -521,6 +581,41 @@ const UI = (() => {
       plate(xf2, yf, w, hB, hotF ? { bd: COLR.bdHi, bg: COLR.bg2 } : { bd: '#8a6a3a' }); text(lbl, xf2 + pad, yf + pad - s, COLR.tx);
       U.followRect = { id: 'follow', x: xf2, y: yf, w, h: hB, hot: hotF, fn: () => { camReset(); sfx('uiClick', CAM.x, CAM.z, .6); }, hud: true }; U.hud.push(U.followRect); if (hotF) U.hudHot = true; if (!fits) yUp = yf - g3;
     } else U.followRect = null;
+    // Castle abilities: a column at the right edge above the zoom buttons (and above the quick bar or the
+    // follow button when they reach that far). Ready buttons glow; on cooldown a dark wipe drains with the seconds left.
+    U.castRect = null;
+    if (G.phase === 'play' && G.B && !U.swap && !OD()) {
+      const ids = CAST.ids.filter(castOK);
+      if (ids.length) {
+        const cb = Math.max(tch ? Math.round(44 * dpr) : 0, zb, 26 * s), xcb = Wr - 5 * s - cb, qr = U.qbarRect, fr = U.followRect; let yb = yB - g3;
+        if (qr && qr.x + qr.w > xcb - g3) yb = Math.min(yb, qr.y - g3);
+        if (fr && fr.x + fr.w > xcb - g3 && fr.y < yB) yb = Math.min(yb, fr.y - g3);
+        const top = yb - ids.length * cb - (ids.length - 1) * g3, now = performance.now(); U.castRect = { x: xcb, y: top, w: cb, h: yb - top }; U.castFl = U.castFl || {};
+        let ctip = null;
+        ids.forEach((id, i) => {
+          const y = top + i * (cb + g3), st = castStat(id), cd = CAST.cd[id], rdy = cd <= 0, aim = !!U.aim && U.aim.id === id, hot = over(xcb, y, cb, cb), dn = U.press === 'cast' + id, dy = dn ? s : 0, nm = CAST.name[id], hex = id === 'smog' ? '#8fe06a' : '#ff9040';
+          U.hud.push({ id: 'cast' + id, cast: id, x: xcb, y, w: cb, h: cb, hud: true, fn: () => castBtn(id) }); if (hot) { U.hudHot = true; ctip = { y: y + cb / 2, tip: tr(nm[0], nm[1]) + ' [' + CAST.key[id] + '] · ' + tr('拖到戰場上施放', 'drag onto the field') }; }
+          if (rdy && U.castFl[id] === false) U.castFl[id] = now; else if (!rdy) U.castFl[id] = false;
+          plate(xcb, y + dy, cb, cb, aim ? { bd: '#ffe68a', bg: '#3a2c14' } : hot || dn ? { bd: COLR.bdHi, bg: COLR.bg2 } : rdy ? { bd: hex } : {});
+          if (rdy) { c.globalAlpha = aim ? .3 + .25 * Math.sin(G.t * 9) : .12 + .1 * Math.sin(G.t * 4 + i); c.fillStyle = aim ? '#ffd75a' : hex; c.fillRect(xcb + s, y + dy + s, cb - 2 * s, cb - 2 * s); c.globalAlpha = 1; }
+          const [iw, ih] = PX.iconSize(CAST.icon[id]), k = Math.max(s, Math.floor((cb - 8 * s) / iw)); PX.icon(c, CAST.icon[id], xcb + Math.round((cb - iw * k) / 2), y + dy + Math.round((cb - ih * k) / 2), k, rdy ? 1 : .4);
+          if (!rdy) {
+            const f = sat(cd / st.cd), hh = Math.round((cb - 2 * s) * f); c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(xcb + s, y + dy + s, cb - 2 * s, hh); c.fillStyle = hex; c.fillRect(xcb + s, y + dy + s + hh, cb - 2 * s, s);
+            text('' + Math.ceil(cd), xcb + cb / 2, y + dy + Math.round((cb - LH) / 2) + s, COLR.tx, { align: 'c', outline: COLR.dark });
+          }
+          if (typeof U.castFl[id] === 'number' && now - U.castFl[id] < 500) { c.globalAlpha = 1 - (now - U.castFl[id]) / 500; c.fillStyle = '#ffe68a'; c.fillRect(xcb, y, cb, cb); c.globalAlpha = 1; }
+          if (!tch) text(CAST.key[id], xcb + 2 * s, y + dy + s, rdy ? COLR.amber : COLR.dim);
+        });
+        if (ctip && !tch && !U.aim) { const w = tw(ctip.tip) + pad * 2; plate(xcb - g3 - w, Math.round(ctip.y - hB / 2), w, hB, { bd: COLR.bdHi }); text(ctip.tip, xcb - g3 - w + pad, Math.round(ctip.y - hB / 2) + pad - s, COLR.tx); }
+        // While aiming: what to do next, next to the pointer (above the finger on touch).
+        if (U.aim) {
+          const a = U.aim, l = a.onBtn ? tr('放開即取消', 'Let go to cancel') : a.pt && !a.ok ? tr('太遠了', 'Too far') : a.drag || (U.gest && U.gest.mode === 'aim') ? tr('放開施放 · 拖回按鈕取消', 'Release to cast · back to cancel') : tch ? tr('點擊戰場施放', 'Tap the field to cast') : tr('點擊戰場施放 · Esc 取消', 'Click the field · Esc cancels'), w = tw(l) + pad * 2;
+          const live = (U.gest && U.gest.mode === 'aim') || (!tch && U.inside), ax = live ? U.mx : xcb - g3 - w / 2, ay = live ? U.my - (tch ? 70 * dpr : 0) : top + cb / 2;
+          const xx = clamp(Math.round(ax + (live && !tch ? 14 * s : -w / 2)), 2 * s + iL, Wr - w - 2 * s), yy = clamp(Math.round(ay + (live && !tch ? 12 * s : -hB / 2)), R.hudTop || 0, Hb - hB - 2 * s);
+          plate(xx, yy, w, hB, { bd: a.pt && !a.ok ? COLR.red : '#ffe68a' }); text(l, xx + pad, yy + pad - s, a.pt && !a.ok ? '#ff9a7a' : '#ffe68a');
+        }
+      }
+    }
     if (tipB && !tch) { const w = tw(tipB.tip) + pad * 2, x = clamp(Math.round(tipB.x - w / 2), 4 * s + iL, Wr - w - 4 * s); plate(x, yB - g3 - hB, w, hB, { bd: COLR.bdHi }); text(tipB.tip, x + pad, yB - g3 - hB + pad - s, COLR.tx); yUp = Math.min(yUp, yB - g3 - hB - g3); }
     const wrap = (str, maxW) => { const out = []; let cur2 = ''; const cjk = /[\u2e80-\uffff]/.test(str), sp = cjk ? '' : ' '; for (const wd of cjk ? [...str] : str.split(' ')) { const t = cur2 ? cur2 + sp + wd : wd; if (cur2 && tw(t) > maxW) { out.push(cur2); cur2 = wd; } else cur2 = t; } if (cur2) out.push(cur2); return out; };
     const boxW = Wr - iL - 10 * s;
@@ -531,7 +626,7 @@ const UI = (() => {
       c.globalAlpha = a; plate(x, y, w, h, { bd: d.boss ? COLR.ember : '#8a6a3a' }); text(head, x + w / 2, y + pad - s, COLR.amber, { align: 'c' }); lines.forEach((l, k) => text(l, x + w / 2, y + pad - s + (k + 1) * LH, COLR.tx, { align: 'c' })); c.globalAlpha = 1; yUp = y - g3;
     } else {
       const first = U.titleT < 16, a = tch ? sat(Math.min(U.titleT - 7.2, first ? 1 : 3 - U.moved, U.manual && !first ? 0 : 1, 62 - U.titleT)) : sat(Math.min(U.titleT - 7.2, 3 - Math.min(U.moved, U.idle > 20 ? U.moved : 0) + (U.titleT < 18 ? 8 : 0)));
-      if (a > .02 && !U.menu && !G.paused && !QZ.blocking()) {
+      if (a > .02 && !U.menu && !G.paused && !QZ.blocking() && !OD()) {
         const parts = QZ.lang !== 'en' ? (tch ? ['點擊塔位建塔', '拖曳移動視角', '雙指或雙擊縮放'] : ['點擊塔位建塔', '1-6 選塔', '空白鍵召喚下一波', '滾輪縮放，拖曳移動視角']) : tch ? ['Tap a pad to build', 'Drag to look around', 'Pinch or double-tap to zoom'] : ['Click a pad to build', '1-6 pick a tower', 'Space calls the next wave', 'Wheel zooms, drag moves the view'];
         let lines = [parts.join(' · ')]; if (tw(lines[0]) + pad * 2 > boxW) { lines = parts.length > 3 ? [parts.slice(0, 2).join(' · '), parts.slice(2).join(' · ')] : parts; if (lines.some(l => tw(l) + pad * 2 > boxW)) lines = parts; }
         let w = 0; for (const l of lines) w = Math.max(w, tw(l)); w += pad * 2; const h = LH * lines.length + pad * 2 - s, hx = Math.round((iL + Wr - w) / 2), hy = yUp - h;
@@ -567,7 +662,7 @@ const UI = (() => {
       if (!m.tower) {
         const LD = QZ.loadout(), nL = LD.length, bwid = 31 * s, bh0 = 35 * s, gapb = 3 * s, perRow = nL * bwid + (nL - 1) * gapb + 12 * s <= Wr - iL - 8 * s ? nL : Math.ceil(nL / 2), nRow = Math.ceil(nL / perRow), rowW = perRow * bwid + (perRow - 1) * gapb, bh = nRow * bh0 + (nRow - 1) * gapb;
         let lit = null; const fk = U.gp.active ? LD[m.focus % nL] : null;
-        const lines = k => k ? [QZ.tname(k)].concat(QZ.tdesc(k)) : QZ.lang !== 'en' ? (tch ? ['選擇一座塔', '點一下看介紹，', '再點一下就建造。'] : ['選擇一座塔', '移到塔上或按 1-6', '查看介紹。']) : tch ? ['Choose a tower', 'Tap one to see what it does,', 'then tap it again to build.'] : ['Choose a tower', 'Hover or press 1 to 6', 'to see what each does.'];
+        const lines = k => k ? [QZ.tname(k)].concat(QZ.tdesc(k)) : QZ.lang !== 'en' ? (tch && !OD() ? ['選擇一座塔', '點一下看介紹，', '再點一下就建造。'] : ['選擇一座塔', '移到塔上或按 1-6', '查看介紹。']) : tch && !OD() ? ['Choose a tower', 'Tap one to see what it does,', 'then tap it again to build.'] : ['Choose a tower', 'Hover or press 1 to 6', 'to see what each does.'];
         let textW = tw(tr('再點一下建造', 'Tap again to build')); { const zl = padLabel(m.pad); if (zl) textW = Math.max(textW, tw(tr('在此建塔', 'Build here')) + tw(zl[0]) + 8 * s); } for (const k of [null].concat(QZ.loadout())) for (const l of lines(k)) textW = Math.max(textW, tw(l));
         const wP = Math.max(rowW, textW) + mp * 2, hP = mp * 2 + LH + 3 * s + bh + 4 * s + LH * 3 + 2 * s + (tch ? LH + s : 0), [px, py] = place(wP, hP);
         U.menuRect = { x: px, y: py, w: wP, h: hP };
@@ -575,7 +670,7 @@ const UI = (() => {
         const bx0 = px + Math.round((wP - rowW) / 2), by1 = py + mp + LH + 3 * s, by = by1;
         LD.forEach((kind, i) => {
           const d = TOWER[kind], cost = tcost(kind, 0), can = G.gold >= cost, bx = bx0 + (i % perRow) * (bwid + gapb), by = by1 + Math.floor(i / perRow) * (bh0 + gapb), bh = bh0;
-          const r = button(bx, by, bwid, bh, 'b' + kind, can, () => { if (U.touch && m.sel !== kind) { m.sel = kind; sfx('uiHover', m.pad.x, m.pad.z, .8); } else doBuild(m.pad, kind); }, kind, m.sel === kind);
+          const r = button(bx, by, bwid, bh, 'b' + kind, can, () => { if (U.touch && !OD() && m.sel !== kind) { m.sel = kind; sfx('uiHover', m.pad.x, m.pad.z, .8); } else doBuild(m.pad, kind); }, kind, m.sel === kind);
           const [iw, ih] = PX.iconSize(d.icon); PX.icon(c, d.icon, bx + Math.round((bwid - iw * s) / 2), by + 6 * s + r.dy, s, can ? 1 : .45);
           if (!tch) text('' + (i + 1), bx + 3 * s, by + 2 * s + r.dy, COLR.dim);
           const cw2 = 8 * s + 2 * s + tw('' + cost), cx0 = bx + Math.round((bwid - cw2) / 2);
@@ -586,26 +681,26 @@ const UI = (() => {
         text(ls[0], px + mp, ty, lit || fk ? COLR.tx : COLR.dim); text(ls[1], px + mp, ty + LH + s, COLR.dim); if (ls[2]) text(ls[2], px + mp, ty + LH * 2 + s, COLR.dim);
         if (tch && m.sel) { const can = G.gold >= tcost(m.sel, 0); text(can ? tr('再點一下建造', 'Tap again to build') : tr('金幣不足', 'Not enough gold yet'), px + mp, ty + LH * 3 + 2 * s, can ? COLR.amber : COLR.red); }
       } else {
-        const t = m.tower, d = t.def, maxed = t.lvl >= TOWER_MAX, upc = maxed ? 0 : tcost(t.kind, t.lvl + 1), hasU = maxed && !!ULT[ultKey(t)], uRdy = hasU && ultReady(t), mn = maxed ? {} : matNeed(t.kind, t.lvl + 1), mOK = matOK(mn), mNeed = Object.keys(mn).length > 0, can = maxed ? uRdy : G.gold >= upc && mOK && t.state === 'active', refund = Math.round(t.spent * .6), L1 = t.lvl + 1;
-        const ul = maxed ? (hasU ? (t.ultT > 0 ? ultName(t) + ' ' + Math.ceil(t.ultT) + tr('秒', 's') : ultName(t) + ' (U)') : tr('已達最高級', 'Max level')) : tr('升級 ', 'Upgrade ') + upc, sl = m.sellArm ? tr('確定 +', 'Confirm +') + refund : tr('出售 +', 'Sell +') + refund, iw9 = 9 * s, bw3 = Math.max(tw(ul), tw(sl), tw(tr('確定 +', 'Confirm +') + refund)) + iw9 + 11 * s, bh = (tch ? 24 : 15) * s, by0 = Math.round((bh - LH) / 2);
+        const t = m.tower, d = t.def, maxed = t.lvl >= (OD() ? OPENDAY.MAXLV : TOWER_MAX), upc = maxed ? 0 : tcost(t.kind, t.lvl + 1), hasU = maxed && !OD() && !!ULT[ultKey(t)], uRdy = hasU && ultReady(t), mn = maxed ? {} : matNeed(t.kind, t.lvl + 1), mOK = matOK(mn), mNeed = Object.keys(mn).length > 0, can = maxed ? uRdy : G.gold >= upc && mOK && t.state === 'active', refund = Math.round(t.spent * .6), L1 = t.lvl + 1;
+        const ul = maxed ? (hasU ? (t.ultT > 0 ? ultName(t) + ' ' + Math.ceil(t.ultT) + tr('秒', 's') : ultName(t) + ' (U)') : tr('已達最高級', 'Max level')) : tr('升級 ', 'Upgrade ') + upc, sl = m.sellArm ? tr('確定 +', 'Confirm +') + refund : tr('出售 +', 'Sell +') + refund, iw9 = 9 * s, bw3 = Math.max(tw(ul), tw(sl), tw(tr('確定 +', 'Confirm +') + refund)) + iw9 + 11 * s, bh = (tch || OD() ? 24 : 15) * s, by0 = Math.round((bh - LH) / 2);
         const st = towerStat(t.kind, t.lvl, false);
         const nx = maxed ? (t.kind === 'banner' || t.kind === 'alchemy' || t.kind === 'lantern' ? tr('已達最高級', 'Fully upgraded') : tr('擊殺 ' + t.kills, t.kills + ' kills')) : mNeed ? tr('升級需要：', 'Upgrade needs: ') + matText(mn) : tr('下一級：', 'Next: ') + towerStat(t.kind, L1, true);
         const mxh = towerMaxHp(t), hl = t.down > 0 ? tr('失效中 · ' + Math.ceil(t.down) + ' 秒後恢復', 'Knocked out · back in ' + Math.ceil(t.down) + 's') : tr('生命 ', 'Health ') + Math.ceil(t.hp) + '/' + mxh;
-        const rep = needsRepair(t), rc = rep ? repairCost(t) : 0, canR = rep && G.gold >= rc, rl = tr('修理 ', 'Repair ') + rc, tg = TARGETABLE.has(t.kind), tgl = tr('目標：', 'Target: ') + tmodeName(t.tmode);
+        const rep = !OD() && needsRepair(t), rc = rep ? repairCost(t) : 0, canR = rep && G.gold >= rc, rl = tr('修理 ', 'Repair ') + rc, tg = !OD() && TARGETABLE.has(t.kind), tgl = tr('目標：', 'Target: ') + tmodeName(t.tmode);
         const wP = Math.max(bw3 * 2 + 3 * s, tw(QZ.tname(t.kind)) + 40 * s, tw(st), tw(nx), tw(hl), tg ? tw(tgl) + 20 * s : 0) + mp * 2, hP = mp * 2 + LH * 4 + 8 * s + bh + (rep ? bh + 3 * s : 0) + (tg ? bh + 3 * s : 0), [px, py] = place(wP, hP);
         U.menuRect = { x: px, y: py, w: wP, h: hP };
         plate(px, py, wP, hP); text(QZ.tname(t.kind), px + mp, py + mp - s, COLR.amber);
-        for (let i = 0; i <= TOWER_MAX; i++) PX.icon(c, i <= t.lvl ? 'star' : 'starEmpty', px + wP - mp - (TOWER_MAX + 1 - i) * 6 * s, py + mp, s);
+        { const tmx = OD() ? OPENDAY.MAXLV : TOWER_MAX; for (let i = 0; i <= tmx; i++) PX.icon(c, i <= t.lvl ? 'star' : 'starEmpty', px + wP - mp - (tmx + 1 - i) * 6 * s, py + mp, s); }
         text(st, px + mp, py + mp + LH + s, COLR.tx); text(nx, px + mp, py + mp + LH * 2 + 2 * s, maxed ? COLR.dim : mNeed ? (mOK ? COLR.amber : COLR.red) : COLR.ok);
         text(hl, px + mp, py + mp + LH * 3 + 3 * s, t.down > 0 ? COLR.red : t.hp < mxh * .5 ? COLR.amber : COLR.dim);
-        const by = py + mp + LH * 4 + 8 * s, bwf = Math.floor((wP - mp * 2 - 3 * s) / 2);
+        const by = py + mp + LH * 4 + 8 * s, bwf = OD() ? wP - mp * 2 : Math.floor((wP - mp * 2 - 3 * s) / 2);
         let r = button(px + mp, by, bwf, bh, 'up', can, () => (maxed ? doUlt(t) : doUpgrade(t)), null, uRdy);
         if (uRdy) { c.globalAlpha = .25 + .2 * Math.sin(G.t * 6); c.fillStyle = '#ffd75a'; c.fillRect(px + mp, by + r.dy, bwf, bh); c.globalAlpha = 1; }
         if (hasU && t.ultT > 0) { c.fillStyle = 'rgba(255,215,90,.35)'; c.fillRect(px + mp, by + bh - 2 * s, Math.round(bwf * (1 - t.ultT / ULT_CD)), 2 * s); }
         PX.icon(c, hasU ? 'star' : 'upgrade', px + mp + 4 * s, by + by0 + r.dy, s, can ? 1 : .4); text(ul, px + mp + 4 * s + iw9 + 3 * s, by + by0 + r.dy, uRdy ? '#ffe68a' : can ? COLR.tx : (maxed ? COLR.dim : COLR.red));
         if (hasU && (over(px + mp, by, bwf, bh) || tch)) { const u = ULT[ultKey(t)], dl = tr(u.dz, u.de), dw = tw(dl) + mp * 2, dx = clamp(px + Math.round((wP - dw) / 2), 4 * s + iL, Wr - dw - 4 * s), dyy = py + hP + 2 * s; plate(dx, dyy, dw, LH + mp, { bd: '#8a6a3a' }); text(dl, dx + mp, dyy + Math.round(mp / 2), '#ffe68a'); }
-        r = button(px + mp + bwf + 3 * s, by, bwf, bh, 'sell', true, () => { if (!m.sellArm) { m.sellArm = true; sfx('uiHover', t.x, t.z, .8); } else { buzz(16); doSell(t); } }, null, m.sellArm);
-        PX.icon(c, 'sell', px + mp + bwf + 7 * s, by + by0 + r.dy, s); text(sl, px + mp + bwf + 7 * s + iw9 + 3 * s, by + by0 + r.dy, m.sellArm ? COLR.ember : COLR.tx);
+        if (!OD()) { r = button(px + mp + bwf + 3 * s, by, bwf, bh, 'sell', true, () => { if (!m.sellArm) { m.sellArm = true; sfx('uiHover', t.x, t.z, .8); } else { buzz(16); doSell(t); } }, null, m.sellArm);
+        PX.icon(c, 'sell', px + mp + bwf + 7 * s, by + by0 + r.dy, s); text(sl, px + mp + bwf + 7 * s + iw9 + 3 * s, by + by0 + r.dy, m.sellArm ? COLR.ember : COLR.tx); }
         if (tg) { const ty2 = by + bh + 3 * s; r = button(px + mp, ty2, wP - mp * 2, bh, 'target', true, () => cycleTarget(t), null, false); PX.icon(c, 'skull', px + mp + 4 * s, ty2 + by0 + r.dy, s, .8); text(tgl, px + mp + 4 * s + iw9 + 3 * s, ty2 + by0 + r.dy, COLR.tx); }
         if (rep) { const ry = by + bh + 3 * s + (tg ? bh + 3 * s : 0); r = button(px + mp, ry, wP - mp * 2, bh, 'repair', canR, () => doRepair(t), null, false); PX.icon(c, 'upgrade', px + mp + 4 * s, ry + by0 + r.dy, s, canR ? 1 : .4); text(rl, px + mp + 4 * s + iw9 + 3 * s, ry + by0 + r.dy, canR ? '#9fe8b0' : COLR.red); }
       }
@@ -614,7 +709,7 @@ const UI = (() => {
     if (hot !== U.hotBtn && hot) sfx('uiHover', CAM.x, CAM.z, .5);
     U.hotBtn = hot;
     if (U.armed && mouse && G.phase === 'play') { const l = tr(QZ.tname(U.armed) + '：點擊塔位', QZ.tname(U.armed) + ': click a pad'), w = tw(l) + pad * 2; const xx = clamp(U.mx + 10 * s, 2 * s, W - w - 2 * s), yy = clamp(U.my + 10 * s, 2 * s, H - LH - pad * 2); plate(xx, yy, w, LH + pad * 2 - s, { bd: COLR.bdHi }); text(l, xx + pad, yy + pad - s, COLR.tx); }
-    if (U.titleT < 7 && !U.menu && !U.swap && !QZ.blocking()) {
+    if (U.titleT < 7 && !U.menu && !U.swap && !QZ.blocking() && !OD()) {
       const a = sat(Math.min((U.titleT - .4) * 1.5, (6.6 - U.titleT) * 1.2));
       if (a > 0) {
         const sc = s * 2, t1 = 'Cinderwatch', ln = QZ.land(G.B.bio), zh = QZ.lang !== 'en', full = ln + (QZ.on ? tr(' · 每個指令都要先答一題。', ' · Answer a question for every command.') : tr(' · 你接手之前由指揮官代打。', ' · The commander plays until you take over.')), t2 = tw(full) + pad * 4 > Wr - iL - 6 * s ? (QZ.on ? (zh ? [ln, '每個指令', '都要先答一題。'] : [ln, 'Answer a question', 'for every command.']) : (zh ? [ln, '你接手之前', '由指揮官代打。'] : [ln, 'The commander plays', 'until you take over.'])) : [full]; if (G.best > 5 && !QZ.on) t2.push(tr('最佳紀錄：第 ' + G.best + ' 波', 'Best run: wave ' + G.best));
@@ -631,10 +726,12 @@ const UI = (() => {
       let lab, col;
       if (q.kind === 'lamp' && q.lit > 0) { lab = Math.ceil(q.lit) + tr('秒', 's'); col = '#ffe68a'; }
       else if (q.kind === 'gate' && q.closed > 0) { lab = tr('閘門關上', 'Gate down'); col = '#ffe68a'; }
-      else if (!rdy) { lab = Math.ceil(q.kind === 'gate' ? q.cd : q.dry) + tr('秒', 's'); col = COLR.dim; }
+      else if (q.kind === 'standard' && q.up > 0) { lab = tr('戰旗 ', 'Flag ') + Math.ceil(q.up) + tr('秒', 's'); col = '#ff9a6a'; } // Banner → standard: countdown while raised
+      else if (!rdy) { lab = Math.ceil(q.kind === 'gate' || q.kind === 'standard' ? q.cd : q.dry) + tr('秒', 's'); col = COLR.dim; }
       else { lab = tr(M.act[0], M.act[1]); col = urgent ? '#ffe68a' : COLR.tx; }
       const w = tw(lab) + pad * 2, h = LH + pad - s, x = Math.round(p.x - w / 2), y = Math.round(p.y - h), hot = over(x, y, w, h), mr = U.menuRect;
       if (mr && x < mr.x + mr.w && x + w > mr.x && y < mr.y + mr.h && y + h > mr.y) return;
+      if (hot) q.hotU = G.t + .15; // Banner → standard: hovering a station's label shows its ring (89-machines.js)
       if (rdy) { const r = { id: 'mach' + k, x, y, w, h, hud: true, fn: () => { touchInput(); if (!useMachine(q)) deny(); } }; U.hud.push(r); if (hot) { U.hudHot = true; mtip = { x: x + w / 2, y, tip: tr(M.zh + '：' + M.ask[0], M.en + ': ' + M.ask[1]) }; } if (!U.machRect) U.machRect = r; }
       const pulse = urgent ? .5 + .5 * Math.sin(G.t * 8) : 0;
       plate(x, y, w, h, hot ? { bd: COLR.bdHi, bg: COLR.bg2 } : rdy ? { bd: urgent ? 'rgba(255,215,90,' + (.5 + .5 * pulse) + ')' : '#8a6a3a' } : {});
@@ -660,6 +757,7 @@ const UI = (() => {
         ['pad', () => !G.towers.length && !U.menu && U.tutPad, () => tp(U.tutPad, .6), '點這裡建塔', 'Tap here to build', () => G.towers.length > 0, 99],
         ['bar', () => U.qbarRect && !U.menu, () => [U.qbarRect.x + U.qbarRect.w / 2, U.qbarRect.y, 'down'], '快捷列：選塔、換塔', 'Quick bar: pick or swap towers', () => false, 6],
         ['wave', () => U.waveRect && !U.menu, () => [U.waveRect.x + U.waveRect.w / 2, U.waveRect.y + U.waveRect.h, 'up'], '提早召喚，多賺金幣', 'Call early for bonus gold', () => waveNumber() >= 2, 7],
+        ['cast', () => U.castRect && !U.menu && !U.aim && G.mons.length > 0 && CAST.ids.some(castReady), () => [U.castRect.x + U.castRect.w / 2, U.castRect.y, 'down'], '拖到戰場上施放', 'Drag onto the field to cast', () => CAST.used > 0, 12],
         ['up', () => upT && !U.menu, () => tp(upT, Math.min(3.6, towerTop(upT)) + .3), '點塔升級', 'Tap a tower to upgrade', () => G.towers.some(t => t.lvl > 0), 9],
         ['mach', () => U.machRect && !U.menu && (isDarkNow() || G.B.machines.some(q => q.kind === 'pump' && (q.flood > 0 || q.warn > 0))), () => [U.machRect.x + U.machRect.w / 2, U.machRect.y, 'down'], '點擊機關並答題', 'Click the machine and answer', () => false, 10],
         ['weak', () => U.weakRect, () => [U.weakRect.x + U.weakRect.w / 2, U.weakRect.y, 'down'], '答題暴露首領弱點', 'Answer to expose the boss', () => !weakAvailable(), 10],
@@ -667,7 +765,7 @@ const UI = (() => {
       ];
       for (const st of steps) {
         if (TUT.done(st[0])) continue;
-        if (!st[1]()) { if (st[0] === 'pad' || st[0] === 'bar' || st[0] === 'wave') break; continue; }
+        if (!st[1]()) { if (st[0] === 'pad' && st[5]()) { TUT.finish('pad'); continue; } if (st[0] === 'pad' || st[0] === 'bar' || st[0] === 'wave') break; continue; }
         if (st[5]()) { TUT.finish(st[0]); continue; }
         U.tutT = U.tutId === st[0] ? U.tutT + R.frameDt : 0; U.tutId = st[0];
         if (U.tutT > st[6]) { TUT.finish(st[0]); continue; }

@@ -224,21 +224,43 @@ function buildBridge(B) {
   B.bridge = { x, z, y: y0 };
 }
 
+// Tower pads. A pad with an attribute (padAttr in 86-world.js) wears its colour: a glowing band round the
+// rim, coloured inlays, and a gem of its own shape on a short post at the pad's front edge, where it stays
+// in view when a tower stands on the pad. Plain pads keep the grey stone and brass look; on two-land maps
+// with element zones the band takes the land's zone colour, without a gem.
+const PAD_GEM = {
+  oct: (T, c, o) => T.add(gOct(), Object.assign({ s: [.2, .26, .2], p: [0, .78, 0], c }, o)),
+  spike: (T, c, o) => T.add(gOct(), Object.assign({ s: [.13, .4, .13], p: [0, .86, 0], c }, o)),
+  bolt: (T, c, o) => { T.box(.1, .26, .1, .04, .9, 0, c, Object.assign({ r: [0, 0, .5] }, o)); T.box(.1, .26, .1, -.04, .68, 0, c, Object.assign({ r: [0, 0, .5] }, o)); T.box(.2, .07, .1, 0, .79, 0, c, o); },
+  drop: (T, c, o) => { T.ico(.15, 0, .72, 0, c, Object.assign({ d: 1 }, o)); T.cone(.1, .2, 0, .9, 0, c, Object.assign({ n: 6 }, o)); },
+  star: (T, c, o) => { for (let k = 0; k < 3; k++) T.box(.07, .44, .07, 0, .8, 0, c, Object.assign({ r: [0, k * PI / 3, HPI] }, o)); T.box(.07, .44, .07, 0, .8, 0, c, o); },
+};
 function buildPads(B) {
-  const bright = B.bio.key === 'frost' || B.bio.key === 'dunes', top = bright ? C(0x5a6070) : C(0x8e929e), rim = bright ? C(0x363a46) : C(0x565a66), brass = mulC(COL.brass, bright ? 1.7 : 1.25);
+  const bright = B.bio.key === 'frost' || B.bio.key === 'dunes' || !!B.bio.garden, top = bright ? C(0x5a6070) : C(0x8e929e), rim = bright ? C(0x363a46) : C(0x565a66), brass = mulC(COL.brass, bright ? 1.7 : 1.25);
+  const zones = B.bio.split && B.bio.split.zones !== false && B.chD;
   for (const p of B.pads) {
-    const T = new Soup(), rng = B.rng;
+    const T = new Soup(), rng = B.rng, R = p.rune ? RUNE[p.rune] : null;
+    const zc = !R && zones ? C(parseInt(ZONE[B.chD(p.x, p.z) > 0 ? B.bio.split.b : B.bio.split.a].col.slice(1), 16)) : null;
+    const tint = R ? C(parseInt(R.hex.slice(1), 16)) : zc, inl = tint ? mulC(tint, 1.1) : brass, ie = R ? .55 : zc ? .22 : .07;
     T.cyl(1.36, .34, 0, .12, 0, mulC(rim, .8), { n: 8, l: L_MASON, r: [0, PI / 8, 0] });
-    T.cyl(1.2, .05, 0, .3, 0, top, { n: 8, l: L_MASON, r: [0, PI / 8, 0], emis: .03 });
+    if (tint) T.cyl(1.3, .07, 0, .3, 0, tint, { n: 16, l: L_PLAIN, emis: R ? .7 : .3, jit: 0 });
+    T.cyl(1.2, .05, 0, .31, 0, top, { n: 8, l: L_MASON, r: [0, PI / 8, 0], emis: .03 });
     for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; T.box(.46, .2, .28, Math.cos(a) * 1.34, .1 + rng() * .06, Math.sin(a) * 1.34, mixC(rim, top, rng() * .5), { l: L_ROCK, r: [rng.range(-.1, .1), -a + HPI, 0], emis: .026 }); }
-    for (let k = 0; k < 8; k++) { const a = (k + .5) / 8 * TAU; T.box(.62, .03, .09, Math.cos(a) * .8, .333, Math.sin(a) * .8, brass, { l: L_METAL, rough: .4, emis: .07, jit: 0, r: [0, -a + HPI, 0] }); }
-    for (const r of [0, HPI]) T.box(.5, .03, .09, 0, .333, 0, brass, { l: L_METAL, rough: .4, emis: .07, jit: 0, r: [0, r, 0] });
-    B.put(T, p.x, p.z, { y: p.y0, ry: rng() * TAU, ao: [0, .3, .7] });
+    for (let k = 0; k < 8; k++) { const a = (k + .5) / 8 * TAU; T.box(.62, .03, .09, Math.cos(a) * .8, .343, Math.sin(a) * .8, inl, { l: L_METAL, rough: .4, emis: ie, jit: 0, r: [0, -a + HPI, 0] }); }
+    for (const r of [0, HPI]) T.box(.5, .03, .09, 0, .343, 0, inl, { l: L_METAL, rough: .4, emis: ie, jit: 0, r: [0, r, 0] });
+    B.put(T, p.x, p.z, { y: p.y0, ry: rng() * TAU, ao: [0, .3, .7], tag: 'pad' });
+    if (R) {
+      // The gem post at the pad's front edge (towards the camera), outside the tower's footprint.
+      const G2 = new Soup(), gx = p.x + 1.08, gz = p.z + 1.08;
+      G2.box(.34, .62, .34, 0, .31, 0, mulC(rim, .9), { l: L_MASON }); G2.box(.44, .09, .44, 0, .64, 0, tint, { l: L_PLAIN, emis: .5, jit: 0 });
+      const GS = new Soup(); PAD_GEM[R.gem](GS, tint, { l: L_PLAIN, emis: 1.1, jit: 0 }); G2.merge(GS, { p: [0, -.2, 0], s: 1.45, ao: null });
+      B.put(G2, gx, gz, { y: p.y0, ry: 0, ao: null, tag: 'pad' });
+    }
   }
 }
 
 function buildKeep(B) {
-  const rng = B.rng, kx = B.kx, ky = B.keepY, oz = -12.35;
+  const rng = B.rng, kx = B.kx, ky = B.keepY, oz = -12.35 - ESZ;
   const TG = new Soup(), TT = new Soup();
   const st = COL.stone, sdk = COL.stoneD, sl = COL.stoneL;
   const mc = () => mixC(sdk, sl, rng() * .8 + .1);
@@ -295,13 +317,13 @@ function buildKeep(B) {
   B.structs.push({ soup: new Soup().merge(TG, { p: [kx, ky, oz], ao: [0, .9, .7] }), cx: kx, cy: ky, cz: oz - 2.5, kind: 'keep' });
   B.structs.push({ soup: new Soup().merge(TT, { p: [kx, ky, oz], ao: [0, 1.4, .65] }), cx: kx + bx, cy: ky, cz: oz + bz, kind: 'beaconTower' });
   B.beacon = { x: kx + bx, y: ky + bh + 1.45, z: oz + bz };
-  B.gate = { x: kx, y: ky, z: -11.4 };
+  B.gate = { x: kx, y: ky, z: -11.4 - ESZ };
 }
 
 function buildCave(B) {
   const rng = B.rng, zc = B.zc, T = new Soup(), D = new Soup();
-  let i0 = 0; for (let i = 0; i < B.n; i++) if (B.px[i] >= -14.6) { i0 = i; break; }
-  const y0 = B.py[i0], ox = -14.5;
+  let i0 = 0; for (let i = 0; i < B.n; i++) if (B.px[i] >= -14.6 - ESX) { i0 = i; break; }
+  const y0 = B.py[i0], ox = -14.5 - ESX;
   const rk = (r, x, y, z, o = {}) => T.rock(r, x, y, z, mixC(COL.stoneD, COL.stone, rng() * .7), o);
   for (const s of [-1, 1]) { rk(1.3, .1, .65, s * 2.45); rk(1.1, .2, 1.9, s * 2.3); rk(.95, .2, 2.95, s * 1.95); rk(.62, 1.0, .3, s * 2.15); rk(.45, 1.5, .2, s * 1.95); }
   rk(1.35, .15, 3.65, 0, { sq: .55 }); rk(1.05, .25, 3.55, -1.05, { sq: .6 }); rk(1.05, .25, 3.55, 1.05, { sq: .6 });
@@ -317,16 +339,26 @@ function buildCave(B) {
   B.cave = { x: ox, y: y0, z: zc, s: Math.max(.6, (i0 - 5) * PATH_STEP) };
 }
 
+// A two-land board is dressed one land at a time (win: that land's x range), so each land gets the props
+// of a whole one-land board; the road-wide features (tunnels, nests, machines, the long bridge) once.
 function scatterProps(B) {
-  const rng = B.rng, placed = [], H = B.heightAt;
+  if (!B.duo) return scatterPass(B, null);
+  const placed = [];
+  const O = B.duo.O, OZ = B.duo.OZ;
+  scatterPass(B, { x0: -O - 18, x1: -O + 18, z0: OZ - 18, z1: OZ + 18, first: true, placed });
+  scatterPass(B, { x0: O - 18, x1: O + 18, z0: -OZ - 18, z1: -OZ + 18, first: false, placed });
+}
+function scatterPass(B, win) {
+  const rng = B.rng, placed = win ? win.placed : [], H = B.heightAt;
   const free = (x, z, r, roadMin = .6) => {
     if (Math.abs(x) > BH - .7 - r || Math.abs(z) > BH - .7 - r) return false;
+    if (win && (x < win.x0 + .7 + r || x > win.x1 - .7 - r || z < win.z0 + .7 + r || z > win.z1 - .7 - r)) return false;
     if (B.dRoadAt(x, z) < ROAD_HALF + roadMin + r) return false;
     if (B.dStrAt(x, z) < 1.5 + r) return false;
-    for (const p of B.pads) if (dist2(x, z, p.x, p.z) < (2.15 + r) * (2.15 + r)) return false;
+    for (const p of B.pads) if (dist2(x, z, p.x, p.z) < (2.75 + r) * (2.75 + r)) return false;
     if (B.inGorge(x, z, r)) return false;
-    if (Math.abs(x - B.kx) < 5.7 + r && z < -11.2 + r) return false;
-    if (x < -12.4 && Math.abs(z - B.zc) < 3.4 + r) return false;
+    if (Math.abs(x - B.kx) < 5.7 + r && z < -11.2 - ESZ + r) return false;
+    if (x < -12.4 - ESX && Math.abs(z - B.zc) < 3.4 + r) return false;
     for (const q of B.ponds) if (dist2(x, z, q.x, q.z) < (q.r * 1.25 + .9 + r) * (q.r * 1.25 + .9 + r)) return false;
     for (const q of placed) if (dist2(x, z, q[0], q[1]) < (q[2] + r) * (q[2] + r)) return false;
     return true;
@@ -335,7 +367,7 @@ function scatterProps(B) {
   const slope = (x, z) => Math.abs(H(x + .5, z) - H(x - .5, z)) + Math.abs(H(x, z + .5) - H(x, z - .5));
   const find = (r, o = {}) => {
     for (let t = 0; t < 90; t++) {
-      const x = rng.range(-BH + 1, BH - 1), z = rng.range(-BH + 1, BH - 1);
+      const x = win ? rng.range(win.x0 + 1, win.x1 - 1) : rng.range(-BH + 1, BH - 1), z = win ? rng.range(win.z0 + 1, win.z1 - 1) : rng.range(-BH + 1, BH - 1);
       if (!free(x, z, r, o.roadMin)) continue;
       if (!o.steep && slope(x, z) > (o.maxSlope || .32)) continue;
       const dr = B.dRoadAt(x, z); if (o.near && dr > o.near) continue; if (o.far && dr < o.far) continue;
@@ -344,7 +376,13 @@ function scatterProps(B) {
     }
     return null;
   };
-  const drop = (build, r, o = {}) => { const p = o.at || find(r, o); if (!p) return null; const T = new Soup(); build(T); B.put(T, p[0], p[1], { ry: o.ry === undefined ? rng() * TAU : o.ry, s: o.s, r: o.r, dy: o.dy, ao: o.ao }); placed.push([p[0], p[1], r]); return p; };
+  // Build the prop first, so its true reach (canopy, arms) can be kept clear of every pad.
+  const drop = (build, r, o = {}) => {
+    const T = new Soup(); build(T); const ext = soupReach(T) * (typeof o.s === 'number' ? o.s : 1);
+    let p = null; for (let t = 0; t < (o.at ? 1 : 8) && !p; t++) { const q = o.at || find(r, o); if (q && B.padClear(q[0], q[1], ext)) p = q; }
+    if (!p) return null;
+    B.put(T, p[0], p[1], { ry: o.ry === undefined ? rng() * TAU : o.ry, s: o.s, r: o.r, dy: o.dy, ao: o.ao }); placed.push([p[0], p[1], r]); return p;
+  };
   const beside = (smin, smax, d, r) => {
     for (let t = 0; t < 40; t++) {
       const i = clamp(Math.round(rng.range(smin, smax) / PATH_STEP), 2, B.n - 3), side = rng.sign();
@@ -354,7 +392,7 @@ function scatterProps(B) {
     return null;
   };
   const bio = B.bio;
-  const at = (x, z, build, r, T0) => { if (Math.abs(x) > BH - .8 || Math.abs(z) > BH - .8) return; const T = T0 || new Soup(); if (!T0) build(T); B.put(T, x, z, { ry: rng() * TAU }); if (r) placed.push([x, z, r]); };
+  const at = (x, z, build, r, T0) => { if (Math.abs(x) > BH - .8 || Math.abs(z) > BH - .8 || (B.duo && B.inGorge(x, z, -.9))) return; const T = T0 || new Soup(); if (!T0) build(T); if (!B.padClear(x, z, soupReach(T))) return; B.put(T, x, z, { ry: rng() * TAU }); if (r) placed.push([x, z, r]); };
   drop(T => PROP.towerRuin(T, rng), 2.9, { far: 3.6 });
   drop(T => PROP.well(T, rng), 1.3, { near: 5.5, far: 2.6 });
   drop(T => PROP.statue(T, rng), 1.2, { near: 6, far: 2.4 });
@@ -363,8 +401,8 @@ function scatterProps(B) {
   { const g = find(3.2, { far: 3.4 }); if (g) {
       const ry = rng() * TAU, cs = Math.cos(ry), sn = Math.sin(ry);
       for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { if (rng() < .2) continue; const lx = (c - 1.5) * 1.15 + rng.range(-.15, .15), lz = (r - 1) * 1.5 + rng.range(-.15, .15), T = new Soup(); PROP.grave(T, rng); B.put(T, g[0] + lx * cs + lz * sn, g[1] - lx * sn + lz * cs, { ry: ry + rng.range(-.2, .2) }); }
-      for (const [lx, lz, a, len] of [[0, -2.5, 0, 4.6], [-2.8, -.2, HPI, 4.2], [2.8, .5, HPI, 3]]) { const T = new Soup(); PROP.fence(T, rng, len); B.put(T, g[0] + lx * cs + lz * sn, g[1] - lx * sn + lz * cs, { ry: ry + a }); }
-      const T = new Soup(); PROP.tree(T, rng, 3.6); B.put(T, g[0] + 2.3 * cs - 2.0 * sn, g[1] - 2.3 * sn - 2.0 * cs, {});
+      for (const [lx, lz, a, len] of [[0, -2.5, 0, 4.6], [-2.8, -.2, HPI, 4.2], [2.8, .5, HPI, 3]]) { const T = new Soup(); PROP.fence(T, rng, len); const fx = g[0] + lx * cs + lz * sn, fz = g[1] - lx * sn + lz * cs; if (B.padClear(fx, fz, soupReach(T))) B.put(T, fx, fz, { ry: ry + a }); }
+      const T = new Soup(); PROP.tree(T, rng, 3.6); { const tx = g[0] + 2.3 * cs - 2.0 * sn, tz = g[1] - 2.3 * sn - 2.0 * cs; if (B.padClear(tx, tz, soupReach(T))) B.put(T, tx, tz, {}); }
       placed.push([g[0], g[1], 3.2]);
     } }
   for (let k = 0; k < 2; k++) { const p = beside(10, B.L - 8, 1.25, 1.1); if (p) drop(T => PROP.cart(T, rng, k === 1), 1.1, { at: p, ry: -p[2] + rng.range(-.3, .3), r: k === 1 ? [0, -p[2] + .4, .22] : undefined }); }
@@ -374,17 +412,19 @@ function scatterProps(B) {
   { const p = beside(B.L * .3, B.L * .7, .8, .3); if (p) drop(T => PROP.signpost(T, rng), .3, { at: p, ry: -p[2] }); }
   { const p = beside(12, B.L * .6, 1.3, .6); if (p) drop(T => PROP.gibbet(T, rng), .6, { at: p, ry: -p[2] + HPI }); }
   for (const pad of B.pads) {
+    if (win && (pad.x < win.x0 || pad.x > win.x1)) continue;
     if (rng() < .35) continue;
-    const a = rng() * TAU, x = pad.x + Math.cos(a) * 2.25, z = pad.z + Math.sin(a) * 2.25;
-    if (B.dRoadAt(x, z) < ROAD_HALF + .7 || B.dStrAt(x, z) < 1.8) continue;
+    const a = rng() * TAU, x = pad.x + Math.cos(a) * 2.85, z = pad.z + Math.sin(a) * 2.85;
+    if (B.dRoadAt(x, z) < ROAD_HALF + .7 || B.dStrAt(x, z) < 1.8 || (B.duo && B.inGorge(x, z, -.4))) continue;
     const T = new Soup(); PROP.barrel(T, 0, 0, 0, 1, rng); if (rng() < .6) PROP.barrel(T, .5, 0, .15, .9, rng); if (rng() < .7) PROP.crate(T, -.1, 0, .55, .5, rng, rng()); if (rng() < .4) PROP.crate(T, -.12, .5, .55, .38, rng, rng());
+    if (!B.padClear(x, z, soupReach(T))) continue;
     B.put(T, x, z, { ry: rng() * TAU }); placed.push([x, z, .8]);
   }
   for (let k = 0; k < 6; k++) { const x = B.lay.cave.x + rng.range(1.8, 7), z = B.zc + rng.sign() * rng.range(1.9, 5); if (free(x, z, .4, .2)) drop(T => PROP.bones(T, rng, rng.int(4, 7)), .5, { at: [x, z], ao: null }); }
   for (let k = 0; k < 5; k++) drop(T => PROP.bones(T, rng, rng.int(3, 5)), .45, { ao: null });
   for (let k = 0; k < 3; k++) drop(T => PROP.cairn(T, rng), .5, {});
   BIOME_DRESS[bio.key]({ B, rng, drop, find, beside, free, at, H, placed, slope });
-  worldDress({ B, rng, drop, find, beside, free, at, H, placed, slope });
+  if (!win || win.first) worldDress({ B, rng, drop, find, beside, free, at, H, placed, slope });
   const trees = [];
   for (const [kind, cnt, h0, h1] of bio.trees) for (let k = 0; k < cnt; k++) { const h = rng.range(h0, h1), p = drop(T => PROP[kind](T, rng, h), kind === 'tree' || kind === 'charred' ? .55 : .8, { far: 1.0, water: kind === 'palm' && k < 6 ? 5.5 : 0 }); if (p && kind === 'tree') trees.push([p, h]); }
   for (let k = 0; k < bio.webs && k < trees.length; k++) {
@@ -395,14 +435,17 @@ function scatterProps(B) {
   for (let k = 0; k < bio.stumps; k++) drop(T => PROP.stump(T, rng), .4, {});
   for (let k = 0; k < bio.rocks; k++) { const r = rng() < .2 ? rng.range(.6, 1.25) : rng.range(.16, .5); drop(T => T.rock(r, 0, r * .28, 0, mixC(COL.stoneD, COL.stone, rng())), r * .8, { steep: true, roadMin: .25, ao: [0, r * .6, .6] }); }
   for (let k = 0; k < bio.tufts; k++) {
-    const x = rng.range(-BH + .8, BH - .8), z = rng.range(-BH + .8, BH - .8);
+    const x = win ? rng.range(win.x0 + .8, win.x1 - .8) : rng.range(-BH + .8, BH - .8), z = win ? rng.range(win.z0 + .8, win.z1 - .8) : rng.range(-BH + .8, BH - .8);
     if (B.dRoadAt(x, z) < ROAD_HALF + .35 || waterD(x, z) < 1.1 || slope(x, z) > .5) continue;
-    if (Math.abs(x - B.kx) < 5.4 && z < -11.6) continue;
+    if (Math.abs(x - B.kx) < 5.4 && z < -11.6 - ESZ) continue;
+    if (B.duo && B.inGorge(x, z, -.9)) continue;
+    if (!B.padClear(x, z, .6)) continue;
     const T = new Soup(); PROP.tuft(T, rng); B.put(T, x, z, { ao: null, s: rng.range(.8, 1.5) });
   }
   for (let k = 0; k < 60; k++) {
     const i = rng.int(16, B.n - 12), side = rng.sign(), d = ROAD_HALF + rng.range(.1, .45), x = B.px[i] - B.tz[i] * side * d, z = B.pz[i] + B.tx[i] * side * d;
     if (B.dStrAt(x, z) < 2.4) continue;
-    const r = rng.range(.08, .17), T = new Soup(); T.rock(r, 0, r * .3, 0, mixC(COL.roadD, COL.stone, rng())); B.put(T, x, z, { ao: null });
+    if (B.duo && B.inGorge(x, z, -.9)) continue;
+    const r = rng.range(.08, .17), T = new Soup(); T.rock(r, 0, r * .3, 0, mixC(COL.roadD, COL.stone, rng())); if (B.padClear(x, z, .25)) B.put(T, x, z, { ao: null });
   }
 }

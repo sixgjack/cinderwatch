@@ -11,6 +11,8 @@ The leaderboard lives in `deploy/data/leaderboard.sqlite`. Back that file up; no
 4. `docker compose up -d` in this folder.
 
 Update after a new build: `python3 tools/build.py` in the repo root, then `docker compose restart web`.
+The build writes `index.html` and the `packs/` folder (question packs other than HKDSE ICT, fetched on demand);
+both are mounted into the container. Any other copy of the game must also get `index.html` and `packs/` side by side.
 
 ## Moderating names
 

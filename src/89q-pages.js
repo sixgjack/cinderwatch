@@ -45,11 +45,12 @@ const PAGES = (() => {
     cur = name; el.hidden = false; el.className = 'gp gp-' + name + (STAGE_OF[name] ? ' gp-stage' : '');
     if (STAGE_OF[name]) stageOpen(STAGE_OF[name]); else stageClose();
     const lob = document.getElementById('lobby'); if (lob) lob.style.visibility = 'hidden';
-    if (name === 'workshop') { shop.sel = shop.sel && META.D.owned.includes(shop.sel) ? shop.sel : META.D.owned[0]; stageShowTower(shop.sel); }
+    if (name === 'workshop') { shop.sel = shop.sel && wkKinds().includes(shop.sel) ? shop.sel : META.D.owned[0]; stageShowTower(shop.sel); }
     render(); sfx('uiClick', CAM.x, CAM.z, .8);
   }
   function close() { if (!el) return; el.hidden = true; cur = null; draw.results = null; stageClose(); const lob = document.getElementById('lobby'); if (lob) lob.style.visibility = ''; QZ.refreshLobby(); }
   function render() {
+    if (cur === 'workshop') return shopRender();
     let h = '<div class="gp-shade"></div>';
     if (cur === 'draw') h += '<div class="gp-tap" data-a="tap"></div>';
     h += '<header class="gp-top"><button type="button" class="gp-btn gp-back" data-a="close">◀ ' + esc(L('返回', 'Back')) + '</button>' + px(L(TITLE[cur][0], TITLE[cur][1]), 3) + chips() + '</header>';
@@ -127,25 +128,133 @@ const PAGES = (() => {
   const buzzPage = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
   // ---- 工坊 ----
-  const shop = { sel: null };
-  function shopHTML() {
-    const D = META.D, sel = shop.sel, own = PERK_OWN[sel], st = D.stars[sel] || 0, tot = towerPerks(sel), dl = dispLevel(sel), toNext = dl >= TOWER_MAX ? 0 : (dl + 1) * 3 - tot;
-    // The rack: every kind, with its name and lock state, so the page reads as a workshop rather than a palette.
-    let h = '<div class="ws"><div class="ws-rack" role="listbox" aria-label="' + esc(L('選擇塔', 'Choose a tower')) + '">';
-    for (const k of ALL_KINDS) { const has = D.owned.includes(k); h += '<button type="button" role="option" aria-selected="' + (k === sel) + '" class="ws-tw' + (k === sel ? ' on' : '') + (has ? '' : ' lock') + '" data-a="sel" data-k="' + k + '" title="' + esc(QZ.tname(k)) + '"' + (has ? '' : ' disabled') + '>' + icon(TOWER[k].icon, 2) + '<span>' + esc(QZ.tname(k)) + '</span>' + ((D.stars[k] || 0) ? '<i>' + D.stars[k] + '★</i>' : '') + '</button>'; }
-    h += '</div>';
-    // The chosen tower: big icon, name, stars, and how far its model has evolved.
-    h += '<div class="ws-hero"><div class="ws-hero-ic">' + icon(TOWER[sel].icon, 3) + '</div><div class="ws-hero-t"><h2>' + esc(QZ.tname(sel)) + '</h2><div class="ws-stars">' + [0, 1, 2, 3, 4].map(i => icon(i < st ? 'star' : 'starEmpty', 2)).join('') + '<small>' + esc(L('每顆星傷害 +3%', '+3% damage a star')) + '</small></div><div class="ws-evo"><span>' + esc(L('造型', 'Form')) + ' ' + (dl + 1) + ' / ' + (TOWER_MAX + 1) + '</span><i class="ws-evo-bar"><b style="width:' + Math.round((dl >= TOWER_MAX ? 1 : sat((tot - dl * 3) / 3)) * 100) + '%"></b></i><small>' + esc(dl >= TOWER_MAX ? L('最終形態', 'Final form') : L('再 ' + toNext + ' 級進化', toNext + ' to evolve')) + '</small></div></div></div>';
-    // The three upgrades, one row each: what it does, its level pips, its cost and a clear action.
-    h += '<div class="ws-ups">';
-    const rows = [['upgrade', L('強化', 'Power'), L('傷害 +5%／級', '+5% damage a level')], ['marksman', L('精準', 'Reach'), L('射程 +3%／級', '+3% range a level')], [TOWER[sel].icon, L(own[0], own[1]), L(own[2], own[3])]];
-    rows.forEach(([ic, nm, fx], i) => {
-      const lv = perkLv(sel, i), max = lv >= PERK_MAX, c = max ? null : PERK_COST[lv], can = !max && matOK(c);
-      h += '<div class="ws-up' + (can ? ' can' : '') + '"><span class="ws-up-ic">' + icon(ic, 2) + '</span><div class="ws-up-main"><div class="ws-up-h"><b>' + esc(nm) + '</b><em>' + esc(L('Lv ' + lv + ' / ' + PERK_MAX, 'Lv ' + lv + ' / ' + PERK_MAX)) + '</em></div><small>' + esc(fx) + '</small><div class="ws-pips">' + '<i class="on"></i>'.repeat(lv) + '<i></i>'.repeat(PERK_MAX - lv) + '</div></div><div class="ws-up-end"><div class="ws-cost">' + (max ? '' : costChips(c)) + '</div><button type="button" class="ws-buy" data-a="perk" data-k="' + sel + '" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' + esc(max ? L('滿級', 'Max') : can ? L('強化', 'Upgrade') : L('素材不足', 'Need more')) + '</button></div></div>';
-    });
-    h += '</div><p class="ws-note">' + esc(L('素材在任何樓層都可以「刷」：打倒首領、精英和重型怪物，點擊掉下的素材；無盡試煉掉落加倍。', 'Farm materials on any floor: beat bosses, elites and heavy monsters and click the drops; the endless trial doubles them.')) + '</p></div>';
-    return h;
+  // "Forge bench with work orders": a stone top bar, a wooden weapon rack of every tower, the real 3D tower
+  // in the open window (.wk-hole: the forge camera frames the tower inside it, 89t-stage.js), a hanging
+  // name plaque, the six-look ladder, and one parchment work order per upgrade. Every word is pixel text.
+  const shop = { sel: null, nar: false };
+  const drawRar = k => Object.keys(DRAW_T).find(r => DRAW_T[r].includes(k));
+  // The rack: towers that can be owned (the ones a save has, plus the ones the draw can give).
+  const wkKinds = () => ALL_KINDS.filter(k => TOWER[k] && PERK_OWN[k] && (META.D.owned.includes(k) || drawRar(k)));
+  const SEG = /[⺀-￿][、，：；。）」！？]*\s*|[^\s⺀-￿]+\s*/g;
+  const wt = (str, s = 2, col = '#efe4cd', sh = '#05060a', hide, cls = '', css = '') => '<canvas class="wk-t' + cls + '"' + css + ' data-px="' + esc(str) + '" data-s="' + s + '" data-c="' + col + '" data-h="' + sh + '"' + (hide ? ' aria-hidden="true"' : ' role="img" aria-label="' + esc(String(str).trim()) + '"') + '></canvas>';
+  // Pixel text that wraps: one canvas per word (or per Chinese character, punctuation kept with it).
+  const ww = (str, s = 2, col = '#efe4cd', sh = '#05060a', cls = '') => '<span class="wk-w' + cls + '" role="img" aria-label="' + esc(str) + '">' + (String(str).match(SEG) || []).map(t => wt(t, s, col, sh, true, '', ' style="margin-right:-' + s + 'px"')).join('') + '</span>';
+  const wi = (name, n = 2, sil = '', cls = '') => '<canvas class="wk-i' + cls + '" data-icon="' + name + '" data-s="' + n + '"' + (sil ? ' data-sil="' + sil + '"' : '') + ' aria-hidden="true"></canvas>';
+  const wf = (k, f, st) => '<canvas class="wk-f" data-icon="' + TOWER[k].icon + '" data-f="' + f + '" data-st="' + st + '" aria-hidden="true"></canvas>';
+  function wkPaint(root) {
+    const dpr = Math.max(1, Math.round(devicePixelRatio || 1));
+    for (const cv of root.querySelectorAll('canvas.wk-t')) {
+      const s = +cv.dataset.s, k = s * dpr, str = cv.dataset.px, w = PX.measure(str) + 2, h = PX.LINE + 2;
+      cv.width = w * k; cv.height = h * k; cv.style.width = w * s + 'px'; cv.style.height = h * s + 'px';
+      const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; PX.text(c, str, 0, 0, k, cv.dataset.c, cv.dataset.h ? { shadow: cv.dataset.h } : undefined);
+    }
+    for (const cv of root.querySelectorAll('canvas.wk-i')) {
+      const n = +cv.dataset.s, [iw, ih] = PX.iconSize(cv.dataset.icon), k = n * dpr;
+      cv.width = iw * k; cv.height = ih * k; cv.style.width = iw * n + 'px'; cv.style.height = ih * n + 'px';
+      const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; PX.icon(c, cv.dataset.icon, 0, 0, k);
+      if (cv.dataset.sil) { c.globalCompositeOperation = 'source-in'; c.fillStyle = cv.dataset.sil; c.fillRect(0, 0, cv.width, cv.height); }
+    }
+    // One of the six looks: the tower's icon on a plinth that grows, with more trim at each look.
+    for (const cv of root.querySelectorAll('canvas.wk-f')) {
+      const f = +cv.dataset.f, st = cv.dataset.st, [iw, ih] = PX.iconSize(cv.dataset.icon), W = Math.max(17, iw + 4), H = Math.max(20, ih + 7), n = 2, k = n * dpr;
+      cv.width = W * k; cv.height = H * k; cv.style.width = W * n + 'px'; cv.style.height = H * n + 'px';
+      const c = cv.getContext('2d'), r = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x * k, y * k, w * k, h * k); }; c.imageSmoothingEnabled = false;
+      const ph = 1 + ((f + 1) >> 1), x0 = Math.round((W - iw) / 2), y0 = H - ph - ih, cx = Math.floor(W / 2);
+      r(1, H - ph, W - 2, ph, '#5b6472'); r(1, H - ph, W - 2, 1, '#9aa3b0'); r(W - 4, H - ph, 3, ph, '#353b49');
+      PX.icon(c, cv.dataset.icon, x0 * k, y0 * k, k);
+      if (f >= 2) r(cx, y0 - 1, 1, 1, '#ffe2a0');
+      if (f >= 3) { r(x0 + 1, H - ph - 2, 1, 2, '#e8b04a'); r(x0 + iw - 2, H - ph - 2, 1, 2, '#e8b04a'); }
+      if (f >= 4) { r(cx - 1, y0 - 3, 3, 1, '#ff8a3c'); r(cx, y0 - 4, 1, 1, '#ffe2a0'); }
+      if (f >= 5) { r(0, y0 + 4, 1, 3, '#ff8a3c'); r(W - 1, y0 + 4, 1, 3, '#ff8a3c'); }
+      if (st === 'fut') { c.globalCompositeOperation = 'source-in'; c.fillStyle = '#262230'; c.fillRect(0, 0, cv.width, cv.height); }
+    }
   }
+  // What an upgrade gives at level l, from the numbers the battle uses: power and reach are metaMods'
+  // +5% damage and +3% range a level (89p-meta.js); the tower's own perk is PERK_OWN's apply function.
+  function perkFx(k, i, l) {
+    if (i === 0) return [L('傷害', 'Damage'), '+' + 5 * l + '%'];
+    if (i === 1) return [L('射程', 'Range'), '+' + 3 * l + '%'];
+    const o = PERK_OWN[k], en = o[3].replace(/\+[\d.]+(%| s)?\s*/, '').replace(/\s*(a level|at levels.*)$/, '').trim(), lab = L(o[2].split(' +')[0], en[0].toUpperCase() + en.slice(1)), pc = o[2].match(/\+([\d.]+)%/);
+    if (pc) return [lab, '+' + Math.round(+pc[1] * l) + '%'];
+    const b = BASE_T[k], at = n => { const d = {}; for (const s in b) d[s] = b[s].slice(); o[4](d, n); return d; }, top = at(PERK_MAX), s = Object.keys(b).find(s => top[s][0] !== b[s][0]) || Object.keys(b)[0];
+    const v = +(at(l)[s][0] - b[s][0]).toFixed(2);
+    return [lab, '+' + v + (o[2].includes('秒') ? L(' 秒', ' s') : '')];
+  }
+  // Where each material drops (matDrops in 89m-materials.js): heavy monsters 10% ore; elites 8% crystal,
+  // 7% ore; every boss a core and a crystal, and ore half the time; the endless trial doubles non-boss drops.
+  const FARM = {
+    ore: [['重型怪、精英會掉，首領一半機會', 'heavy monsters, elites; bosses half the time'], ['重型怪／精英／首領', 'heavy, elite, boss']],
+    crystal: [['精英會掉，每個首領必掉', 'elites; every boss drops one'], ['精英／首領', 'elite, boss']],
+    core: [['只有首領掉，每層首領必掉', 'bosses only, one from every boss'], ['任何樓層首領', 'any floor boss']],
+  };
+  function farmText(c, short) {
+    const miss = Object.keys(c).filter(m => (G.mats[m] || 0) < c[m]); if (!miss.length) return '';
+    const t = miss.map(m => { const nm = L(MATS[m].zh, MATS[m].en), n = c[m] - (G.mats[m] || 0), f = FARM[m][short ? 1 : 0]; return L('缺' + nm + ' ×' + n + (short ? ' → ' : '：') + f[0], 'Need ' + n + ' ' + nm + (short ? ' → ' : ': ') + f[1]); });
+    return t.join(L('；', '; '));
+  }
+  function shopTop() {
+    const D = META.D, cs = [['star', D.charms, '祈願符', 'Charms', 'x'], ['flame', BEACON.ember(), '烽火精華', 'Embers', 'x']].concat(MAT_KEYS.map(m => [MATS[m].icon, G.mats[m] || 0, MATS[m].zh, MATS[m].en, '']));
+    let h = '<header class="wk-top"><button type="button" class="gp-btn wk-back" data-a="close" aria-label="' + esc(L('返回', 'Back')) + '">' + wi('arrowR', 2, '', ' wk-flip') + (shop.nar ? '' : wt(L('返回', 'Back'), 2, '#ffe2a0', '#05060a', true)) + '</button>';
+    h += wi('hammer', 3) + '<h1 class="wk-h1">' + wt(L('工坊', 'Workshop'), shop.nar ? L(3, 2) : 4, '#ffe2a0') + '</h1><div class="wk-cur">';
+    for (const [ic, n, zh, en, x] of cs) h += '<span class="wk-chip' + (x ? ' wk-cx' : '') + '">' + wi(ic, 2) + '<span>' + wt('' + n, 2, n ? '#ffe2a0' : '#ff8a70') + (shop.nar ? '' : wt(L(zh, en), 2, '#a79e8a', '#05060a', false, ' wk-cn')) + '</span></span>';
+    return h + '</div></header>';
+  }
+  function shopHTML() {
+    const D = META.D, sel = shop.sel, nar = shop.nar, has = D.owned.includes(sel), kinds = wkKinds(), st = D.stars[sel] || 0, tot = towerPerks(sel), dl = dispLevel(sel), toNext = dl >= TOWER_MAX ? 0 : (dl + 1) * 3 - tot;
+    let h = '<div class="wk">' + shopTop();
+    // 兵器架: every tower; the chosen one raised and lit, the ones not owned dark with a lock.
+    h += '<section class="wk-rack" aria-label="' + esc(L('兵器架', 'Weapon rack')) + '"><div class="wk-rack-h">' + wt(L('兵器架', 'Rack'), 2, '#ffe2a0', '#1c0f06') + wt(kinds.filter(k => D.owned.includes(k)).length + '/' + kinds.length, 2, '#e9dfc8', '#1c0f06') + '</div><div class="wk-rack-l" role="listbox" aria-label="' + esc(L('選擇塔', 'Choose a tower')) + '">';
+    for (const k of kinds) {
+      const own = D.owned.includes(k), lv = dispLevel(k);
+      h += '<button type="button" role="option" aria-selected="' + (k === sel) + '" class="wk-slot' + (k === sel ? ' on' : '') + (own ? '' : ' lock') + '" data-a="sel" data-k="' + k + '" title="' + esc(QZ.tname(k) + (own ? '' : L('（未擁有）', ' (not owned)'))) + '" aria-label="' + esc(QZ.tname(k) + (own ? '' : L('，未擁有', ', not owned'))) + '">' + (own ? wi(TOWER[k].icon, 2) : wi(TOWER[k].icon, 2, '#262230') + wi('lock', 1, '', ' wk-lk')) + '<span class="wk-pp">' + (own ? [0, 1, 2, 3, 4].map(i => '<i' + (i < lv ? ' class="on"' : '') + '></i>').join('') : '') + '</span></button>';
+    }
+    h += '</div></section>';
+    // The name plaque, hanging from two chains.
+    h += '<div class="wk-plaque"><span class="wk-chains" aria-hidden="true"><i></i><i></i></span><div class="wk-pl">' + wt(QZ.tname(sel), nar ? 2 : 3, '#ffe2a0', '#1c0f06');
+    h += has ? '<span class="wk-stars" role="img" aria-label="' + esc(L(st + ' / 5 星', st + ' of 5 stars')) + '">' + [0, 1, 2, 3, 4].map(i => wi(i < st ? 'star' : 'starEmpty', nar ? 2 : 3)).join('') + '</span>' + (nar ? '' : wt(L('每顆星傷害 +3%', '+3% damage a star'), 2, '#e9dfc8', '#1c0f06'))
+      : '<span class="wk-stars">' + wi('lock', 2) + wt(L('未擁有', 'Not owned'), 2, '#e9dfc8', '#1c0f06') + '</span>';
+    h += '</div></div><div class="wk-hole" aria-hidden="true"></div>';
+    // 造型之路: the six looks; the model evolves every 3 upgrade levels.
+    const RN = ['I', 'II', 'III', 'IV', 'V', 'VI'], prog = dl >= TOWER_MAX ? 1 : (tot - dl * 3) / 3;
+    h += '<section class="wk-evo" aria-label="' + esc(L('造型之路 ' + (dl + 1) + ' / 6', 'Looks ' + (dl + 1) + ' / 6')) + '"><div class="wk-evo-h">' + wt(L((nar ? '造型 ' : '造型之路 ') + (dl + 1) + ' / ' + (TOWER_MAX + 1), 'Looks ' + (dl + 1) + ' / ' + (TOWER_MAX + 1)), 2, '#ffe2a0', '#1c0f06');
+    h += ww(dl >= TOWER_MAX ? L('最終造型', 'Final look') : nar ? L('再 ' + toNext + ' 級進化', toNext + ' to evolve') : L('每 3 級進化 · 再 ' + toNext + ' 級', 'Evolves every 3 levels · ' + toNext + ' to go'), 2, '#e9dfc8', '#1c0f06') + '</div>';
+    h += '<span class="wk-bar"><i style="width:' + Math.round(sat(prog) * 100) + '%"></i></span><div class="wk-evo-g">';
+    for (let f = 0; f <= TOWER_MAX; f++) { const s = f < dl ? 'past' : f === dl ? 'cur' : 'fut'; h += '<div class="wk-look ' + s + '"><b>' + wf(sel, f, s) + '</b>' + wt(RN[f] || '' + (f + 1), 2, s === 'cur' ? '#ffe2a0' : s === 'past' ? '#e9dfc8' : '#8f8676', '#1c0f06') + '</div>'; }
+    h += '</div></section>';
+    // 工單: one parchment order per upgrade.
+    h += '<section class="wk-orders" aria-label="' + esc(L('工單', 'Work orders')) + '"><div class="wk-oh">' + wt(L('工單', 'Work orders'), 2, '#ffd27a') + ww(L('三項強化各 5 級 · 合計每 3 級進化造型一次 · 素材在任何樓層都刷得到，無盡試煉掉落加倍', '5 levels each · every 3 levels evolve the look · endless trial: double drops'), 2, '#c9bfa8') + '</div><div class="wk-ol">';
+    if (!has) {
+      const r = drawRar(sel);
+      h += '<div class="wk-ord wk-get"><div class="wk-o1">' + wi('lock', 3) + wt(L('尚未擁有', 'Not owned yet'), nar ? 2 : 3, '#2a1408', '') + '</div><div class="wk-ov">' + ww(L('在「山神祈願」用祈願符抽到這座塔（' + r + ' 稀有度）。抽到已擁有的塔會加一顆星，每顆星傷害 +3%。', 'Draw it at the Mountain God\'s Blessing with charms (' + r + ' rarity). Drawing a tower you own adds a star: +3% damage each.'), 2, '#5a4330', '') + '</div>';
+      h += '<div class="wk-oc"><span class="wk-mat">' + wi('star', 2) + wt(L('祈願符 ' + D.charms, 'Charms ' + D.charms), 2, D.charms ? '#2a1408' : '#c9481e', '') + '</span></div><div class="wk-ob"><button type="button" class="wk-forge" data-a="godraw">' + wi('star', 3) + wt(L('去祈願', 'Draw'), 3, '#2a1408', '#ffe2a0', true) + '</button></div></div>';
+    } else {
+      const own = PERK_OWN[sel], rows = [['upgrade', L('強化', 'Power'), L('傷害 +5%／級', '+5% damage a level')], ['marksman', L('精準', 'Reach'), L('射程 +3%／級', '+3% range a level')], [TOWER[sel].icon, L(own[0], own[1]), L(own[2], own[3])]];
+      rows.forEach(([ic, nm, fx], i) => {
+        const lv = perkLv(sel, i), max = lv >= PERK_MAX, c = max ? {} : PERK_COST[lv], can = !max && matOK(c), [lab, now] = perkFx(sel, i, lv), next = max ? '' : perkFx(sel, i, lv + 1)[1];
+        h += '<div class="wk-ord' + (can ? ' ready' : '') + (max ? ' max' : '') + '">' + (can ? '<span class="wk-ready">' + wt('READY', 2, '#12300c', '', true) + '</span>' : '');
+        h += '<div class="wk-o1">' + wi(ic, 2) + wt(nm, nar ? 2 : 3, '#2a1408', '') + (nar || L(0, 1) ? '' : wt(fx, 2, '#5a4330', '')) + '<span class="wk-pipz" role="img" aria-label="Lv ' + lv + ' / ' + PERK_MAX + '">' + [0, 1, 2, 3, 4].map(j => '<i' + (j < lv ? ' class="on"' : '') + '></i>').join('') + '</span></div>';
+        h += '<div class="wk-ov">' + wt(nar ? lab : lab + ' Lv ' + lv, 2, '#5a4330', '') + wt(now, nar ? 2 : 3, '#2a1408', '') + (max ? wt('MAX', 2, '#a85e1c', '') : wi('arrowR', nar ? 2 : 3) + wt(next, nar ? 2 : 3, '#2f6a1e', '')) + '</div>';
+        h += '<div class="wk-oc">' + (max ? ww(L('這項已練到滿級', 'This one is maxed'), 2, '#5a4330', '') : (nar && !L(0, 1) ? wt('需要', 2, '#5a4330', '') : '') + Object.keys(c).map(m => { const hv = G.mats[m] || 0, ok = hv >= c[m]; return '<span class="wk-mat" role="img" aria-label="' + esc(L(MATS[m].zh + ' 需要 ' + c[m] + '，擁有 ' + hv, MATS[m].en + ': need ' + c[m] + ', have ' + hv)) + '">' + wi(MATS[m].icon, 2) + (nar ? wt(hv + '/' + c[m], 2, ok ? '#2a1408' : '#c9481e', '', true) : '<span>' + wt('×' + c[m], 2, ok ? '#2a1408' : '#c9481e', '', true) + wt(L(MATS[m].zh + ' ' + hv, 'have ' + hv), 2, '#5a4330', '', true) + '</span>') + '</span>'; }).join('')) + '</div>';
+        h += '<div class="wk-ob">' + (can ? '<button type="button" class="wk-forge" data-a="perk" data-k="' + sel + '" data-i="' + i + '" aria-label="' + esc(L('鍛造 ' + nm, 'Forge ' + nm)) + '">' + wi('hammer', nar ? 2 : 3) + wt(L('鍛造', 'Forge'), nar ? L(3, 2) : 3, '#2a1408', '#ffe2a0', true) + '</button>' : '<span class="wk-need">' + wt(max ? L('滿級', 'Max') : nar ? L('不足', 'Not yet') : L('素材不足', 'Missing'), 2, max ? '#ffd27a' : '#a79e8a') + '</span>') + '</div>';
+        const far = max ? '' : farmText(c, nar);
+        if (far) h += '<div class="wk-of">' + (nar ? '' : wt(L('去刷', 'Farm'), 2, '#7a2a14', '') + wi('arrowR', 2)) + ww(far, 2, '#1f4a7a', '') + '</div>';
+        else if (can && !nar) { const nt = tot + 1, ev = dl < TOWER_MAX && Math.floor(nt / 3) > dl; h += '<div class="wk-of">' + ww(ev ? L('素材足夠 · 這次鍛造會進化造型！', 'Materials ready · this one evolves the look!') : L('素材足夠 · 強化後總等級 ' + nt + (dl < TOWER_MAX ? '，再 ' + ((dl + 1) * 3 - nt) + ' 級進化' : ''), 'Materials ready · total level ' + nt + (dl < TOWER_MAX ? ', ' + ((dl + 1) * 3 - nt) + ' more to evolve' : '')), 2, '#3d6a1e', '') + '</div>'; }
+        h += '</div>';
+      });
+    }
+    return h + '</div></section></div>';
+  }
+  function shopRender(focus) {
+    const sc = el.querySelector('.wk'), y = sc ? sc.scrollTop : 0, rl = el.querySelector('.wk-rack-l'), x = rl ? rl.scrollLeft : 0;
+    shop.nar = innerWidth <= 760;
+    el.innerHTML = shopHTML(); wkPaint(el);
+    const sc2 = el.querySelector('.wk'), rl2 = el.querySelector('.wk-rack-l'), on = el.querySelector('.wk-slot.on');
+    sc2.scrollTop = y; rl2.scrollLeft = x;
+    if (on && (on.offsetLeft < rl2.scrollLeft || on.offsetLeft + on.offsetWidth > rl2.scrollLeft + rl2.clientWidth)) rl2.scrollLeft = on.offsetLeft - (rl2.clientWidth - on.offsetWidth) / 2;
+    STAGE.hole = el.querySelector('.wk-hole');
+    const f = focus && el.querySelector(focus); (f || el.querySelector('.wk-back')).focus({ preventScroll: true });
+  }
+  addEventListener('resize', () => { if (cur === 'workshop' && el && !el.hidden && (innerWidth <= 760) !== shop.nar) shopRender(); });
 
   // ---- 烽火育成 ----
   const ELEM_ICON = { fire: 'flame', ice: 'frost', thunder: 'spire', light: 'prism' };
@@ -160,7 +269,7 @@ const PAGES = (() => {
     h += '</div><div class="bc-arts">';
     for (const a in ARTS) { const A = ARTS[a], has = D.arts.includes(a), on = D.equip.includes(a); h += '<button type="button" class="bc-art' + (on ? ' on' : '') + (has ? '' : ' lock') + '" style="--c:' + RAR_COL[A[0]] + '" data-a="art" data-k="' + a + '"' + (has ? '' : ' disabled') + '>' + icon(A[1], 2) + '<span><b>' + esc(L(A[2], A[3])) + '</b><small>' + esc(has ? L(A[4], A[5]) : L('寶藏洞窟可得', 'Found in the cave')) + '</small></span>' + (on ? '<i>' + esc(L('已裝備', 'on')) + '</i>' : '') + '</button>'; }
     h += '</div><div class="bc-h">' + esc(L('技能', 'Skills')) + '<small>' + esc(L('精華 ' + em, em + ' embers')) + '</small></div><div class="bc-skills">';
-    for (const [id, ic, zh, en, dz, de] of BEACON.SK) { const n = BEACON.lv(id), c = BEACON.cost(id), max = n >= BEACON.MAX, can = !max && em >= c; h += '<div class="bc-sk' + (can ? ' can' : '') + '"><span class="bc-sk-ic">' + icon(ic, 2) + '</span><div class="bc-sk-m"><div class="ws-up-h"><b>' + esc(L(zh, en)) + '</b><em>' + n + ' / ' + BEACON.MAX + '</em></div><small>' + esc(L(dz, de)) + '</small><div class="ws-pips">' + '<i class="on"></i>'.repeat(n) + '<i></i>'.repeat(BEACON.MAX - n) + '</div></div><button type="button" class="ws-buy" data-a="bup" data-k="' + id + '"' + (can ? '' : ' disabled') + '>' + (max ? esc(L('滿級', 'Max')) : icon('flame', 1) + c) + '</button></div>'; }
+    for (const [id, ic, zh, en, dz, de] of BEACON.SK) { const n = BEACON.lv(id), c = BEACON.cost(id), max = n >= BEACON.MAX, can = !max && em >= c; h += '<div class="bc-sk' + (can ? ' can' : '') + '"><span class="bc-sk-ic">' + icon(ic, 2) + '</span><div class="bc-sk-m"><div class="ws-up-h"><b>' + esc(L(zh, en)) + '</b><em>' + n + ' / ' + BEACON.MAX + '</em></div><small>' + esc(L(dz, de)) + '</small>' + (castInfo(id) ? '<small class="bc-num" style="color:#d9b070">' + esc(L(castInfo(id)[0], castInfo(id)[1])) + '</small>' : '') + '<div class="ws-pips">' + '<i class="on"></i>'.repeat(n) + '<i></i>'.repeat(BEACON.MAX - n) + '</div></div><button type="button" class="ws-buy" data-a="bup" data-k="' + id + '"' + (can ? '' : ' disabled') + '>' + (max ? esc(L('滿級', 'Max')) : icon('flame', 1) + c) + '</button></div>'; }
     return h + '</div></div>';
   }
 
@@ -183,11 +292,12 @@ const PAGES = (() => {
     if (a === 'done') { draw.results = null; shrineRest(); return render(); }
     if (a === 'goshop') { shop.sel = k; return open('workshop'); }
     if (a === 'claim') { if (QUEST.claim(+b.dataset.i)) { sfx('coin', CAM.x, CAM.z, 1, 1.2); buzzPage(30); } else sfx('uiDeny', CAM.x, CAM.z, .6); return render(); }
-    if (a === 'sel') { shop.sel = k; stageShowTower(k); sfx('uiHover', CAM.x, CAM.z, .7); return render(); }
+    if (a === 'sel') { shop.sel = k; stageShowTower(k); sfx('uiHover', CAM.x, CAM.z, .7); return shopRender('.wk-slot[data-k="' + k + '"]'); }
+    if (a === 'godraw') return open('draw');
     if (a === 'perk') {
       const before = dispLevel(k);
       if (buyPerk(k, +b.dataset.i)) { if (dispLevel(k) > before) { stageShowTower(k, true); sfx('horn', CAM.x, CAM.z, 1, .8); } else { stageSpark([2.8, 2.2, .7]); sfx('buildDone', CAM.x, CAM.z, .9, .8); } buzzPage(40); } else sfx('uiDeny', CAM.x, CAM.z, .6);
-      return render();
+      return shopRender('.wk-forge[data-i="' + b.dataset.i + '"]');
     }
     if (a === 'elem' || a === 'unelem') { if (a === 'elem' ? setElem(k) : unlockElem(k)) { const bc = G.B && G.B.beacon, c = BELEM[k][5]; if (bc) { fxPillar(bc.x, bc.y - 1, bc.z, c, 12, .9, 1.4); fxRing(bc.x, bc.y - 1.3, bc.z, 4, c, .8, .9); } sfx(a === 'elem' ? 'ignite' : 'charge', CAM.x, CAM.z, 1, .8); } else sfx('uiDeny', CAM.x, CAM.z, .6); return render(); }
     if (a === 'art') { if (equipArt(k)) { const g = G.B && G.B.beacon; if (g) fxSpiral(g.x, g.y - 1, g.z, 20, 2.4, RAR_RGB[ARTS[k][0]], 5); sfx('clash', CAM.x, CAM.z, .7, .8); } else sfx('uiDeny', CAM.x, CAM.z, .6); recalcMods(); return render(); }

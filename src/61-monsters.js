@@ -60,11 +60,14 @@ function removeMonster(m) { m.dead = true; m.alive = false; if (m.flame) { remov
 
 function slowMonster(m, f, t) { if (m.elite === 'warded') return; if (artOn('jade')) f *= 1.15; if (m.def.boss) { f *= .4; t *= .6; } if (m.def.slowRes) f *= 1 - m.def.slowRes; m.slowF = Math.max(m.slowF, f); m.slowT = Math.max(m.slowT, t); }
 function hitMonster(m, dmg, kind, dx, dz, tower) {
+  // White rune: this tower's hits light the target for 2 s (ghosts and monsters in the dark can then be hit).
+  if (tower && runeOf(tower) === 'sight' && !m.dead) m.litU = Math.max(m.litU || 0, G.t + 2);
   if (m.under || m.tun || (m.dark && kind !== 'burn' && kind !== 'poison')) return false;
   if (m.dead || m.hp <= 0) return false;
   if (m.eth && !(m.litU > G.t)) { if (kind === 'arrow' || kind === 'sword') { if (rnd() < .5) fxTimed(0, m.x + rr(-.2, .2), m.y + m.hitH + rr(-.2, .3), m.z + rr(-.2, .2), .5, .5, .5, .9, 1.8, .7, .18); return false; } dmg *= .5; }
   dmg = modHit(m, dmg, kind, tower);
   if (kind === 'arrow' && m.def.armor) { dmg *= m.def.armor; if (rnd() < .6) { fxSparks(m.x, m.y + m.hitH, m.z, 3, 3, 2.4, 2.2, 1.6, { size: .05 }); } }
+  if (m.hk > 0) dmg = absorbHusk(m, dmg);
   dmg = absorbShield(m, dmg);
   if (kind === 'burn') { m.hp -= dmg; if (tower) tower.dealt += dmg; if (m.hp <= 0) { killMonster(m, kind, 0, 0, tower); return true; } return false; }
   afterHit(m, kind, tower);
@@ -72,6 +75,7 @@ function hitMonster(m, dmg, kind, dx, dz, tower) {
   const kb = (kind === 'blast' ? 2.6 : kind === 'sword' ? 1.3 : kind === 'arrow' ? .7 : .2) / Math.sqrt(m.mass);
   if (!m.fly && (dx || dz)) { const p = pathAt(G.B, m.s, _ap); m.ks += (dx * p.tx + dz * p.tz) * kb; m.kl += (-dx * p.tz + dz * p.tx) * kb; }
   if (tower) { tower.dealt += dmg; tower.recent += dmg; }
+  if (tower && MOD.zap && kind !== 'poison' && dmg > 0) staticArc(m, dmg, tower);
   if (m.hp <= 0) { killMonster(m, kind, dx, dz, tower); return true; }
   return false;
 }
@@ -93,7 +97,7 @@ function killMonster(m, kind, dx, dz, tower) {
   if (m.latch) { m.latch = null; ACH.add('imp'); }
   if (m.def.thief) thiefCaught(m);
   const B = G.B, def = m.def, t = m.type, dth = def.death; if (tower) tower.kills++;
-  if (def.boss) { m.dying = 1.9; m.hp = 0; m.foe = null; G.slowmo = 1.4; sfx('roar', m.x, m.z, 1, 1); return; }
+  if (def.boss) { m.hk = 0; m.dying = 1.9; m.hp = 0; m.foe = null; G.slowmo = 1.4; sfx('roar', m.x, m.z, 1, 1); return; }
   G.slain++; G.waveKills++; CODEX.slew(m.type); QUEST.add('kill');
   const ix = (dx || 0) * 2.2, iz = (dz || 0) * 2.2, up = kind === 'blast' ? 1.7 : 1, sc = m.scale;
   if (dth === 'bones') { shatter(e => rigMonster(e), m, [ix, 1.2 * up, iz], { spread: kind === 'blast' ? 2.6 : 1.5, up }); sfx('boneRattle', m.x, m.z, .8, rnd()); fxDust(m.x, m.y + .1, m.z, 3, .6, { a: .35 }); }
@@ -117,7 +121,8 @@ function killMonster(m, kind, dx, dz, tower) {
   }
   if (def.split && G.mons.length < 90) { const [ty, n] = def.split; for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0; spawnMonster(ty, { s: Math.max(.5, m.s - .15 - .1 * Math.abs(u)), lat: clamp(m.lat + u * .34, -.95, .95), hpMul: m.maxHp / def.hp, pop: 1 }).kl = u * 2.2; } }
   if (m.torch && m.flame) fxEmbers(m.flame.x, m.flame.y, m.flame.z, 8, .15);
-  dropCoins(m.x, m.y + m.hitH * .6, m.z, Math.round(def.bounty * G.bountyMul * MOD.gold * (m.elite ? 2 : 1)), clamp(Math.round(def.bounty / 3), 1, 6));
+  dropCoins(m.x, m.y + m.hitH * .6, m.z, Math.round(def.bounty * G.bountyMul * MOD.gold * (m.elite ? 2 : 1) * (m.bountyF || 1)), clamp(Math.round(def.bounty / 3 * (m.bountyF || 1)), 1, 6));
+  if (m.flee) skulkerCaught(m);
   eliteDeath(m); matDrops(m);
   removeMonster(m);
   if (def.explode) blastAround(m, def.explode);
@@ -181,17 +186,36 @@ function drawMonster(m, t) {
   else if (ty === 'colossus' && rnd() < (m.rage ? .5 : .12)) fxPart(m.x + rr(-.7, .7), m.y + rr(.6, 3), m.z + rr(-.7, .7), rr(-.3, .3), rr(.6, 1.8), rr(-.3, .3), rr(.6, 1.2), rr(.05, .08), 2.6, .9, .15, { drag: .3, wob: 1, rise: .3 });
   if (m.torch && m.flame) { const p = RIGOUT.torch; m.flame.x = p.x; m.flame.y = p.y; m.flame.z = p.z; m.lx = p.x; m.ly = p.y + .2; m.lz = p.z; }
   if (m.slowT > 0 && rnd() < .2) { const a = rnd() * TAU; fxBolt([m.x, m.y + m.hitH, m.z], [m.x + Math.cos(a) * m.rad * 1.4, m.y + m.hitH + rr(-.3, .4), m.z + Math.sin(a) * m.rad * 1.4], .08, [.4, .65, 1.3], .028); }
-  drawElite(m); drawStatusFX(m);
-  if (m.vis || m.fly) G.hbars.push({ x: m.x, y: m.y + m.def.top * sc / m.def.scale + .22, z: m.z, f: sat(m.hp / m.maxHp), boss: !!m.def.boss, man: false, name: m.def.boss ? m.def.name : null, type: m.def.boss ? m.type : null, sh: m.sh > 0 ? sat(m.sh / m.maxHp) : 0, el: m.elite ? ELITE[m.elite].hex : null, burn: m.burnT > 0 });
+  drawElite(m); drawStatusFX(m); drawMon3(m);
+  if (m.vis || m.fly) G.hbars.push({ hk: m.hk > 0 ? m.hk / m.maxHk : 0, x: m.x, y: m.y + m.def.top * sc / m.def.scale + .22, z: m.z, f: sat(m.hp / m.maxHp), boss: !!m.def.boss, man: false, name: m.def.boss ? m.def.name : null, type: m.def.boss ? m.type : null, sh: m.sh > 0 ? sat(m.sh / m.maxHp) : 0, el: m.elite ? ELITE[m.elite].hex : null, burn: m.burnT > 0 });
 }
 
 // The guard post's men are equipped as the tower is upgraded, so their look tracks the level:
-// blade, then shield, then helm, then plate, and gold trim at the top.
+// cloth and club, leather and spear, mail and round shield, plate and kite shield, plumed knights, gilded champions.
+// Their extra gear pieces are built the first time they are needed.
+function footGear() {
+  const E = KIT.item; if (E.fSpear) return E;
+  const gold = COL.gold, gD = mulC(COL.gold, .8), st = mulC(COL.steel, 1.15);
+  E.fClub = new PartBatch(S => { S.seg([0, -.08, 0], [0, .5, 0], .03, .06, COL.wood, { l: L_WOOD, n: 5 }); }, 60, { rad: .06, shadow: false });
+  E.fSpear = new PartBatch(S => { S.seg([0, -.35, 0], [0, .85, 0], .018, .018, COL.woodL, { l: L_WOOD, n: 4 }); S.cone(.04, .18, 0, .94, 0, st, { n: 4, l: L_METAL, rough: .3 }); }, 60, { rad: .05, shadow: false });
+  E.fLong = new PartBatch(S => { S.box(.045, .16, .045, 0, 0, 0, COL.leather, {}); S.box(.26, .04, .06, 0, .09, 0, gold, { l: L_METAL, rough: .35 }); S.box(.07, .68, .022, 0, .45, 0, mulC(COL.steel, 1.3), { l: L_METAL, rough: .25 }); S.cone(.036, .1, 0, .84, 0, mulC(COL.steel, 1.3), { n: 4, l: L_METAL, rough: .25 }); }, 60, { rad: .06, shadow: false });
+  E.fShieldG = new PartBatch(S => { S.box(.38, .32, .05, 0, .08, 0, mulC(COL.clothR, 1.3), { l: L_WOOD, jit: 0 }); S.box(.28, .12, .05, 0, -.13, 0, mulC(COL.clothR, 1.3), { l: L_WOOD, jit: 0 }); S.box(.16, .1, .05, 0, -.23, 0, mulC(COL.clothR, 1.3), { l: L_WOOD, jit: 0 }); S.box(.42, .05, .06, 0, .24, .004, gold, { l: L_METAL, rough: .3, jit: 0 }); S.box(.07, .52, .06, 0, -.02, .004, gold, { l: L_METAL, rough: .3, jit: 0 }); S.sph(.06, 0, .08, .03, gold, { l: L_METAL, w: 5, h: 3, smooth: false }); }, 60, { rad: .2, shadow: false });
+  E.fCap = new PartBatch(S => { S.add(gDome(8, 3), { s: [.17, .1, .185], p: [0, .2, 0], c: COL.leather, rough: .8 }); }, 60, { rad: .15, shadow: false });
+  E.fVest = new PartBatch(S => { S.box(.33, .29, .23, 0, .26, 0, COL.leather, { rough: .8 }); S.box(.34, .05, .24, 0, .08, 0, COL.woodD, {}); }, 60, { rad: .18, shadow: false });
+  E.fMail = new PartBatch(S => { S.box(.34, .36, .24, 0, .22, 0, COL.ironL, { l: L_METAL, rough: .7 }); S.add(gDome(8, 3), { s: [.18, .2, .2], p: [0, -.02, 0], c: COL.ironL, l: L_METAL, rough: .7 }); }, 60, { rad: .18, shadow: false });
+  E.fPlume = new PartBatch(S => { for (let i = 0; i < 4; i++) S.box(.05, .12, .09, 0, .38 + Math.sin(i * .5) * .05, -.02 - i * .07, i & 1 ? COL.clothB : mulC(COL.clothB, 1.4), { r: [-.5 - i * .2, 0, 0] }); }, 60, { rad: .12, shadow: false });
+  E.fPlumeG = new PartBatch(S => { for (let i = 0; i < 5; i++) S.box(.06, .13, .1, 0, .4 + Math.sin(i * .5) * .06, -.02 - i * .07, i & 1 ? COL.clothR : mulC(COL.clothR, 1.5), { r: [-.5 - i * .2, 0, 0] }); S.box(.04, .06, .26, 0, .3, .02, gold, { l: L_METAL }); }, 60, { rad: .12, shadow: false });
+  E.fHelmG = new PartBatch(S => { S.add(gDome(8, 3), { s: [.19, .18, .2], p: [0, .16, 0], c: gold, l: L_METAL, rough: .3 }); S.box(.04, .14, .03, 0, .15, .19, gD, { l: L_METAL }); for (const s of [-1, 1]) S.box(.03, .14, .13, s * .17, .1, .03, gD, { l: L_METAL }); }, 60, { rad: .16, shadow: false });
+  E.fPlateG = new PartBatch(S => { S.box(.36, .32, .26, 0, .27, 0, gold, { l: L_METAL, rough: .3 }); S.box(.2, .2, .27, 0, .29, .005, mulC(COL.gold, 1.15), { l: L_METAL, rough: .25 }); for (const s of [-1, 1]) S.sph(.11, s * .21, .44, 0, gold, { l: L_METAL, w: 6, h: 4, smooth: false, sc: [1, .8, 1.1] }); S.box(.36, .2, .03, 0, .2, -.14, COL.clothR, {}); }, 60, { rad: .2, shadow: false });
+  return E;
+}
+const FOOT_TINT = [[.95, .85, .72], [.9, .78, .62], null, null, [.85, .9, 1.05], [1.3, 1.08, .72]];
 function applyManKit(f) {
-  const lvl = f.tower.lvl, torch = f.torch;
-  f.weapon = lvl >= 1 ? KIT.item.blade : null;
-  f.shield = !torch && lvl >= 2 ? KIT.item.shieldH : null;
-  f.helm = lvl >= 3; f.plate = lvl >= 4; f.tint = lvl >= 5 ? [1.3, 1.08, .72] : null;
+  const lvl = f.tower.lvl, torch = f.torch, E = footGear();
+  f.kitW = [E.fClub, E.fSpear, KIT.item.blade, KIT.item.blade, E.fLong, E.fLong][lvl]; f.wScale = lvl >= 5 ? 1.12 : 1;
+  f.kitS = torch || lvl < 2 ? null : [null, null, KIT.item.shieldR, KIT.item.shieldH, KIT.item.shieldH, E.fShieldG][lvl];
+  f.helm = lvl === 2 || lvl === 3 || lvl === 4; f.plate = lvl === 3 || lvl === 4; f.tint = FOOT_TINT[lvl];
+  f.gear = [[], [E.fCap, E.fVest], [E.fMail], [], [E.fPlume], [E.fHelmG, E.fPlateG, E.fPlumeG]][lvl];
 }
 function spawnFootman(tower) {
   const d = tower.def, lvl = tower.lvl, door = tower.w(tower.mounts.door, {});
@@ -270,8 +294,11 @@ function strike(a, b, dmg, byMan) {
   }
 }
 function drawFootman(f) {
-  f.weapon = KIT.item.blade; f.shield = f.torch ? null : KIT.item.shieldH; f.wScale = 1;
-  rigHuman(KIT.foot, SPEC.foot, f);
+  if (!f.kitW) applyManKit(f);
+  f.weapon = f.kitW; f.shield = f.kitS;
+  const M3 = rigHuman(KIT.foot, SPEC.foot, f), M2 = _M[2];
+  // Level gear beyond the shared helm/plate: caps, vests, mail, plumes, gilded armour (head pieces on M3, body on M2).
+  if (f.gear) for (const g of f.gear) g.put(g === KIT.item.fCap || g === KIT.item.fPlume || g === KIT.item.fHelmG || g === KIT.item.fPlumeG ? M3 : M2, f.flash || 0, null);
   if (f.torch && f.flame) { const p = RIGOUT.torch; f.flame.x = p.x; f.flame.y = p.y; f.flame.z = p.z; f.lx = p.x; f.ly = p.y + .2; f.lz = p.z; }
   if (f.hp < f.maxHp) G.hbars.push({ x: f.x, y: f.y + 1.55 * f.scale, z: f.z, f: sat(f.hp / f.maxHp), boss: false, man: true });
 }
@@ -321,7 +348,7 @@ function updateUnits(dt) {
         for (const tw of G.towers) if (tw.alive && tw.state === 'active' && dist2(tw.x, tw.z, m.x, m.z) < sp.r * sp.r) { tw.stun = sp.stun; hitTower(tw, 30 * G.dmgMul, true); fxTimed(5, tw.x, tw.y + 2, tw.z, 3, 3, .6, 1.2, 2.4, .9, .3); }
       }
     }
-    let want = def.spd * m.spdMul * MOD.mSpd * (1 - m.slowF) * (1 + m.haste) * (m.roadMul || 1), hopMul = 1;
+    let want = def.spd * m.spdMul * MOD.mSpd * (1 - m.slowF) * (1 + m.haste) * (m.roadMul || 1) * (m.chMul || 1), hopMul = 1;
     if (m.stunT > 0) { m.stunT -= dt; want = 0; }
     if (def.frenzy) want *= 1 + def.frenzy * (1 - m.hp / m.maxHp);
     if (def.enrage && m.hp < m.maxHp * def.enrage[0]) { want *= def.enrage[1]; if (!m.rage) { m.rage = true; sfx('roar', m.x, m.z, 1, .9); fxEmbers(m.x, m.y + 2, m.z, 40, 1.2); FX.shake = Math.min(1.2, FX.shake + .6); } }
@@ -349,12 +376,13 @@ function updateUnits(dt) {
       } else m.laneT -= dt;
     } else if (!obstacle) m.lane = damp(m.lane, m.home, .25, dt);
     if (def.ram && m.sieg) v *= .12;
+    if (m.flee) { v = -want * def.flee.spd; m.foe = null; }
     m.vf = v; m.spdNow = damp(m.spdNow, want * (m.foe ? (def.boss ? .55 : 0) : 1), 3, dt);
     const kd = Math.exp(-7 * dt); m.s += (v - m.ks * 0) * dt + m.ks * dt; m.lat += m.kl * dt; m.ks *= kd; m.kl *= kd;
     m.lat += clamp(m.lane - m.lat, -1.3 * dt, 1.3 * dt); m.lat = clamp(m.lat, -maxLat, maxLat); m.s = Math.max(.3, m.s);
-    const moved = v * dt;
+    const moved = Math.abs(v) * dt;
     if (def.death === 'fur' || def.death === 'bug') m.ph += moved * (def.boss ? 2.4 : def.death === 'bug' ? 9 / Math.sqrt(m.scale) : 7.5 / m.scale); else if (def.boss) m.ph += moved * 6.0 / m.scale * 1.15; else m.ph += moved * 5.6 / (m.scale || 1);
-    m.mv = damp(m.mv, sat(v / (want * .5 + .01)), 10, dt);
+    m.mv = damp(m.mv, sat(Math.abs(v) / (want * .5 + .01)), 10, dt);
     m.cd -= dt;
     siegeStart(m);
     if (m.atk >= 0) {
@@ -382,7 +410,7 @@ function updateUnits(dt) {
     const dx = m.x - m._x0, dz = m.z - m._z0, maxLat = Math.max(0, maxLatBase - m.rad * .7);
     if (dx || dz) { m.s = Math.max(.3, m.s + clamp(dx * m._tx + dz * m._tz, -.12, .12)); m.lat = clamp(m.lat + (-dx * m._tz + dz * m._tx), -maxLat, maxLat); }
     const p = pathAt(B, m.s, _ap); m.x = p.x - p.tz * m.lat; m.z = p.z + p.tx * m.lat;
-    let yaw = Math.atan2(p.tx, p.tz); if (m.foe) yaw = Math.atan2(m.foe.x - m.x, m.foe.z - m.z);
+    let yaw = Math.atan2(p.tx, p.tz) + (m.flee ? PI : 0); if (m.foe) yaw = Math.atan2(m.foe.x - m.x, m.foe.z - m.z);
     m.yaw = angDamp(m.yaw, yaw, m.def.boss ? 4 : 9, dt);
     m.prog = m.s / L; if (!m.vis && m.s > B.cave.s + 1.7) { m.vis = true; UI.sawMonster(m.type); if (m.elite) UI.sawElite(m.elite); }
     if (m.pop > 0) m.pop = Math.max(0, m.pop - dt * 3);

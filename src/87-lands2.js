@@ -64,35 +64,56 @@ BIOME_DRESS.thaw = function (X) {
     for (let k = 0; k < 5; k++) put(T => PROP.crystal(T, rng, COL.ice || C(0x9fd8ff), .03), .5, { far: 1.1 });
   });
 };
-// The gorge between the two lands: a long bridge where the road crosses, a river of lava, sea water or
-// ice far below, and broken rock along both rims.
+// The open air between the two lands: one long bridge where the road crosses — deck planks under the
+// road, parapets or rails on posts, a hanging chain (rope for timber), tall piers going down into the air with
+// arches between them, abutments against both cliffs and gate posts at both ends. Stone for most lands,
+// timber for the oasis.
 function splitSeam(X) {
-  const { B, rng } = X, H = X.H, k = B.bio.key, CH = B.chasm; if (!CH) return;
-  const river = { rift: [[2.8, .8, .15], 1], oasis: [[.12, .32, .45], .05], thaw: [[.55, .75, .95], .25] }[k] || [[.1, .2, .3], 0];
-  let lights = 0;
-  for (let gx = -BH + .6; gx < BH - .5; gx += .8) for (let gz = -BH + .6; gz < BH - .5; gz += .8) {
-    const d = Math.abs(B.chD(gx, gz)), cut = B.chCut(gx, gz);
-    if (false) {
-      const T = new Soup(); T.box(.95, .06, .95, 0, 0, 0, river[0], { l: L_PLAIN, emis: river[1], jit: 0 });
-      if (rng() < .25) T.rock(rng.range(.2, .45), rr(-.3, .3), .08, rr(-.3, .3), mixC(COL.stoneD, [.08, .07, .07], .5));
-      B.put(T, gx, gz, { y: CHD + .25, ry: 0, ao: null });
-      if (k === 'rift' && lights < 6 && rng() < .1) { B.env.push({ x: gx, y: CHD + 1, z: gz, c: 0xff5a1e, I: 22, d: 9, flick: 1 }); lights++; }
-    } else if (d > CHW + 1 && d < CHW + 1.6 && cut > .7 && rng() < .35 && B.dRoadAt(gx, gz) > ROAD_HALF + .5) {
-      const R = new Soup(); R.rock(rng.range(.2, .45), 0, .1, 0, mixC(COL.stoneD, COL.stone, rng())); B.put(R, gx, gz, { ao: null });
+  const { B, rng } = X, k = B.bio.key, CH = B.chasm; if (!CH || !B.duo) return;
+  const i = CH.i, x = B.px[i], z = B.pz[i], ang = Math.atan2(B.tz[i], B.tx[i]), y0 = B.py[i], T = new Soup(), wH = ROAD_HALF + .3;
+  const air = (CH.i1 - CH.i0) / 2 * PATH_STEP + .3, span = air + 1.6;
+  const wood = k === 'oasis', mat = wood ? { l: L_WOOD } : { l: L_MASON }, c1 = wood ? COL.wood : COL.stoneL, c2 = wood ? COL.woodD : COL.stoneD;
+  const mc = () => wood ? (rng() < .5 ? COL.wood : COL.woodD) : mixC(COL.stoneD, COL.stoneL, rng() * .8);
+  const yd = u => B.py[clamp(Math.round(i + u / PATH_STEP), 0, B.n - 1)] - y0;
+  // Deck and parapet / rails.
+  for (let u = -span; u <= span + .01; u += .5) {
+    const top = yd(u);
+    T.box(.52, .26, wH * 2, u, top - .17, 0, wood ? (Math.round(u * 2) % 2 ? COL.wood : COL.woodD) : c2, mat);
+    T.box(.52, .5, wH * 2 + .3, u, top - .55, 0, mulC(c2, .85), mat);
+    for (const sd of [-1, 1]) {
+      if (wood) { T.box(.52, .1, .12, u, top + .62, sd * wH, c1, mat); T.box(.52, .08, .1, u, top + .3, sd * wH, c2, mat); if (Math.round(u * 2) % 2 === 0) T.box(.13, .72, .13, u, top + .3, sd * wH, c2, mat); }
+      else { T.box(.52, .5, .3, u, top + .2, sd * (wH + .05), mc(), mat); if (Math.round(u * 2) % 2 === 0) T.box(.3, .14, .36, u, top + .52, sd * (wH + .05), mc(), mat); }
     }
   }
-  // The bridge: deck beams under the road, rails, piers down into the gorge and gate posts at both ends.
-  const i = CH.i, x = B.px[i], z = B.pz[i], ang = Math.atan2(B.tz[i], B.tx[i]), y0 = B.py[i], T = new Soup(), wH = ROAD_HALF + .3, span = CHW + 1.8;
-  const wood = k === 'oasis', mat = wood ? { l: L_WOOD } : { l: L_MASON }, c1 = wood ? COL.wood : COL.stoneL, c2 = wood ? COL.woodD : COL.stoneD;
-  const yd = u => B.py[clamp(Math.round(i + u / PATH_STEP), 0, B.n - 1)] - y0;
-  for (let u = -span; u <= span; u += .5) {
-    const top = yd(u);
-    T.box(.48, .22, wH * 2, u, top - .16, 0, wood ? (Math.round(u * 2) % 2 ? COL.wood : COL.woodD) : c2, mat);
-    for (const sd of [-1, 1]) { T.box(.5, .12, .14, u, top + .55, sd * wH, c1, mat); if (Math.round(u * 2) % 2 === 0) T.box(.12, .6, .12, u, top + .25, sd * wH, c2, mat); }
+  // Piers: tall columns from under the deck down into the air, ending in broken rock; arches between them.
+  const np = Math.max(2, Math.round(air / 4.2)), piers = [];
+  for (let q = 0; q < np; q++) piers.push(-air + (q + 1) * 2 * air / (np + 1));
+  const pierH = 15, pw = wood ? .5 : 1.2;
+  for (const u of piers) {
+    const top = yd(u) - .8, bot = top - pierH;
+    if (wood) {
+      for (const sd of [-1, 1]) for (const du of [-.45, .45]) T.box(.36, pierH, .36, u + du, top - pierH / 2, sd * (wH - .3), mc(), mat);
+      for (let y = top - 1.2; y > bot + 1; y -= 2.6) for (const sd of [-1, 1]) { T.seg([u - .45, y, sd * (wH - .3)], [u + .45, y - 2.4, sd * (wH - .3)], .09, .09, COL.woodD, { l: L_WOOD, n: 4 }); T.seg([u + .45, y, sd * (wH - .3)], [u - .45, y - 2.4, sd * (wH - .3)], .09, .09, COL.woodD, { l: L_WOOD, n: 4 }); }
+      for (let y = top - .2; y > bot; y -= 2.6) T.box(1.3, .22, wH * 2, u, y, 0, COL.woodD, mat);
+    } else {
+      for (let y = top, kk = 0; y > bot; y -= 1.0, kk++) { const t = (top - y) / pierH, wv = pw * (1 + .5 * t); T.box(wv, 1.02, wH * 2 + .1 + .5 * t, u, y - .5, 0, kk % 3 ? c2 : mulC(c1, .85), mat); }
+      T.box(pw + .5, .3, wH * 2 + .6, u, top - .1, 0, c1, mat);
+    }
+    T.cone(wood ? 1.0 : 1.5, 3.2, u, bot - 1.4, 0, mulC(COL.stoneD, .7), { n: 6, l: L_ROCK, r: [PI, rng() * 3, 0] });
+    T.rock(wood ? .9 : 1.3, u, bot, 0, mixC(COL.stoneD, COL.stone, .4), { sq: .7 });
   }
-  for (const u of [-CHW * .45, CHW * .45]) for (const sd of [-1, 1]) { const top = yd(u) - .25, e = Math.sign(u) * (span - .4); T.seg([e, top - 2.6, sd * (wH - .2)], [u * .3, top, sd * (wH - .2)], .2, .16, c2, { l: wood ? L_WOOD : L_MASON, n: 5 }); }
-  for (const u of [-span - .2, span + .2]) for (const sd of [-1, 1]) { const t = yd(u); T.box(.55, 1.8, .55, u, t + .7, sd * (wH + .1), c1, mat); T.box(.7, .15, .7, u, t + 1.65, sd * (wH + .1), c2, mat); }
-  if (!wood) for (const sd of [-1, 1]) for (let k2 = 0; k2 <= 10; k2++) { const u = -span + k2 * span * .2, sag = .45 * (1 - (u / span) ** 2); T.box(.36, .05, .05, u, yd(u) + 1.45 - sag, sd * (wH + .1), COL.iron, { l: L_METAL }); }
+  if (!wood) {
+    const ends = [-air - .2].concat(piers, [air + .2]);
+    for (let q = 0; q < ends.length - 1; q++) {
+      const a0 = ends[q] + (q ? pw / 2 : 0), a1 = ends[q + 1] - (q < ends.length - 2 ? pw / 2 : 0), mid = (a0 + a1) / 2, hw = (a1 - a0) / 2, top = yd(mid) - .8;
+      for (let kk = 0; kk <= 8; kk++) { const th = PI * kk / 8, u = mid + Math.cos(th) * hw, y = top - hw * .9 + Math.sin(th) * hw * .9; for (const sd of [-1, 1]) T.box(.5, .3, .4, u, y, sd * (wH - .1), COL.stoneL, { l: L_MASON, r: [0, 0, th - HPI] }); }
+    }
+  } else for (const e of [-1, 1]) for (const sd of [-1, 1]) T.seg([e * (air + .1), yd(e * air) - 3.4, sd * (wH - .3)], [e * (air - 2.2), yd(e * (air - 2.2)) - .8, sd * (wH - .3)], .15, .12, COL.woodD, { l: L_WOOD, n: 5 });
+  // Abutments against both cliffs, gate posts at both ends, and a hanging chain or rope along each side.
+  for (const e of [-1, 1]) { const u = e * (air + .2), t = yd(u); T.box(1.0, 3.2, wH * 2 + .8, u + e * .1, t - 2.0, 0, c2, mat); }
+  for (const u of [-span - .2, span + .2]) for (const sd of [-1, 1]) { const t = yd(u); T.box(.6, 2.0, .6, u, t + .8, sd * (wH + .15), c1, mat); T.box(.76, .16, .76, u, t + 1.86, sd * (wH + .15), c2, mat); if (!wood) T.cone(.22, .3, u, t + 2.08, sd * (wH + .15), c2, { n: 4, l: L_ROCK }); }
+  const nk = Math.max(10, Math.round(span * 2.4));
+  for (const sd of [-1, 1]) for (let k2 = 0; k2 < nk; k2++) { const u = -span + (k2 + .5) * span * 2 / nk, sag = .75 * (1 - (u / span) ** 2); T.box(span * 2 / nk + .03, .05, .05, u, yd(u) + 1.7 - sag, sd * (wH + .15), wood ? COL.woodL || COL.wood : COL.iron, { l: wood ? L_WOOD : L_METAL }); }
   B.put(T, x, z, { y: y0, ry: -ang, ao: null });
   B.bridge2 = { x, z, y: y0 };
 }

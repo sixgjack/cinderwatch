@@ -7,6 +7,7 @@
 
 API (JSON, same origin):
     GET  /api/health
+    GET  /packs/<id>.json            question packs written by tools/build.py (fetched by the game on demand)
     POST /api/register {name, pin}   -> {name, token}
     POST /api/login    {name, pin}   -> {name, token}
     GET  /api/me                     (Authorization: Bearer <token>) -> {name}
@@ -218,8 +219,41 @@ class H(http.server.BaseHTTPRequestHandler):
         if self.command != 'HEAD':
             self.wfile.write(body)
 
+    # Question packs (tools/build.py writes <root>/packs/<id>.json). The game asks for packs/<id>.json?v=<hash>,
+    # so a new build gets a new URL and the browser may keep each version for a day; ETag answers re-checks.
+    pack_cache = {}
+
+    def pack(self, name):
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]{1,39}\.json', name):
+            return self.err(404, 'not_found')
+        path = os.path.join(ROOT, 'packs', name)
+        try:
+            st = os.stat(path)
+            hit = self.pack_cache.get(name)
+            if not hit or hit[0] != (st.st_mtime_ns, st.st_size):
+                with open(path, 'rb') as f:
+                    body = f.read()
+                hit = ((st.st_mtime_ns, st.st_size), body, '"%s"' % hashlib.sha1(body).hexdigest()[:16])
+                self.pack_cache[name] = hit
+        except OSError:
+            return self.err(404, 'not_found')
+        _, body, etag = hit
+        fresh = etag in [t.strip() for t in (self.headers.get('If-None-Match') or '').split(',')]
+        self.send_response(304 if fresh else 200)
+        self.send_header('ETag', etag)
+        self.send_header('Cache-Control', 'public, max-age=86400')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        if not fresh:
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        if not fresh and self.command != 'HEAD':
+            self.wfile.write(body)
+
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path.startswith('/packs/'):
+            return self.pack(u.path[7:])
         if u.path in ('/', '/index.html'):
             try:
                 with open(os.path.join(ROOT, 'index.html'), 'rb') as f:

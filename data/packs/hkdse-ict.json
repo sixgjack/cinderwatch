@@ -1,0 +1,23 @@
+{
+  "id": "hkdse-ict",
+  "name": { "zh": "HKDSE 資訊及通訊科技", "en": "HKDSE ICT" },
+  "short": { "zh": "DSE ICT", "en": "DSE ICT" },
+  "subject": { "zh": "資訊及通訊科技", "en": "ICT" },
+  "level": "S4–S6",
+  "description": { "zh": "原創 HKDSE ICT 風格練習題，涵蓋必修 A–E 及選修 A–C。", "en": "Original HKDSE ICT-style practice covering Compulsory A–E and Electives A–C." },
+  "icon": "core",
+  "colour": "#ffb04a",
+  "order": 0,
+  "embed": true,
+  "include": ["../questions.json", "../questions-extra*.json"],
+  "topics": [
+    { "code": "A", "short": { "zh": "必修 A", "en": "Compulsory A" }, "zh": "資訊處理", "en": "Information processing" },
+    { "code": "B", "short": { "zh": "必修 B", "en": "Compulsory B" }, "zh": "電腦系統基礎", "en": "Computer system fundamentals" },
+    { "code": "C", "short": { "zh": "必修 C", "en": "Compulsory C" }, "zh": "互聯網及其應用", "en": "Internet and its applications" },
+    { "code": "D", "short": { "zh": "必修 D", "en": "Compulsory D" }, "zh": "計算思維與程式編寫", "en": "Computational thinking and programming" },
+    { "code": "E", "short": { "zh": "必修 E", "en": "Compulsory E" }, "zh": "資訊及通訊科技的社會影響", "en": "Social implications of ICT" },
+    { "code": "EA", "short": { "zh": "選修 A", "en": "Elective A" }, "zh": "數據庫", "en": "Databases" },
+    { "code": "EB", "short": { "zh": "選修 B", "en": "Elective B" }, "zh": "網頁應用程式開發", "en": "Web application development" },
+    { "code": "EC", "short": { "zh": "選修 C", "en": "Elective C" }, "zh": "算法及程式編寫", "en": "Algorithms and programming" }
+  ]
+}

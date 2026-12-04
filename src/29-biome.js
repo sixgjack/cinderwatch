@@ -10,7 +10,7 @@ const BIOMES = [
     wat: [0, 1, 1, 0], watA: [.012, .02, .03], watB: [.3, .4, .5], fall: [0, 1, 1, 0], fallA: [.022, .034, .054], fallB: [.2, .27, .38], spray: 'water',
     relief: [1.7, .5, 1, 0], puddles: 11, ponds: 1, sway: 1, wind: 1,
     wx: { n: [.05, 0], velA: [.35, -.12, .18], swayA: [.5, .5], sizeA: [.03, .055], colA: [.75, .8, .95, 1], alA: [.5, 0, 0], yA: [-1, 9], velB: [0, 0, 0], swayB: [0, 0], sizeB: [.05, .05], colB: [1, 1, 1, 1], alB: [0, 0, 0], yB: [0, 1], amb: [.1, .14, .22] },
-    mobs: { ghoul: 1.6, wraith: 1.6, necro: 1.5 }, early: { wraith: 3, necro: 5 }, boss: ['giant', 'ogre'], tints: { wisp: [.75, .6, 1.3] }, wispHex: 0xb090ff,
+    mobs: { ghoul: 1.6, wraith: 1.6, necro: 1.5, skulker: 1.2, tusk: .8 }, early: { wraith: 3, necro: 5 }, boss: ['giant', 'ogre'], tints: { wisp: [.75, .6, 1.3] }, wispHex: 0xb090ff,
     trees: [['tree', 13, 2.6, 4.6]], stumps: 6, rocks: 70, tufts: 320, webs: 4,
   },
   {
@@ -23,7 +23,7 @@ const BIOMES = [
     wat: [1, 0, .3, .35], watA: [.03, .075, .12], watB: [.4, .48, .58], fall: [1, 0, .96, 0], fallA: [.1, .17, .27], fallB: [.46, .58, .72], spray: 'none',
     relief: [1.5, .4, 1.15, 0], puddles: 8, ponds: 2, sway: .8, wind: 1.25, beacon: .8,
     wx: { n: [.68, .16], velA: [.55, -1.5, .3], swayA: [.28, 1.1], sizeA: [.055, .1], colA: [1, 1.05, 1.15, 1], alA: [.95, 0, .12], yA: [-3, 15], velB: [2.6, -1.1, 1.3], swayB: [.5, 1.6], sizeB: [.035, .06], colB: [.95, 1, 1.1, 1], alB: [.6, 0, .5], yB: [-2, 9], amb: [.4, .48, .62] },
-    mobs: { wolf: 2.4, golem: 1.8, wraith: 1.3, toad: 0, wisp: .5, slime: .6 }, early: { wolf: 2, golem: 6 }, boss: ['jotun'], tints: { wolf: [1.9, 2.0, 2.2], golem: [.8, 1.05, 1.5], wisp: [.5, .9, 1.5], gargoyle: [.9, 1.1, 1.4], toad: [.8, 1.1, 1.4], brute: [1.3, 1.25, 3.0] }, wispHex: 0x80c0ff,
+    mobs: { wolf: 2.4, golem: 1.8, wraith: 1.3, toad: 0, wisp: .5, slime: .6, tusk: 1.6 }, early: { wolf: 2, golem: 6 }, boss: ['jotun'], tints: { wolf: [1.9, 2.0, 2.2], golem: [.8, 1.05, 1.5], wisp: [.5, .9, 1.5], gargoyle: [.9, 1.1, 1.4], toad: [.8, 1.1, 1.4], brute: [1.3, 1.25, 3.0] }, wispHex: 0x80c0ff,
     trees: [['pine', 17, 2.8, 5.4], ['tree', 4, 2.6, 4.2]], stumps: 4, rocks: 52, tufts: 110, webs: 0,
   },
   {
@@ -36,7 +36,7 @@ const BIOMES = [
     wat: [3, .3, .55, 0], watA: [.012, .026, .012], watB: [.1, .2, .045], fall: [0, .8, .9, 0], fallA: [.016, .034, .018], fallB: [.17, .27, .18], spray: 'water',
     relief: [1.0, .3, .7, 0], puddles: 15, ponds: 4, sway: .6, wind: .7,
     wx: { n: [.045, .09], velA: [.12, .02, .08], swayA: [1.3, .45], sizeA: [.05, .085], colA: [1.3, 1.9, .4, 0], alA: [1, 1.3, 0], yA: [.3, 3.4], velB: [.2, -.07, .12], swayB: [.6, .4], sizeB: [.03, .05], colB: [.7, .95, .7, 1], alB: [.5, 0, 0], yB: [-1, 7], amb: [.09, .2, .15] },
-    mobs: { toad: 3.5, wisp: 2.4, spider: 2, brood: 2, slime: 1.6, mummy: 0, bomber: .5 }, early: { toad: 2, wisp: 3, brood: 6 }, boss: ['lich', 'queen'], tints: { golem: [.75, 1.0, .6], wisp: [.5, 1.4, .7], wolf: [.7, .75, .6], gargoyle: [.8, 1, .8] }, wispHex: 0x70ffa0,
+    mobs: { toad: 3.5, wisp: 2.4, spider: 2, brood: 2, slime: 1.6, mummy: 0, bomber: .5, riftfox: 1, skulker: .8 }, early: { toad: 2, wisp: 3, brood: 6 }, boss: ['lich', 'queen'], tints: { golem: [.75, 1.0, .6], wisp: [.5, 1.4, .7], wolf: [.7, .75, .6], gargoyle: [.8, 1, .8] }, wispHex: 0x70ffa0,
     trees: [['willow', 9, 3.0, 4.6], ['tree', 5, 2.6, 4.4]], stumps: 8, rocks: 42, tufts: 420, webs: 3,
   },
   {
@@ -49,7 +49,7 @@ const BIOMES = [
     wat: [2, 1, 1.5, .5], watA: [.22, .02, 0], watB: [.03, .026, .03], fall: [2, .45, 1.2, 0], fallA: [2.1, .56, .07], fallB: [.2, .02, .008], spray: 'lava',
     relief: [1.9, .7, 1.1, 0], puddles: 0, ponds: 2, sway: .7, wind: .9, bankGlow: 1, vein: 1,
     wx: { n: [.26, .12], velA: [.3, -.42, .16], swayA: [.5, .7], sizeA: [.035, .07], colA: [.3, .28, .3, 1], alA: [.85, 0, 0], yA: [-3, 14], velB: [.2, .85, .12], swayB: [.7, .9], sizeB: [.03, .05], colB: [2.6, .9, .14, 0], alB: [1, 2.2, .3], yB: [-2, 10], amb: [.5, .3, .26] },
-    mobs: { bomber: 2.4, gargoyle: 2, golem: 1.8, toad: 0, slime: .5, wisp: 1.4 }, early: { bomber: 2, gargoyle: 4, golem: 6 }, boss: ['colossus'], tints: { golem: [1.5, .5, .26], wolf: [.75, .45, .4], wisp: [1.5, .6, .2], gargoyle: [1.2, .7, .6], toad: [1.2, .7, .5] }, wispHex: 0xff8030,
+    mobs: { bomber: 2.4, gargoyle: 2, golem: 1.8, toad: 0, slime: .5, wisp: 1.4, skulker: 1.2, tusk: 1.2 }, early: { bomber: 2, gargoyle: 4, golem: 6 }, boss: ['colossus'], tints: { golem: [1.5, .5, .26], wolf: [.75, .45, .4], wisp: [1.5, .6, .2], gargoyle: [1.2, .7, .6], toad: [1.2, .7, .5] }, wispHex: 0xff8030,
     trees: [['charred', 11, 2.6, 4.4]], stumps: 4, rocks: 80, tufts: 40, webs: 0,
   },
   {
@@ -62,7 +62,7 @@ const BIOMES = [
     wat: [0, 1, 1, 0], watA: [.008, .04, .045], watB: [.3, .4, .4], fall: [0, 1, 1, 0], fallA: [.02, .06, .07], fallB: [.24, .36, .38], spray: 'water',
     relief: [1.4, .25, .8, .55], puddles: 0, ponds: 2, sway: 1.3, wind: 1.2, beacon: .62,
     wx: { n: [.1, .22], velA: [.5, -.05, .25], swayA: [.6, .5], sizeA: [.03, .05], colA: [.95, .78, .6, 1], alA: [.5, 0, 0], yA: [-1, 8], velB: [4.2, -.1, 1.9], swayB: [.25, 1.2], sizeB: [.025, .045], colB: [.9, .72, .55, 1], alB: [.42, 0, .9], yB: [-.5, 4.5], amb: [.3, .22, .3] },
-    mobs: { mummy: 3, scarab: 2.4, spider: .6, bomber: 1.3, ghoul: 1.3, toad: 0, slime: .4 }, early: { mummy: 4, scarab: 2 }, boss: ['king'], tints: { golem: [1.5, 1.1, .72], wolf: [1.5, 1.2, .8], wisp: [1.4, 1.0, .4], gargoyle: [1.5, 1.2, .9], toad: [1.3, 1.1, .7] }, wispHex: 0xffc060,
+    mobs: { mummy: 3, scarab: 2.4, spider: .6, bomber: 1.3, ghoul: 1.3, toad: 0, slime: .4, skulker: 1.6 }, early: { mummy: 4, scarab: 2 }, boss: ['king'], tints: { golem: [1.5, 1.1, .72], wolf: [1.5, 1.2, .8], wisp: [1.4, 1.0, .4], gargoyle: [1.5, 1.2, .9], toad: [1.3, 1.1, .7] }, wispHex: 0xffc060,
     trees: [['palm', 9, 3.0, 4.6], ['tree', 2, 2.4, 3.4]], stumps: 2, rocks: 44, tufts: 150, webs: 0,
   },
 ];
@@ -79,7 +79,7 @@ const BIOMES = [
     cover: [.55, .5, .34, .8], coverCol: [.3, .22, .42], coverP: [.74, .85, .32, 0],
     watA: [.04, .02, .09], watB: [.36, .26, .52], fallA: [.12, .08, .26], fallB: [.5, .4, .74], beacon: 1,
     wx: wx('fen', { colA: [1.3, .8, 2.0, 0], colB: [.8, .7, 1.1, 1], amb: [.16, .1, .26] }),
-    mobs: { gargoyle: 2, golem: 1.4, wraith: 1.6, spider: 1.2, wisp: 1.8, toad: 0, slime: .8, wolf: .5 }, early: { gargoyle: 3, wraith: 3, golem: 6 }, boss: ['warden'],
+    mobs: { gargoyle: 2, golem: 1.4, wraith: 1.6, spider: 1.2, wisp: 1.8, toad: 0, slime: .8, wolf: .5, riftfox: 1.8 }, early: { gargoyle: 3, wraith: 3, golem: 6 }, boss: ['warden'],
     tints: { golem: [1.1, .8, 1.9], wisp: [1.2, .7, 1.8], gargoyle: [1.1, .85, 1.6], slime: [1.2, .7, 1.8], wolf: [.9, .8, 1.2], spider: [.8, .6, 1.1] }, wispHex: 0xc080ff,
     trees: [['charred', 6, 2.4, 3.8]], stumps: 2, rocks: 70, tufts: 70, webs: 0,
   }));
@@ -91,7 +91,7 @@ const BIOMES = [
     clear: [.004, .006, .011], mistAmb: [.07, .09, .13], mist: [-.3, .5, .85, .12], sky: [.02, .028, .046], lift: [.01, .014, .024], sat: .86, expo: .95, sprAmb: [.06, .075, .1],
     watA: [.012, .02, .03], watB: [.26, .32, .4], puddles: 18, ponds: 2, wind: 1.4, sway: 1.3,
     wx: wx('ashen', { n: [.9, .06], velA: [.6, -11, .3], swayA: [.05, .1], sizeA: [.022, .036], colA: [.75, .85, 1.0, 1], alA: [.65, 0, .55], yA: [-2, 16], amb: [.15, .18, .24] }),
-    mobs: { wolf: 1.8, bat: 2.2, gargoyle: 1.6, knight: 1.4, drummer: 1.3, toad: 0, slime: .5, wisp: .4 }, early: { wolf: 2, gargoyle: 4, drummer: 5 }, boss: ['herald'],
+    mobs: { wolf: 1.8, bat: 2.2, gargoyle: 1.6, knight: 1.4, drummer: 1.3, toad: 0, slime: .5, wisp: .4, riftfox: 1.4, tusk: 1 }, early: { wolf: 2, gargoyle: 4, drummer: 5 }, boss: ['herald'],
     tints: { wolf: [.8, .85, 1.0], gargoyle: [.85, .95, 1.3], wisp: [.7, .9, 1.6], golem: [.8, .9, 1.2] }, wispHex: 0x9fc8ff,
     trees: [['pine', 12, 2.6, 4.8]], stumps: 5, rocks: 90, tufts: 170, webs: 0,
   }));
@@ -102,7 +102,7 @@ const BIOMES = [
     hemi: [0x6a9a7a, 0x1a2416, 1.1], moon: [0xd8e8b8, 1.4], fill: [0x3a8a5a, .3], moonPos: [14, 44, -32],
     clear: [.004, .008, .006], mistAmb: [.05, .1, .07], mist: [-.2, .55, 1.0, .12], sky: [.018, .04, .03], lift: [.01, .02, .014], sat: .98, expo: 1.0, sprAmb: [.05, .08, .06],
     coverCol: [.08, .14, .05], wat: base('ashen').wat, watA: [.01, .03, .02], watB: [.15, .3, .2], fall: base('ashen').fall, fallA: [.02, .045, .03], fallB: [.2, .32, .24], spray: 'water',
-    mobs: { spider: 1.8, slime: 1.8, toad: 1.6, brood: 1.6, wolf: 1.0, ghoul: 1.2, mummy: 0, bomber: .4, wisp: 1.2 }, early: { toad: 2, brood: 5 }, boss: ['thorn'],
+    mobs: { spider: 1.8, slime: 1.8, toad: 1.6, brood: 1.6, wolf: 1.0, ghoul: 1.2, mummy: 0, bomber: .4, wisp: 1.2, tusk: 1.4, skulker: .8 }, early: { toad: 2, brood: 5 }, boss: ['thorn'],
     tints: { slime: [.7, 1.4, .5], toad: [.8, 1.3, .6], wolf: [.8, .9, .7], golem: [.7, 1.1, .6], wisp: [.7, 1.5, .6], spider: [.6, .8, .45] }, wispHex: 0x90ff70,
     trees: [['tree', 16, 2.8, 5.0], ['willow', 6, 3.0, 4.6]], stumps: 8, rocks: 40, tufts: 520, webs: 4,
   }));

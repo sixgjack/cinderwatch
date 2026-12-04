@@ -3,9 +3,13 @@
 // The battle is frozen while a card is open. A right answer carries the command out and pays a
 // streak bonus; a wrong one cancels it, shows the worked explanation and brings the question back later.
 const QZ = (() => {
-  const BANK = (typeof QBANK !== 'undefined' && QBANK.questions) || [];
-  const BY = new Map(BANK.map(q => [q.id, q]));
-  const TOPICS = [
+  // The bank the run asks from. It starts as the embedded pack (HKDSE ICT, QBANK) and 74p-packs.js swaps it
+  // with setBank() when the player picks another question pack. Stats stay keyed by question id (ids are unique
+  // across packs), so every pack's history lives side by side in S.stats.
+  let BANK = (typeof QBANK !== 'undefined' && QBANK.questions) || [];
+  let BY = new Map(BANK.map(q => [q.id, q]));
+  let PACK_ID = (typeof QBANK !== 'undefined' && QBANK.pack) || 'hkdse-ict';
+  let TOPICS = [
     ['A', '必修 A', '資訊處理', 'Compulsory A', 'Information processing'],
     ['B', '必修 B', '電腦系統基礎', 'Compulsory B', 'Computer system fundamentals'],
     ['C', '必修 C', '互聯網及其應用', 'Compulsory C', 'Internet and its applications'],
@@ -15,6 +19,7 @@ const QZ = (() => {
     ['EB', '選修 B', '網頁應用程式開發', 'Elective B', 'Web application development'],
     ['EC', '選修 C', '算法及程式編寫', 'Elective C', 'Algorithms and programming'],
   ].filter(t => BANK.some(q => q.t === t[0]));
+  const ICT_BANK = BANK, ICT_TOPICS = TOPICS; // achievements stay on the embedded HKDSE ICT bank
   const TNAME = { lantern: ['明燈塔', 'lantern tower'], archer: ['弓箭塔', 'archer tower'], bombard: ['臼炮', 'bombard'], spire: ['風暴尖塔', 'storm spire'], guard: ['守衛哨', 'guard post'], frost: ['冰霜方尖碑', 'frost obelisk'], ballista: ['重弩', 'ballista'], altar: ['火焰祭壇', 'fire altar'], banner: ['戰旗', 'war banner'], marksman: ['鷹眼哨塔', "hawk's nest"], bell: ['雷鳴鐘樓', 'thunder bell'], cauldron: ['瘟疫大釜', 'plague cauldron'], prism: ['熾陽稜鏡', 'sun prism'], gale: ['疾風神龕', 'gale shrine'], repeater: ['連弩塔', 'repeater'], glaive: ['月刃祭壇', 'moon glaive'], sapper: ['地雷工兵營', "sapper's den"], meteor: ['隕星觀星台', 'star observatory'], alchemy: ['煉金工坊', 'alchemy works'] };
   const TDESC = {
     lantern: ['不會攻擊。照亮附近：黑暗中看不見的怪物傷害 -35%；被照到的怪物受傷害提高，幽靈也失去虛體。', 'Does not attack. Lights up the area: in dark lands unseen monsters take 35% less damage; lit monsters take more damage and wraiths lose their ghost form.'],
@@ -49,7 +54,7 @@ const QZ = (() => {
   const DEFAULT_LOAD = ['archer', 'bombard', 'spire', 'guard', 'frost', 'ballista'];
   const SLOTS = 6;
   const DIFF = { 1: ['易', 'Easy'], 2: ['中', 'Medium'], 3: ['難', 'Hard'] };
-  const LANDZH = { oasis: '沙海綠洲', thaw: '冬春之境', gloom: '幽影森林', deep: '地底礦坑', rift: '冰火裂谷', ashen: '灰燼山口', frost: '霜落之地', fen: '迷霧沼澤', ember: '焦土裂谷', dunes: '暮色台地', crystal: '晶光深淵', storm: '雷鳴峭壁', verdant: '荊棘遺林' };
+  const LANDZH = { maple: '楓林庭園', blossom: '櫻花茶庭', oasis: '沙海綠洲', thaw: '冬春之境', gloom: '幽影森林', deep: '地底礦坑', rift: '冰火裂谷', ashen: '灰燼山口', frost: '霜落之地', fen: '迷霧沼澤', ember: '焦土裂谷', dunes: '暮色台地', crystal: '晶光深淵', storm: '雷鳴峭壁', verdant: '荊棘遺林' }; // Gardens: maple, blossom (78g-gardens.js)
   // Codex text: [Chinese name, Chinese note, English note]. English names come from MON / ELITE.
   const MZH = {
     skel: ['骷髏兵', '最常見的雜兵，數量多，有些會拿著火把。', 'The common foot soldier. Many come, and some carry torches.'],
@@ -92,10 +97,11 @@ const QZ = (() => {
     thorn: ['荊棘之母', '藤蔓令塔減速，無人攻擊時會回血。', 'Her vines slow your towers, and she heals when left alone.'],
   };
   const EZH = { shield: ['護盾', '先由護盾吸收頭幾下傷害。'], swift: ['迅捷', '比同類快得多。'], regen: ['再生', '沒有被攻擊時迅速回血。'], warded: ['抗性', '不會被減速，也不會被點燃。'], vengeful: ['復仇', '死時令附近的塔暈眩。'] };
+  Object.assign(MZH, MZH3); Object.assign(EZH, EZH3); // Round-14 monsters and elite traits (69-bestiary2.js, 63-mods.js)
   const KEY = 'cinderwatch.learn.v1';
   const RANKS = [[0, '見習哨兵', 'Recruit'], [10, '烽火守衛', 'Beacon guard'], [25, '城牆弓手', 'Wall archer'], [45, '守城隊長', 'Captain'], [70, '烽火統領', 'Commander'], [120, '燼守大師', 'Cinder master'], [200, '傳奇守護者', 'Legend']];
-  const SWATCH = { oasis: ['#5c4026', '#7fae86'], thaw: ['#22381c', '#d8ecf8'], gloom: ['#0c1018', '#6a8acf'], deep: ['#1a1410', '#d8902a'], rift: ['#3a1a12', '#bfe4ff'], ashen: ['#5a3a2c', '#c9683a'], frost: ['#3b5670', '#cfe6f6'], fen: ['#2c4436', '#7fae86'], ember: ['#3a1a12', '#ff6a2a'], dunes: ['#5c4026', '#e8b46a'], crystal: ['#2e2450', '#b89cff'], storm: ['#262c3c', '#8fa6d0'], verdant: ['#22381c', '#86c55a'] };
-  const S = { lang: 'zh', topics: TOPICS.map(t => t[0]), stats: {}, seq: 0, total: 0, right: 0, loadout: DEFAULT_LOAD.slice(), name: '', bestStreak: 0, bestWave: 0, bestFloor: 0, set: { shake: true, lite: false } };
+  const SWATCH = { maple: ['#3e6a26', '#f07a2c'], blossom: ['#4e8a30', '#f6a8c4'], oasis: ['#5c4026', '#7fae86'], thaw: ['#22381c', '#d8ecf8'], gloom: ['#0c1018', '#6a8acf'], deep: ['#1a1410', '#d8902a'], rift: ['#3a1a12', '#bfe4ff'], ashen: ['#5a3a2c', '#c9683a'], frost: ['#3b5670', '#cfe6f6'], fen: ['#2c4436', '#7fae86'], ember: ['#3a1a12', '#ff6a2a'], dunes: ['#5c4026', '#e8b46a'], crystal: ['#2e2450', '#b89cff'], storm: ['#262c3c', '#8fa6d0'], verdant: ['#22381c', '#86c55a'] }; // Gardens: maple, blossom (78g-gardens.js)
+  const S = { lang: 'zh', topics: TOPICS.map(t => t[0]), pack: '', ptopics: {}, psum: {}, stats: {}, seq: 0, total: 0, right: 0, loadout: DEFAULT_LOAD.slice(), name: '', bestStreak: 0, bestWave: 0, bestFloor: 0, set: { shake: true, lite: false } };
   const Q = { on: false, mode: 'normal', want: null, drawer: null, floorSel: 0, cxTab: 'm', cxSel: null, freshT: 0, freshList: [], resetArm: false, lroot: null, view: null, cur: null, pending: null, recent: [], run: null, root: null, card: null, defeatShown: false, lockT: 0, choices: null, toast: null, toastEl: null, toastT: 0 };
   const newRun = () => ({ asked: 0, right: 0, streak: 0, bestStreak: 0, gold: 0, wrong: [] });
   Q.run = newRun();
@@ -106,14 +112,21 @@ const QZ = (() => {
       if (j.lang === 'en' || j.lang === 'zh') S.lang = j.lang;
       if (Array.isArray(j.topics)) { const ok = j.topics.filter(t => TOPICS.some(x => x[0] === t)); if (ok.length) S.topics = ok; }
       if (j.stats && typeof j.stats === 'object') S.stats = j.stats;
+      // Question packs: the last pack chosen, each pack's ticked topics, and a progress summary per pack.
+      if (typeof j.pack === 'string') S.pack = j.pack;
+      if (j.ptopics && typeof j.ptopics === 'object') S.ptopics = j.ptopics;
+      if (j.psum && typeof j.psum === 'object') S.psum = j.psum;
+      if (Array.isArray(S.ptopics[PACK_ID])) { const ok = S.ptopics[PACK_ID].filter(t => TOPICS.some(x => x[0] === t)); if (ok.length) S.topics = ok; }
       S.seq = +j.seq || 0; S.total = +j.total || 0; S.right = +j.right || 0;
       if (Array.isArray(j.loadout)) { const ok = j.loadout.filter(k => TOWER[k]); if (ok.length) S.loadout = ok.slice(0, SLOTS); }
+      // Banner → standard: the banner's quick-bar slot goes to another owned tower, in the same place.
+      { const bi = S.loadout.indexOf('banner'); if (bi >= 0) { const sub = DEFAULT_LOAD.concat(ALL_KINDS).find(k => k !== 'banner' && TOWER[k] && !S.loadout.includes(k) && META.D.owned.includes(k)); if (sub) S.loadout[bi] = sub; else S.loadout.splice(bi, 1); save(); } }
       if (typeof j.name === 'string') S.name = j.name.slice(0, 16);
       S.bestStreak = +j.bestStreak || 0; S.bestWave = +j.bestWave || 0; S.bestFloor = +j.bestFloor || 0;
       if (j.set && typeof j.set === 'object') S.set = { shake: j.set.shake !== false, lite: !!j.set.lite };
     } catch (e) {}
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { S.ptopics[PACK_ID] = S.topics.slice(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   const L = (zh, en) => S.lang === 'en' ? en : zh;
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -134,7 +147,19 @@ const QZ = (() => {
 
   function pool() { const p = BANK.filter(q => S.topics.includes(q.t)); return p.length ? p : BANK; }
   // Missed questions come back after a few others; otherwise unseen first, then least recently asked.
-  const dueCount = () => BANK.filter(q => S.stats[q.id] && S.stats[q.id].w).length;
+  // duePack: missed questions in the current pack (a review run asks these); dueCount: in every pack.
+  const duePack = () => BANK.filter(q => S.stats[q.id] && S.stats[q.id].w).length;
+  const dueCount = () => duePack() + (typeof PACKS !== 'undefined' ? PACKS.dueElsewhere() : 0);
+  // Switch the question bank to another pack (74p-packs.js). `topics` rows: [code, short zh, zh, short en, en].
+  function setBank(id, questions, topics) {
+    if (id === PACK_ID) return;
+    S.ptopics[PACK_ID] = S.topics.slice();
+    PACK_ID = id; BANK = questions; BY = new Map(BANK.map(q => [q.id, q]));
+    TOPICS = topics.filter(t => BANK.some(q => q.t === t[0]));
+    const want = (S.ptopics[id] || []).filter(t => TOPICS.some(x => x[0] === t));
+    S.topics = want.length ? want : TOPICS.map(t => t[0]);
+    Q.pending = null; save();
+  }
   function pick(pref) {
     if (Q.mode === 'review') {
       const last = Q.recent[Q.recent.length - 1], wr = BANK.filter(q => S.stats[q.id] && S.stats[q.id].w), due = wr.length > 1 ? wr.filter(q => q.id !== last) : wr;
@@ -158,7 +183,7 @@ const QZ = (() => {
 
   function init() {
     load(); if (HASH.lang === 'en' || HASH.lang === 'zh') S.lang = HASH.lang;
-    if (HASH.topics) { const want = String(HASH.topics).split(/[,+ ]/).map(t => t.toUpperCase()).filter(t => TOPICS.some(x => x[0] === t)); if (want.length) S.topics = want; }
+    if (HASH.topics && (!HASH.pack || HASH.pack === PACK_ID)) { const want = String(HASH.topics).split(/[,+ ]/).map(t => t.toUpperCase()).filter(t => TOPICS.some(x => x[0] === t)); if (want.length) S.topics = want; }
     const root = Q.root = document.createElement('div'); root.id = 'quiz'; root.hidden = true;
     root.innerHTML = '<div class="qz-card" role="dialog" aria-modal="true" aria-labelledby="qz-title" tabindex="-1"></div>';
     document.body.appendChild(root); Q.card = root.firstChild;
@@ -171,8 +196,9 @@ const QZ = (() => {
     const lr = Q.lroot = document.createElement('div'); lr.id = 'lobby'; lr.hidden = true; document.body.appendChild(lr);
     for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'wheel', 'dblclick', 'contextmenu', 'gesturestart', 'gesturechange', 'gestureend']) lr.addEventListener(ev, e => e.stopPropagation(), { passive: true });
     lr.addEventListener('click', onClick); lr.addEventListener('change', onChange);
-    lr.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('.lb-item,.lb-arr'); if (b && b !== Q.hoverEl && !b.disabled) { Q.hoverEl = b; sfx('uiHover', CAM.x, CAM.z, .35); } });
+    lr.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('.lb-dk,.lb-start,.lb-mi,.lb-chip,.lb-arr'); if (b && b !== Q.hoverEl && !b.disabled) { Q.hoverEl = b; sfx('uiHover', CAM.x, CAM.z, .35); } });
     lr.addEventListener('submit', onSubmit);
+    lr.addEventListener('click', e => { if (e.target === lr && Q.drawer) setDrawer(null); });
     applySettings();
     if (!HASH.demo && BANK.length) show('lobby');
     LB.ping().then(() => { syncName(); if (Q.view === 'lobby') renderLobby(); });
@@ -181,7 +207,7 @@ const QZ = (() => {
   const blocking = () => !!Q.view && Q.view !== 'lobby';
   function show(view) {
     Q.view = view; UI.dropTouches(); UI.keys.clear();
-    if (view === 'lobby') { Q.floorSel = Math.min(DUNGEON.length - 1, Math.max(0, S.bestFloor - 1)); Q.root.hidden = true; Q.card.innerHTML = ''; Q.card.dataset.v = ''; Q.lroot.hidden = false; Q.resetArm = false; renderLobby(true); return; }
+    if (view === 'lobby') { Q.floorSel = Math.min(DUNGEON.length - 1, Math.max(0, S.bestFloor - 1)); Q.drawer = null; Q.dback = null; Q.root.hidden = true; Q.card.innerHTML = ''; Q.card.dataset.v = ''; Q.lroot.hidden = false; Q.resetArm = false; renderLobby(true); return; }
     Q.lroot.hidden = true; Q.root.hidden = false; render();
   }
   function hide() { Q.view = null; Q.root.hidden = true; Q.lroot.hidden = true; Q.lroot.innerHTML = ''; Q.card.innerHTML = ''; Q.card.dataset.v = ''; try { R.canvas.focus(); } catch (e) {} }
@@ -221,7 +247,7 @@ const QZ = (() => {
       h += '<p class="qz-keys">' + L('提示：按 Q 打開這個面板；答題時可用 1–4 或 A–D 選擇，Enter 確定，Esc 取消。', 'Tip: Q opens this panel. While answering, 1-4 or A-D picks an option, Enter confirms, Esc cancels.') + '</p>';
     } else if (v === 'ask') {
       const c = Q.cur, q = c.q, top = TOPICS.find(t => t[0] === q.t) || ['', q.t, '', q.t, ''];
-      h += '<div class="qz-head"><span class="qz-act">' + esc(L(c.spec.zh, c.spec.en)) + '</span><span class="qz-chip">' + esc(L(top[1], top[3])) + '</span><span class="qz-chip d' + q.d + '">' + DIFF[q.d][S.lang === 'en' ? 1 : 0] + '</span>' + (r.streak > 1 ? '<span class="qz-chip streak">' + L('連對 ', 'Streak ') + r.streak + '</span>' : '') + '</div>';
+      h += '<div class="qz-head"><span class="qz-act">' + esc(L(c.spec.zh, c.spec.en)) + '</span>' + (typeof PACKS !== 'undefined' ? PACKS.chip() : '') + '<span class="qz-chip">' + esc(L(top[1], top[3])) + '</span><span class="qz-chip d' + q.d + '">' + DIFF[q.d][S.lang === 'en' ? 1 : 0] + '</span>' + (r.streak > 1 ? '<span class="qz-chip streak">' + L('連對 ', 'Streak ') + r.streak + '</span>' : '') + '</div>';
       h += '<div class="qz-stem" id="qz-title">' + md(text(q, 's')) + '</div>';
       h += figHTML(q);
       if (!c.done) {
@@ -241,7 +267,7 @@ const QZ = (() => {
       Q.choices.forEach((b, i) => { const d = BOON_BY[b.id], ra = RARITY[b.r]; h += '<button type="button" class="qz-boon r-' + ra.key + '" data-act="boon" data-i="' + i + '"' + (i === 0 ? ' autofocus' : '') + ' style="--rc:' + ra.col + '"><span class="qz-rar">' + esc(L(ra.zh, ra.en)) + '</span><b>' + esc(L(d.zh, d.en)) + '</b><span>' + esc(S.lang === 'en' ? d.de(d.v[b.r]) : d.dz(d.v[b.r])) + '</span><kbd>' + (i + 1) + '</kbd></button>'; });
       h += '</div>' + (RUN.boons.length ? '<p class="qz-stat">' + L('已有祝福：', 'Boons so far: ') + RUN.boons.map(b => esc(L(BOON_BY[b.id].zh, BOON_BY[b.id].en))).join(L('、', ', ')) + '</p>' : '');
     } else if (v === 'summary') {
-      h += '<h1 id="qz-title">' + L('烽火熄滅了', 'The beacon is out') + (S.name ? '<span>' + esc(L(S.name + '，辛苦了！', 'Good effort, ' + S.name + '!')) + '</span>' : '') + '</h1><p class="qz-run">' + L('今局答對 ', 'This run: ') + r.right + ' / ' + r.asked + L('，最長連對 ', ' right, best streak ') + r.bestStreak + L('，止步第 ', ', stopped on floor ') + (G.level + 1) + L(' 層（第 ', ' (wave ') + Math.max(1, waveNumber()) + L(' 波）。最深紀錄：第 ', '). Deepest ever: floor ') + S.bestFloor + L(' 層。', '.') + '</p><p class="qz-lead">' + L('地城要由第 1 層重新開始。祝福已經消失，但答對的題目和圖鑑紀錄都會保留。', 'The dungeon starts again from floor 1. Your boons are gone, but your right answers and codex entries stay.') + '</p>';
+      h += '<h1 id="qz-title">' + L('烽火熄滅了', 'The beacon is out') + (S.name ? '<span>' + esc(L(S.name + '，辛苦了！', 'Good effort, ' + S.name + '!')) + '</span>' : '') + '</h1><p class="qz-run">' + L('今局答對 ', 'This run: ') + r.right + ' / ' + r.asked + L('，最長連對 ', ' right, best streak ') + r.bestStreak + L('，止步第 ', ', stopped on floor ') + (G.level + 1) + L(' 層（第 ', ' (wave ') + Math.max(1, waveNumber()) + L(' 波）。最深紀錄：第 ', '). Deepest ever: floor ') + S.bestFloor + L(' 層。', '.') + '</p>' + (typeof PACKS !== 'undefined' ? PACKS.summaryLine() : '') + '<p class="qz-lead">' + L('地城要由第 1 層重新開始。祝福已經消失，但答對的題目和圖鑑紀錄都會保留。', 'The dungeon starts again from floor 1. Your boons are gone, but your right answers and codex entries stay.') + '</p>';
       h += gainHTML(L, esc);
       h += '<p class="qz-stat">' + (LB.player ? esc(L('今局成績已記錄到排行榜（' + LB.player.name + '）。', 'This run is on the leaderboard as ' + LB.player.name + '.')) : LB.online ? L('在大廳登記名字，下一局的成績就會上排行榜。', 'Register a name in the lobby and your next run goes on the leaderboard.') : '') + '</p>';
       h += mistakesHTML(r.wrong, 12) || '<p class="qz-lead">' + L('今局沒有答錯，做得好！', 'No mistakes this run. Well done!') + '</p>';
@@ -274,8 +300,10 @@ const QZ = (() => {
     else if (a === 'page') PAGES.open(el.dataset.page);
     else if (a === 'endless') startEndless();
     else if (a === 'lobby') leaveRun();
-    else if (a === 'tab') { const t = el.dataset.tab; Q.drawer = Q.drawer === t ? null : t; Q.resetArm = false; Q.perr = null; Q.outArm = false; if (Q.drawer === 'board') loadBoard(); refocus('.lb-item[data-tab="' + t + '"]'); sfx('uiClick', CAM.x, CAM.z, .6); }
-    else if (a === 'close') { const t = Q.drawer; Q.drawer = null; refocus('.lb-item[data-tab="' + t + '"]'); }
+    else if (a === 'tab') { const t = el.dataset.tab; if (Q.drawer === t) setDrawer(null); else setDrawer(t, (Q.drawer === 'more' || Q.dback === 'more') && el.closest('.lb-drawer') ? 'more' : null); }
+    else if (a === 'close') setDrawer(null);
+    else if (a === 'back') { const t = Q.drawer; setDrawer('more'); const b = Q.lroot.querySelector('.lb-drawer [data-tab="' + t + '"]'); if (b) b.focus({ preventScroll: true }); }
+    else if (a === 'qclaim') { const i = +el.dataset.i; if (QUEST.claim(i)) { sfx('coin', CAM.x, CAM.z, 1, 1.2); try { navigator.vibrate && navigator.vibrate(30); } catch (er) {} } else sfx('uiDeny', CAM.x, CAM.z, .6); renderLobby(); const b = Q.lroot.querySelector('[data-act=qclaim]') || Q.lroot.querySelector('.lb-drawer .lb-next'); if (b) b.focus({ preventScroll: true }); }
     else if (a === 'landprev' || a === 'landnext') { stepFloor(a === 'landprev' ? -1 : 1); refocus('[data-act=' + a + ']'); }
     else if (a === 'floor') { Q.floorSel = +el.dataset.i; sfx('uiClick', CAM.x, CAM.z, .6); refocus('[data-act=floor][data-i="' + Q.floorSel + '"]'); }
     else if (a === 'cxtab') { Q.cxTab = el.dataset.t; Q.cxSel = null; sfx('uiClick', CAM.x, CAM.z, .6); refocus('[data-act=cxtab][data-t="' + Q.cxTab + '"]'); }
@@ -284,7 +312,7 @@ const QZ = (() => {
     else if (a === 'reset') { if (!Q.resetArm) { Q.resetArm = true; refocus('[data-act=reset]'); } else resetProgress(); }
     else if (a === 'lbby') { Q.lbBy = el.dataset.by; loadBoard(); sfx('uiClick', CAM.x, CAM.z, .6); refocus('[data-act=lbby][data-by="' + Q.lbBy + '"]'); }
     else if (a === 'pmode') { Q.pmode = el.dataset.m; Q.perr = null; refocus('[data-act=pmode][data-m="' + Q.pmode + '"]'); }
-    else if (a === 'pgo') { Q.drawer = 'player'; Q.pmode = 'reg'; Q.perr = null; refocus('.lb-item[data-tab="player"]'); }
+    else if (a === 'pgo') { Q.pmode = 'reg'; setDrawer('player', Q.dback); }
     else if (a === 'signout') { if (!Q.outArm) { Q.outArm = true; refocus('[data-act=signout]'); } else { Q.outArm = false; LB.signOut(); syncName(); Q.lbData = {}; renderLobby(); } }
     else if (a === 'resume') hide();
     else if (a === 'opt') answer(+el.dataset.i);
@@ -300,6 +328,7 @@ const QZ = (() => {
 
   function onKey(e) {
     if (!Q.view) { if ((e.key === 'q' || e.key === 'Q') && !e.ctrlKey && !e.metaKey && !e.altKey && G.phase !== undefined) { e.stopPropagation(); e.preventDefault(); show('panel'); } return; }
+    if (Q.view === 'lobby' && ((typeof PAGES !== 'undefined' && PAGES.isOpen()) || document.querySelector('.gp-pop'))) { if (!(e.key === 'Escape' && PAGES.isOpen() && !document.querySelector('.gp-pop'))) e.stopPropagation(); return; }
     e.stopPropagation(); audioUnlock();
     if (Q.view === 'lobby') { lobbyKey(e); return; }
     const k = e.key, inInput = e.target && e.target.tagName === 'INPUT';
@@ -450,18 +479,26 @@ const QZ = (() => {
   function startEndless() {
     const f0 = floorOpen(Q.floorSel) ? Q.floorSel : 0; Q.floorSel = f0; Q.endlessWant = true; startGame('normal', f0);
   }
+  // Every start (normal, review, endless) first shows the question-pack picker (74p-packs.js); it calls back
+  // once a pack is loaded. Open Day and single-pack builds go straight in.
+  function startGame(mode, force) {
+    const ew = !!Q.endlessWant; Q.endlessWant = false;
+    const go = () => { Q.endlessWant = ew; startGameNow(mode, force); };
+    if (typeof PACKS !== 'undefined' && PACKS.gate(ew ? 'endless' : mode, go)) return;
+    go();
+  }
   // Applied once the new run has really begun (runReset clears it).
   function applyEndless() {
     if (!Q.endlessWant) return; Q.endlessWant = false; RUN.endless = true; RUN.endlessFrom = G.level; if (Q.run) Q.run.start = G.level + 1;
   }
-  function startGame(mode, force) {
-    if (mode === 'review' && !dueCount()) return;
+  function startGameNow(mode, force) {
+    if (mode === 'review' && !duePack()) { Q.endlessWant = false; return; }
     const f0 = force !== undefined ? force : openLands() ? Q.floorSel : 0, key = DUNGEON[f0];
     Q.on = true; Q.mode = mode; Q.run = newRun(); Q.run.start = f0; Q.wantLevel = f0; LB.newRun(); Q.pending = null; Q.defeatShown = false; Q.cur = null; Q.drawer = null; CODEX.takeFresh();
     UI.setManual(true); UI.titleT = 0; hide(); sfx('horn', CAM.x, CAM.z, .8);
     if (f0 === 0 && G.B.bio.key === key && G.phase === 'play' && G.pendingLand === undefined) { freshBattle(); applyEndless(); }
     else { Q.want = landIdx(key); if (newCampaign(Q.want)) { Q.want = null; G.level = Q.wantLevel || 0; applyEndless(); } }
-    if (mode === 'review') Q.toast = '<b>' + esc(L('錯題特訓', 'Review run')) + '</b><span>' + esc(L('先出你答錯過的 ' + dueCount() + ' 題，清完後轉回一般題目。', 'Your ' + dueCount() + ' missed questions come first, then the usual mix.')) + '</span>';
+    if (mode === 'review') Q.toast = '<b>' + esc(L('錯題特訓', 'Review run')) + '</b><span>' + esc(L('先出你答錯過的 ' + duePack() + ' 題，清完後轉回一般題目。', 'Your ' + duePack() + ' missed questions come first, then the usual mix.')) + '</span>';
   }
   function lobbyTick() {}
   // New codex entries are gathered for a few seconds and announced together.
@@ -529,6 +566,7 @@ const QZ = (() => {
     fen: ['#0c1612', '#2c4436', '#2a3a30', '#4a6a4e', '#a8d8b0'], ember: ['#140806', '#3a1a12', '#2a120c', '#4a1e12', '#ff6a2a'],
     dunes: ['#2a1828', '#c88a5a', '#8a5a3a', '#e8b46a', '#ffe2a0'], crystal: ['#0c0a1c', '#2e2450', '#3a2e66', '#4a3a7a', '#c8a8ff'],
     storm: ['#0a0c14', '#262c3c', '#3a4256', '#4a5266', '#cfe0ff'], verdant: ['#0a140a', '#22381c', '#2a4a22', '#4a7a34', '#86c55a'],
+    maple: ['#6cbcec', '#d6eef8', '#6aa040', '#86bc4c', '#f07a2c'], blossom: ['#8ccff2', '#f6e6f0', '#78b450', '#96ca5e', '#f6a8c4'], // Gardens: 78g-gardens.js
   };
   function landScene(cv, key) {
     const P = SCENE[key] || SCENE.ashen, W = 48, H = 26, c = cv.getContext('2d'); cv.width = W; cv.height = H;
@@ -550,6 +588,7 @@ const QZ = (() => {
     if (key === 'thaw') { c.fillStyle = '#ffffff'; for (let x = 26; x < W; x++) c.fillRect(x, 19 + Math.round(Math.sin(x * .13) * 1.2), 1, 1); c.fillStyle = '#5a9a3a'; for (const x of [6, 13]) { c.fillRect(x - 2, 14, 5, 4); c.fillRect(x, 18, 1, 3); } }
     if (key === 'rift') { c.fillStyle = '#d8ecf8'; for (let x = 26; x < W; x++) c.fillRect(x, 19 + Math.round(Math.sin(x * .13) * 1.2), 1, 1); c.fillStyle = '#ff6a2a'; for (let x = 0; x < 22; x++) c.fillRect(x, 22 + Math.round(Math.sin(x * .3) * .8), 1, 1); }
     if (key === 'frost' || key === 'ashen' || key === 'storm') for (let i = 0; i < 14; i++) { c.globalAlpha = key === 'storm' ? .5 : .85; c.fillRect(Math.floor(rnd2() * W), Math.floor(rnd2() * 18), 1, key === 'storm' ? 2 : 1); c.globalAlpha = 1; }
+    if (typeof GARDEN !== 'undefined' && GARDEN.scene[key]) GARDEN.scene[key](c, W, H); // Gardens: their trees and landmark (78g-gardens.js)
     c.fillStyle = '#14100c'; c.fillRect(21, 12, 6, 9); c.fillRect(20, 11, 8, 2); c.fillRect(20, 9, 2, 2); c.fillRect(26, 9, 2, 2);
     c.fillStyle = '#ff8a3c'; c.fillRect(23, 8, 2, 3); c.fillStyle = '#ffe2a0'; c.fillRect(23, 9, 2, 1); c.fillStyle = '#ffb04a'; c.fillRect(23, 14, 2, 2);
   }
@@ -733,59 +772,157 @@ const QZ = (() => {
     else if (LB.player && !d.me) h += '<p class="lb-note">' + L('你未有成績。開始守城，答對題目就會上榜。', 'You have no score here yet. Start a run and answer some questions.') + '</p>';
     return h + '<p class="lb-note">' + L('共 ' + d.players + ' 位玩家。成績在遊戲中途及每局結束時更新。', d.players + ' player' + (d.players === 1 ? '' : 's') + '. Scores update during a run and when it ends.') + '</p>';
   }
+  // ---- Lobby v3 (approved concept "v3-1") ------------------------------------------------------
+  // The live battlefield fills the screen. On top of it: a small player chip (top left), the title and
+  // the language switch (top right), and at the bottom one big start button beside a five-icon dock
+  // (祈願 · 工坊 · 烽火 · 任務 · 更多). Everything else opens on demand in a small pixel drawer above the
+  // dock (or under the chip), so most of the scene stays visible. Text that is drawn as pixel art is
+  // a canvas (aria-hidden) with the same words in the button's label for screen readers.
+  const lpx = (str, s, col, sh) => '<canvas class="lb-px" data-px="' + esc(str) + '" data-s="' + s + '" data-c="' + (col || '#ffd27a') + '"' + (sh ? ' data-sh="' + sh + '"' : '') + ' aria-hidden="true"></canvas>';
+  const lic = (name, s) => '<canvas class="lb-ic" data-ic="' + name + '" data-s="' + (s || 2) + '" aria-hidden="true"></canvas>';
+  function lobbyPaint(root) {
+    const dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
+    for (const cv of root.querySelectorAll('canvas.lb-px')) {
+      const s = +cv.dataset.s, k = s * dpr, str = cv.dataset.px, w = PX.measure(str) + 2, h = PX.LINE + 2;
+      cv.width = w * k; cv.height = h * k; cv.style.width = w * s + 'px'; cv.style.height = h * s + 'px';
+      const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; PX.text(c, str, 0, 0, k, cv.dataset.c, cv.dataset.sh === '0' ? {} : { shadow: cv.dataset.sh || '#05060a' });
+    }
+    for (const cv of root.querySelectorAll('canvas.lb-ic')) {
+      const n = +cv.dataset.s, [iw, ih] = PX.iconSize(cv.dataset.ic), k = n * dpr;
+      cv.width = iw * k; cv.height = ih * k; cv.style.width = iw * n + 'px'; cv.style.height = ih * n + 'px';
+      const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; PX.icon(c, cv.dataset.ic, 0, 0, k);
+    }
+  }
+  // What is waiting behind each dock icon: the same checks the next-goal line uses (nextGoal, 89v-warden.js).
+  function lobbyBadges() {
+    const D = META.D, b = {}, em = BEACON.ember();
+    if (D.charms > 0) b.draw = D.charms > 99 ? '99' : String(D.charms);
+    if (D.owned.some(k => [0, 1, 2].some(i => { const l = perkLv(k, i); return l < PERK_MAX && matOK(PERK_COST[l]); }))) b.workshop = '!';
+    if (BEACON.SK.some(s => BEACON.lv(s[0]) < BEACON.MAX && em >= BEACON.cost(s[0])) || Object.keys(BELEM).some(e => !D.elems.includes(e) && em >= BELEM[e][4])) b.beacon = '!';
+    const qr = QUEST.ready(); if (qr) b.quests = String(qr);
+    return b;
+  }
+  // [page or drawer, icon, short label zh, en, full name zh, en]
+  // English labels that do not fit a phone's dock have a shorter twin (SHORT), shown under 760 px.
+  const DOCK = [['draw', 'wish', '祈願', 'Wish', '山神祈願', "Mountain God's Blessing"], ['workshop', 'hammer', '工坊', 'Forge', '工坊', 'Workshop'], ['beacon', 'flame', '烽火', 'Beacon', '烽火育成', 'Grow the beacon'], ['quests', 'scroll', '任務', 'Quests', '今日任務', 'Daily quests'], ['more', 'gear', '更多', 'More', '更多', 'More']];
+  const SHORT = { Beacon: 'Fire', Quests: 'Tasks' };
+  const DTITLE = { quests: ['今日任務', 'Daily quests'], more: ['更多', 'More'], route: ['地城征途', 'The dungeon'], me: ['守城者', 'Warden'] };
+  const SMALL = { quests: 1, more: 1, route: 1, me: 1 };
+  const rwMini = r => Object.keys(r).filter(k => r[k]).map(k => '<span class="lb-rw">' + lic(k === 'charms' ? 'star' : k === 'embers' ? 'flame' : MATS[k].icon, 2) + lpx('x' + r[k], 2, '#ffe2a0') + '</span>').join('');
+  function chipHTML() {
+    const D = META.D, ri = rankOf(S.right), rk = RANKS[ri], wn = WARDEN.need(D.wlv), nm = LB.player ? LB.player.name : L('守城者', 'Warden');
+    const cur = [['star', D.charms, L('祈願符', 'charms')], ['flame', BEACON.ember(), L('烽火精華', 'embers')], ...MAT_KEYS.map(k => [MATS[k].icon, G.mats[k] || 0, L(MATS[k].zh, MATS[k].en)])];
+    const lab = L('守城者 ' + nm + '，等級 ' + D.wlv + '，' + rk[1] + '。', 'Warden ' + nm + ', level ' + D.wlv + ', ' + rk[2] + '. ') + cur.map(c => c[2] + ' ' + c[1]).join(L('，', ', '));
+    let h = '<button type="button" class="lb-chip" data-act="tab" data-tab="me" aria-expanded="' + (Q.drawer === 'me') + '" aria-label="' + esc(lab) + '"><span class="lb-chr">';
+    h += '<span class="lb-lv" aria-hidden="true"><span>' + lpx(String(D.wlv), 2, '#2a1408', '#ffe2a0') + '</span></span><span class="lb-chn"><span class="lb-chw">' + lpx(nm, 2, '#ffe2a0') + lpx(L(rk[1], rk[2]), 2, '#a79e8a') + '</span>';
+    h += '<span class="lb-wxp" aria-hidden="true"><i style="width:' + Math.round(Math.min(1, D.wxp / wn) * 100) + '%"></i></span></span></span>';
+    h += '<span class="lb-cur" aria-hidden="true">' + cur.map(([ic, n]) => '<span>' + lic(ic, ic === 'star' ? 2 : 1) + lpx(String(n), 2, n ? '#ffe2a0' : '#8f8676') + '</span>').join('') + '</span></button>';
+    return h;
+  }
+  function questsHTML() {
+    const QQ = QUEST.roll(), D = META.D;
+    let h = '<ul class="lb-qs">';
+    QQ.list.forEach((q, i) => {
+      const can = !q.claimed && q.n >= q.goal, f = Math.min(1, q.n / q.goal);
+      h += '<li class="' + (can ? 'hot' : q.claimed ? 'done' : '') + '"><div class="lb-qm"><div class="lb-qt"><b>' + esc(QUEST.text(q)) + '</b><small>' + Math.min(q.n, q.goal) + ' / ' + q.goal + '</small></div><span class="lb-qbar' + (f >= 1 ? ' ok' : '') + '" aria-hidden="true"><i style="width:' + Math.round(f * 100) + '%"></i></span></div>';
+      h += can ? '<button type="button" class="lb-claim" data-act="qclaim" data-i="' + i + '">' + esc(L('領取', 'Claim')) + '</button>' : q.claimed ? '<em class="lb-qok">' + esc(L('已領', 'Done')) + '</em>' : '<span class="lb-qr" aria-label="' + esc(L('獎勵', 'Reward')) + '">' + rwMini(QUEST.reward(q)) + '</span>';
+      h += '</li>';
+    });
+    h += '</ul><p class="lb-qb">' + esc(QQ.bonus ? L('今日任務全部完成！明天再來。', 'All done for today. Come back tomorrow!') : L('全部完成再得 2 個祈願符', 'Finish all three for 2 more charms')) + ' · ' + esc(L('連續登入 ' + (D.streak || 1) + ' 天', 'Login streak: ' + (D.streak || 1) + ' day' + ((D.streak || 1) > 1 ? 's' : ''))) + '</p>';
+    const g = nextGoal();
+    h += '<button type="button" class="lb-next" data-act="page" data-page="' + g[2] + '"><span class="lb-tri" aria-hidden="true"></span><span><small>' + esc(L('下一個目標', 'Next goal')) + '</small>' + esc(L(g[0], g[1])) + '</span></button>';
+    h += '<button type="button" class="lb-btn lb-wide" data-act="page" data-page="goals">' + esc(L('守城者等級與全部目標', 'Warden level and all goals')) + '</button>';
+    return h;
+  }
+  function moreHTML() {
+    const due = dueCount(), [cxN, cxAll] = CODEX.count(), [ga, gb] = ACH.count(), deep = Math.max(1, S.bestFloor), fe = floorOpen(Q.floorSel) ? Q.floorSel : 0;
+    const mi = (act, ic, label, sub, o = {}) => '<button type="button" class="lb-mi" data-act="' + act + '"' + (o.tab ? ' data-tab="' + o.tab + '"' : '') + (o.page ? ' data-page="' + o.page + '"' : '') + (o.dis ? ' disabled' : '') + '>' + lic(ic, 2) + '<span class="lb-mt"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (o.badge ? '<i class="lb-bdg">' + lpx(String(o.badge), 2, '#fff6dc', '#7a2a14') + '</i>' : '') + '</button>';
+    let h = '<div class="lb-mg">';
+    h += mi('endless', 'hourglass', L('無盡試煉', 'Endless trial'), L('最佳第 ' + (META.D.bestEndless || 0) + ' 波 · 由第 ' + (fe + 1) + ' 層', 'Best wave ' + (META.D.bestEndless || 0) + ' · from floor ' + (fe + 1)));
+    h += mi('review', 'bell', L('錯題特訓', 'Review run'), due ? L(due + ' 題待重溫', due + ' to review') : L('未有答錯的題目', 'Nothing missed yet'), { dis: !due, badge: due || '' });
+    h += mi('tab', 'lantern', L('地城征途', 'The dungeon'), L('最深第 ' + deep + ' 層 · 樓層一覽', 'Deepest: floor ' + deep + ' · floors'), { tab: 'route' });
+    h += mi('tab', 'skull', L('圖鑑', 'Codex'), cxN + ' / ' + cxAll, { tab: 'codex' });
+    h += mi('tab', 'banner', L('排行榜', 'Leaderboard'), LB.online === false ? L('未連上伺服器', 'Server offline') : LB.player ? LB.player.name : L('登記名字就可上榜', 'Register to join'), { tab: 'board' });
+    h += mi('tab', 'archer', L('塔與出戰', 'Towers'), QZ_loadNames(), { tab: 'towers' });
+    h += mi('tab', 'prism', L('課題', 'Topics'), L('已選 ' + S.topics.length + ' / ' + TOPICS.length, S.topics.length + ' of ' + TOPICS.length), { tab: 'topics' });
+    h += mi('tab', 'star', L('成就', 'Achievements'), ga + ' / ' + gb, { tab: 'ach' });
+    h += mi('tab', 'hand', L('玩法', 'How to play'), L('規則與按鍵', 'Rules and keys'), { tab: 'how' });
+    h += mi('tab', 'gear', L('設定', 'Settings'), L('聲音、震動、特效', 'Sound, shake, effects'), { tab: 'set' });
+    h += mi('demo', 'marksman', L('看 AI 示範', 'Watch the AI'), L('不用答題', 'No questions'));
+    h += mi('tab', 'helm', LB.player ? L('玩家名字', 'Player name') : L('登記名字', 'Your name'), LB.player ? LB.player.name : L('上排行榜用', 'Register for the board'), { tab: 'player' });
+    if (DEV.on) h += mi('page', 'coin', L('地圖一覽', 'All maps'), L('開發者', 'Developer'), { page: 'maps' });
+    return h + '</div><p class="lb-note lb-mf">' + esc(L('HKDSE ICT 問答守城 · 題目全部原創 · 共 ' + BANK.length + ' 題 · 中英對照', 'HKDSE ICT quiz defence · ' + BANK.length + ' original questions · Chinese and English')) + '</p>';
+  }
+  function routeHTML() {
+    const fi = Q.floorSel, fk = DUNGEON[fi], fopen = floorOpen(fi), fb = BIOMES[landIdx(fk)], ld = LAND[fk], deep = Math.max(1, S.bestFloor), boss = fb.boss[0], bossKnown = CODEX.has('m:' + boss);
+    let h = '<p class="lb-note">' + esc(L('最深 第 ' + deep + ' 層 · 共 ' + DUNGEON.length + ' 層 · 輸了由第 1 層重來', 'Deepest: floor ' + deep + ' of ' + DUNGEON.length + ' · lose and start from floor 1')) + '</p>';
+    h += '<ol class="lb-path">' + DUNGEON.map((k, i) => { const op = floorOpen(i), sw = SWATCH[k] || ['#333', '#999']; return '<li><button type="button" class="lb-node' + (op ? '' : ' lock') + (i === fi ? ' cur' : '') + (i + 1 === deep && S.bestFloor ? ' deep' : '') + '" data-act="floor" data-i="' + i + '" aria-pressed="' + (i === fi) + '" aria-label="' + esc(L('第 ' + (i + 1) + ' 層', 'Floor ' + (i + 1))) + '" style="--a:' + sw[0] + ';--b:' + sw[1] + '">' + (op ? i + 1 : '?') + '</button></li>'; }).join('') + '</ol>';
+    h += '<div class="lb-dsel"><button type="button" class="lb-arr" data-act="landprev" aria-label="' + L('上一層', 'Previous floor') + '"><i></i></button><canvas class="lb-scene" aria-hidden="true"></canvas><div class="lb-lt"><small>' + L('第 ' + (fi + 1) + ' 層', 'Floor ' + (fi + 1)) + '</small><b>' + esc(fopen ? landName(fb) : '？？？') + '</b>' + (fopen ? (ld ? '<span><em>' + esc(L(ld.zh, ld.en)) + '</em>' + esc(L(ld.dz, ld.de)) + '</span>' : '') + '<span><em>' + L('首領', 'Boss') + '</em>' + esc(bossKnown ? cxName('m:' + boss) : '？？？') + '</span>' : '<span>' + esc(L('攻破第 ' + fi + ' 層後揭曉。', 'Revealed once you clear floor ' + fi + '.')) + '</span>') + '</div><button type="button" class="lb-arr r" data-act="landnext" aria-label="' + L('下一層', 'Next floor') + '"><i></i></button></div>';
+    h += '<div class="lb-ra">';
+    if (openLands()) h += '<button type="button" class="lb-btn" data-act="play">' + esc(L('由第 ' + (fi + 1) + ' 層開始守城', 'Start on floor ' + (fi + 1))) + '</button>';
+    h += '<button type="button" class="lb-btn" data-act="endless"' + (fopen ? '' : ' disabled') + '>' + esc(L('在第 ' + (fopen ? fi + 1 : 1) + ' 層開始無盡試煉', 'Endless trial from floor ' + (fopen ? fi + 1 : 1))) + '</button></div>';
+    return h + (openLands() ? '' : '<p class="lb-note">' + esc(L('開始守城一定由第 1 層出發；無盡試煉可以由已到達的樓層開始。', 'A normal run always starts on floor 1; the endless trial can start on any floor you have reached.')) + '</p>');
+  }
+  function meHTML() {
+    const ri = rankOf(S.right), rk = RANKS[ri], nx = RANKS[ri + 1], acc = S.total ? Math.round(S.right / S.total * 100) : 0, D = META.D, wn = WARDEN.need(D.wlv);
+    const xp = nx ? Math.round((S.right - rk[0]) / (nx[0] - rk[0]) * 100) : 100;
+    const nextT = OPEN_ALL ? null : Object.keys(UNLOCK).filter(k => S.right < UNLOCK[k]).sort((a, b) => UNLOCK[a] - UNLOCK[b])[0];
+    let h = '<div class="lb-ph"><span class="lb-hex" aria-hidden="true"><b>' + (ri + 1) + '</b></span><div class="lb-who"><small>' + L('稱號', 'Rank') + ' ' + (ri + 1) + '/' + RANKS.length + '</small><b>' + esc(L(rk[1], rk[2])) + '</b></div><button type="button" class="lb-nmb' + (LB.player ? ' on' : '') + '" data-act="tab" data-tab="player">' + (LB.player ? esc(LB.player.name) : L('登記名字', 'Register')) + '</button></div>';
+    h += '<div class="lb-xp" role="progressbar" aria-label="' + L('稱號進度', 'Rank progress') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + xp + '"><i style="width:' + xp + '%"></i></div><p class="lb-xpl">' + esc(nx ? L('再答對 ' + (nx[0] - S.right) + ' 題升為「' + nx[1] + '」', (nx[0] - S.right) + ' more right answers to ' + nx[2]) : L('已達最高稱號', 'Top rank reached')) + '</p>';
+    h += '<div class="lb-warden"><b>' + esc(L('守城者 Lv ' + D.wlv, 'Warden Lv ' + D.wlv)) + '</b><span class="lb-wxp"><i style="width:' + Math.round(Math.min(1, D.wxp / wn) * 100) + '%"></i></span><span>' + D.wxp + '/' + wn + '</span></div>';
+    h += '<dl class="lb-stats">' + [[L('答對', 'Right'), S.right], [L('正確率', 'Accuracy'), S.total ? acc + '%' : '–'], [L('最長連對', 'Best streak'), S.bestStreak], [L('最深層數', 'Deepest'), S.bestFloor ? L('第 ' + S.bestFloor + ' 層', 'F' + S.bestFloor) : '–']].map(([a, b]) => '<div><dd>' + b + '</dd><dt>' + a + '</dt></div>').join('') + '</dl>';
+    if (nextT) h += '<p class="lb-nt"><canvas data-icon="' + TOWER[nextT].icon + '" width="26" height="26" aria-hidden="true"></canvas><span>' + esc(L('下一座新塔：' + TNAME[nextT][0], 'Next tower: ' + TOWER[nextT].name)) + '</span><b>' + esc(L('還差 ' + (UNLOCK[nextT] - S.right) + ' 題', (UNLOCK[nextT] - S.right) + ' to go')) + '</b></p>';
+    h += '<div class="lb-ra"><button type="button" class="lb-btn" data-act="page" data-page="goals">' + esc(L('等級獎勵', 'Level rewards')) + '</button><button type="button" class="lb-btn" data-act="tab" data-tab="ach">' + esc(L('成就', 'Achievements')) + '</button></div>';
+    return h;
+  }
   function renderLobby(first) {
     const el = Q.lroot; if (!el) return;
     if (Q.formClear) { Q.form = {}; Q.formClear = false; } else { Q.form = Q.form || {}; for (const i of el.querySelectorAll('[data-keep]')) Q.form[i.dataset.keep] = i.value; }
-    const ob = el.querySelector('.lb-dbody'), keep = ob ? ob.scrollTop : 0, outer = el.scrollTop;
-    const ri = rankOf(S.right), rk = RANKS[ri], nx = RANKS[ri + 1], acc = S.total ? Math.round(S.right / S.total * 100) : 0, due = dueCount();
-    const xp = nx ? Math.round((S.right - rk[0]) / (nx[0] - rk[0]) * 100) : 100;
-    const nextT = OPEN_ALL ? null : Object.keys(UNLOCK).filter(k => S.right < UNLOCK[k]).sort((a, b) => UNLOCK[a] - UNLOCK[b])[0];
-    const fi = Q.floorSel, fk = DUNGEON[fi], fopen = floorOpen(fi), fb = BIOMES[landIdx(fk)], ld = LAND[fk], en = S.lang === 'en', b1 = BIOMES[landIdx(DUNGEON[0])];
-    const deep = Math.max(1, S.bestFloor), boss = fb.boss[0], bossKnown = CODEX.has('m:' + boss), [cxN, cxAll] = CODEX.count();
-    const item = (act, label, sub, o = {}) => '<button type="button" class="lb-item' + (o.cls || '') + '" data-act="' + act + '"' + (o.page ? ' data-page="' + o.page + '"' : '') + (o.tab ? ' data-tab="' + o.tab + '" aria-expanded="' + (Q.drawer === o.tab) + '"' : '') + (o.dis ? ' disabled' : '') + (o.af ? ' autofocus' : '') + '><span class="lb-arrow" aria-hidden="true"></span><span class="lb-il"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (o.badge ? '<span class="lb-pill">' + o.badge + '</span>' : '') + '</button>';
-    let h = (LOBBY_REEL ? '<div class="lb-bg" aria-hidden="true"><i class="lb-reel-slot"></i></div>' : '') + '<div class="lb-shade" aria-hidden="true"></div><div class="lb-embers" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>';
-    h += '<div class="lb-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'EN']].map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div>';
-    h += '<div class="lb-col"><header class="lb-logo"><h1 class="lb-h1"><span class="sr">' + L('燼守 Cinderwatch', 'Cinderwatch 燼守') + '</span><canvas class="lb-big" aria-hidden="true"></canvas><canvas class="lb-small" aria-hidden="true"></canvas></h1><p class="lb-tag">' + L('HKDSE ICT 問答守城 · 答對一題，守住一座塔', 'HKDSE ICT quiz defence: one right answer, one more tower') + '</p>';
-    h += '</header>';
-    let ph = '<section class="lb-prof px"' + (Q.drawer ? ' data-hide' : '') + ' aria-label="' + L('守城者', 'Profile') + '"><div class="lb-ph"><span class="lb-hex" aria-hidden="true"><b>' + (ri + 1) + '</b></span><div class="lb-who"><small>' + L('稱號', 'Rank') + ' ' + (ri + 1) + '/' + RANKS.length + '</small><b>' + esc(L(rk[1], rk[2])) + '</b></div><button type="button" class="lb-nmb' + (LB.player ? ' on' : '') + '" data-act="tab" data-tab="player" aria-expanded="' + (Q.drawer === 'player') + '">' + (LB.player ? esc(LB.player.name) : L('登記名字', 'Register')) + '</button></div>';
-    ph += '<div class="lb-xp" role="progressbar" aria-label="' + L('稱號進度', 'Rank progress') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + xp + '"><i style="width:' + xp + '%"></i></div><p class="lb-xpl">' + esc(nx ? L('再答對 ' + (nx[0] - S.right) + ' 題升為「' + nx[1] + '」', (nx[0] - S.right) + ' more right answers to ' + nx[2]) : L('已達最高稱號', 'Top rank reached')) + '</p>';
-    { const wl = META.D.wlv, wn = WARDEN.need(wl); ph += '<div class="lb-warden"><b>' + esc(L('守城者 Lv ' + wl, 'Warden Lv ' + wl)) + '</b><span class="gp-bar"><i style="width:' + Math.round(META.D.wxp / wn * 100) + '%"></i></span><span>' + META.D.wxp + '/' + wn + '</span></div>'; }
-    ph += '<dl class="lb-stats">' + [[L('答對', 'Right'), S.right], [L('正確率', 'Accuracy'), S.total ? acc + '%' : '–'], [L('最長連對', 'Best streak'), S.bestStreak], [L('最深層數', 'Deepest'), S.bestFloor ? L('第 ' + S.bestFloor + ' 層', 'F' + S.bestFloor) : '–']].map(([a, b]) => '<div><dd>' + b + '</dd><dt>' + a + '</dt></div>').join('') + '</dl>';
-    if (nextT) ph += '<p class="lb-next"><canvas data-icon="' + TOWER[nextT].icon + '" width="26" height="26" aria-hidden="true"></canvas><span>' + esc(L('下一座新塔：' + TNAME[nextT][0], 'Next tower: ' + TOWER[nextT].name)) + '</span><b>' + esc(L('還差 ' + (UNLOCK[nextT] - S.right) + ' 題', (UNLOCK[nextT] - S.right) + ' to go')) + '</b></p>';
-    ph += '</section>'; h += '<nav class="lb-menu" aria-label="' + L('主選單', 'Main menu') + '">';
-    { const f0 = openLands() ? fi : 0, bf = openLands() ? fb : b1; h += item('play', L('開始守城', 'Start defending'), L('由第 ' + (f0 + 1) + ' 層 · ' + landName(bf) + ' 出發 · ' + S.topics.length + ' 個課題', 'From floor ' + (f0 + 1) + ', ' + landName(bf) + ' · ' + S.topics.length + ' topic' + (S.topics.length > 1 ? 's' : '')), { cls: ' lb-primary' }); }
-    { const g = nextGoal(); h += item('page', '▶ ' + L(g[0], g[1]), '', { page: g[2], cls: ' lb-goal' }); }
-    { const qr = QUEST.ready(), ql = QUEST.roll().list, qd = ql.filter(q => q.n >= q.goal).length; h += item('page', L('目標與任務', 'Goals & quests'), qr ? L(qr + ' 個任務獎勵可以領取！', qr + ' quest reward' + (qr > 1 ? 's' : '') + ' to claim!') : L('守城者 Lv ' + META.D.wlv + ' · 今日任務 ' + qd + ' / 3', 'Warden Lv ' + META.D.wlv + ' · quests ' + qd + ' of 3'), { page: 'goals', cls: qr ? ' lb-hot' : '' }); }
-    h += item('endless', L('無盡試煉', 'Endless trial'), L('最佳：第 ' + (META.D.bestEndless || 0) + ' 波 · 素材掉落 ×2 · 由地城征途選的樓層出發', 'Best: wave ' + (META.D.bestEndless || 0) + ' · materials ×2 · starts on the floor picked below'));
-    h += item('page', L('山神祈願', "Mountain God's Blessing"), L('祈願符 ' + META.D.charms + ' · 抽塔、神器、素材', META.D.charms + ' charms · towers, artifacts, materials'), { page: 'draw', cls: META.D.charms ? ' lb-hot' : '' });
-    h += item('page', L('工坊', 'Workshop'), L('用素材強化每一種塔', 'Upgrade each kind of tower with materials'), { page: 'workshop' });
-    h += item('page', L('烽火育成', 'Grow the beacon'), L('烽火精華 ' + BEACON.ember() + ' · 屬性、神器、技能', BEACON.ember() + ' embers · element, artifacts, skills'), { page: 'beacon' });
-    if (DEV.on) h += item('page', L('地圖一覽（開發者）', 'All maps (dev)'), L('每一個地圖都可以直接試玩', 'Play any map'), { page: 'maps' });
-    h += item('review', L('錯題特訓', 'Review run'), due ? L('先出答錯過的題目', 'Missed questions first') : L('未有答錯的題目', 'No missed questions yet'), { dis: !due, badge: due || '' });
-    h += item('tab', L('圖鑑', 'Codex'), L('已發現 ' + cxN + ' / ' + cxAll, cxN + ' of ' + cxAll + ' found'), { tab: 'codex' });
-    { const [ga, gb] = ACH.count(); h += item('tab', L('成就', 'Achievements'), L('已獲得 ' + ga + ' / ' + gb, ga + ' of ' + gb + ' earned'), { tab: 'ach' }); }
-    h += item('tab', L('出戰塔', 'Towers'), QZ_loadNames(), { tab: 'towers' });
-    h += item('tab', L('排行榜', 'Leaderboard'), LB.online === false ? L('未連上伺服器', 'Server offline') : LB.player ? L('以「' + LB.player.name + '」上榜', 'Playing as ' + LB.player.name) : L('登記名字就可上榜', 'Register a name to join'), { tab: 'board' });
-    h += item('tab', L('課題', 'Topics'), L('已選 ' + S.topics.length + ' / ' + TOPICS.length, S.topics.length + ' of ' + TOPICS.length + ' chosen'), { tab: 'topics' });
-    h += item('tab', L('玩法', 'How to play'), '', { tab: 'how' });
-    h += item('tab', L('設定', 'Settings'), '', { tab: 'set' });
-    h += item('demo', L('觀看 AI 示範', 'Watch the AI'), L('不用答題', 'No questions'));
-    h += '</nav></div>' + ph;
-    h += '<section class="lb-land lb-dun px" aria-label="' + L('地城征途', 'The dungeon') + '"' + (Q.drawer ? ' data-hide' : '') + '><div class="lb-dh"><b>' + L('地城征途', 'The dungeon') + '</b><small>' + esc(L('最深 第 ' + deep + ' 層 · 共 ' + DUNGEON.length + ' 層 · 輸了由第 1 層重來', 'Deepest: floor ' + deep + ' of ' + DUNGEON.length + ' · lose and start from floor 1')) + '</small></div>';
-    h += '<ol class="lb-path">' + DUNGEON.map((k, i) => { const op = floorOpen(i), sw = SWATCH[k] || ['#333', '#999']; return '<li><button type="button" class="lb-node' + (op ? '' : ' lock') + (i === fi ? ' cur' : '') + (i + 1 === deep && S.bestFloor ? ' deep' : '') + '" data-act="floor" data-i="' + i + '" aria-pressed="' + (i === fi) + '" aria-label="' + esc(L('第 ' + (i + 1) + ' 層', 'Floor ' + (i + 1))) + '" style="--a:' + sw[0] + ';--b:' + sw[1] + '">' + (op ? i + 1 : '?') + '</button></li>'; }).join('') + '</ol>';
-    h += '<div class="lb-dsel"><button type="button" class="lb-arr" data-act="landprev" aria-label="' + L('上一層', 'Previous floor') + '"><i></i></button><canvas class="lb-scene" aria-hidden="true"></canvas><div class="lb-lt"><small>' + L('第 ' + (fi + 1) + ' 層', 'Floor ' + (fi + 1)) + '</small><b>' + esc(fopen ? landName(fb) : '？？？') + '</b>' + (fopen ? (ld ? '<span><em>' + esc(L(ld.zh, ld.en)) + '</em>' + esc(L(ld.dz, ld.de)) + '</span>' : '') + '<span><em>' + L('首領', 'Boss') + '</em>' + esc(bossKnown ? cxName('m:' + boss) : '？？？') + '</span>' : '<span>' + esc(L('攻破第 ' + fi + ' 層後揭曉。', 'Revealed once you clear floor ' + fi + '.')) + '</span>') + '</div><button type="button" class="lb-arr r" data-act="landnext" aria-label="' + L('下一層', 'Next floor') + '"><i></i></button></div></section>';
-    if (Q.drawer) h += '<aside class="lb-drawer px" aria-labelledby="lb-dt"><header><h2 id="lb-dt">' + esc(L(DRAWER[Q.drawer][0], DRAWER[Q.drawer][1])) + '</h2><button type="button" class="lb-btn sm" data-act="close" aria-label="' + L('關閉', 'Close') + '">✕</button></header><div class="lb-dbody">' + drawerBody(Q.drawer) + '</div></aside>';
-    h += '<p class="lb-foot">' + esc(L('題目全部是原創 HKDSE ICT 風格練習題 · 共 ' + BANK.length + ' 題 · 中英對照', BANK.length + ' original HKDSE ICT-style questions · Chinese and English')) + '</p>';
+    const ob = el.querySelector('.lb-dbody'), keep = ob && ob.dataset.d === Q.drawer ? ob.scrollTop : 0;
+    const en = S.lang === 'en', N = DUNGEON.length, f0 = openLands() ? Q.floorSel : 0, bf = BIOMES[landIdx(DUNGEON[f0])], bd = lobbyBadges(), d = Q.drawer;
+    let h = (LOBBY_REEL ? '<div class="lb-bg" aria-hidden="true"><i class="lb-reel-slot"></i></div>' : '') + '<div class="lb-vig" aria-hidden="true"></div>';
+    h += chipHTML();
+    h += '<div class="lb-top"><h1 class="lb-h1"><span class="sr">' + L('燼守 Cinderwatch', 'Cinderwatch 燼守') + '</span><canvas class="lb-big" aria-hidden="true"></canvas><canvas class="lb-small" aria-hidden="true"></canvas></h1>';
+    h += '<div class="lb-lang" role="group" aria-label="語言 Language">' + [['zh', '中文'], ['en', 'EN']].map(([k, n]) => '<button type="button" class="lb-btn sm" data-act="lang" data-lang="' + k + '" aria-pressed="' + (S.lang === k) + '">' + n + '</button>').join('') + '</div></div>';
+    // The start button, with the start floor and the dungeon route in miniature (one segment a floor).
+    const sub = L('第 ' + (f0 + 1) + ' 層 / ' + N + ' · ' + landName(bf), 'Floor ' + (f0 + 1) + ' / ' + N + ' · ' + landName(bf));
+    const strip = DUNGEON.map((_, i) => '<i class="' + (i === f0 ? 'cur' : i < S.bestFloor ? 'on' : '') + (S.bestFloor && i === S.bestFloor - 1 ? ' deep' : '') + '"></i>').join('');
+    h += '<div class="lb-dock"><button type="button" class="lb-start" data-act="play" autofocus aria-label="' + esc(L('開始守城，', 'Start defending: ') + sub + L('。按 Enter 開始', '. Press Enter to start')) + '"><span class="lb-st1">' + lic('flame', 3) + lpx(L('開始守城', 'START'), 4, '#2a1408', '0') + '</span>' + lpx(sub, 2, '#4a2414', '0') + '<span class="lb-strip" aria-hidden="true">' + strip + '</span></button>';
+    h += '<nav class="lb-icons" aria-label="' + L('大廳', 'Lobby') + '">' + DOCK.map(([k, ic, zh, enS, fz, fe]) => {
+      const open = k === 'quests' || k === 'more', on = open && (d === k || (k === 'more' && Q.dback === 'more' && d)), b = bd[k];
+      return '<button type="button" class="lb-dk' + (on ? ' on' : '') + '" data-act="' + (open ? 'tab' : 'page') + '" data-' + (open ? 'tab' : 'page') + '="' + k + '"' + (open ? ' aria-expanded="' + on + '"' : '') + ' aria-label="' + esc(L(fz, fe) + (b ? L('（' + (b === '!' ? '有可以做的事' : b + ' 項待處理') + '）', ' (' + (b === '!' ? 'something to do' : b + ' waiting') + ')') : '')) + '">' + lic(ic, 2) + (en && SHORT[enS] ? '<span class="lb-dl">' + lpx(enS, 2, on ? '#2a1408' : '#efe4cd', on ? '#ffe2a0' : '#05060a') + '</span><span class="lb-ds">' + lpx(SHORT[enS], 2, on ? '#2a1408' : '#efe4cd', on ? '#ffe2a0' : '#05060a') + '</span>' : lpx(L(zh, enS), 2, on ? '#2a1408' : '#efe4cd', on ? '#ffe2a0' : '#05060a')) + (b ? '<i class="lb-bdg">' + lpx(b, 2, '#fff6dc', '#7a2a14') + '</i>' : '') + '</button>';
+    }).join('') + '</nav></div>';
+    if (d) {
+      const t = DTITLE[d] || DRAWER[d], back = Q.dback === 'more' && d !== 'more', QQ = d === 'quests' ? QUEST.roll() : null;
+      const title = QQ ? L(t[0] + ' ' + QQ.list.filter(q => q.claimed).length + ' / 3', t[1] + ' ' + QQ.list.filter(q => q.claimed).length + ' / 3') : L(t[0], t[1]);
+      h += '<aside class="lb-drawer ' + (d === 'me' ? 'at-chip' : 'at-dock') + (SMALL[d] ? ' sm' : ' lg') + ' d-' + d + '" aria-labelledby="lb-dt">';
+      h += '<header>' + (back ? '<button type="button" class="lb-btn sm lb-back" data-act="back" aria-label="' + L('返回更多', 'Back to More') + '">' + lpx('<', 2, '#e8b04a') + '</button>' : '') + (d === 'quests' ? lic('scroll', 2) : '') + '<h2 id="lb-dt"><span class="sr">' + esc(title) + '</span>' + lpx(title, 2, '#ffd27a') + '</h2><button type="button" class="lb-btn sm lb-x" data-act="close" aria-label="' + L('關閉', 'Close') + '">' + lpx('X', 2, '#d8cdb6') + '</button></header>';
+      h += '<div class="lb-dbody" data-d="' + d + '">' + (d === 'quests' ? questsHTML() : d === 'more' ? moreHTML() : d === 'route' ? routeHTML() : d === 'me' ? meHTML() : drawerBody(d)) + '</div></aside>';
+    }
     const reel = LOBBY_REEL ? Q.reel || (Q.reel = lobbyReel()) : null;
     el.innerHTML = h;
     if (reel) { const slot = el.querySelector('.lb-reel-slot'); if (slot) { if (reel.err) slot.parentNode.hidden = true; else { slot.replaceWith(reel.cv); reel.go(); } } }
     const big = el.querySelector('.lb-big'), small = el.querySelector('.lb-small');
     if (en) { pixelLatin(big, 'CINDERWATCH', '#ffd27a'); pixelTitle(small, '燼守'); } else { pixelTitle(big, '燼守'); pixelLatin(small, 'CINDERWATCH', '#e8b04a'); }
-    const sc = el.querySelector('.lb-scene'); landScene(sc, fk); if (!fopen) fogScene(sc);
+    const sc = el.querySelector('.lb-scene'); if (sc) { landScene(sc, DUNGEON[Q.floorSel]); if (!floorOpen(Q.floorSel)) fogScene(sc); }
     for (const cv of el.querySelectorAll('canvas[data-icon]')) { const c = cv.getContext('2d'), [iw, ih] = PX.iconSize(cv.dataset.icon); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 26, 26); PX.icon(c, cv.dataset.icon, Math.max(0, Math.round((26 - iw * 2) / 2)), Math.max(0, Math.round((26 - ih * 2) / 2)), 2); }
-    const nb = el.querySelector('.lb-dbody'); if (nb) nb.scrollTop = keep; el.scrollTop = first ? 0 : outer;
+    lobbyPaint(el);
+    const nb = el.querySelector('.lb-dbody'); if (nb) nb.scrollTop = keep;
     document.documentElement.lang = en ? 'en' : 'zh-Hant-HK'; el.classList.toggle('en', en); lobbyTick();
     if (first) { const f = el.querySelector('[autofocus]'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // Open or close a drawer. `from` is the button that asked; focus goes into the drawer when it opens
+  // and back to the button that opened it when it closes.
+  function setDrawer(t, back) {
+    const was = Q.drawer; Q.drawer = t; Q.dback = t && back ? back : null; Q.resetArm = false; Q.perr = null; Q.outArm = false;
+    if (t === 'board') loadBoard();
+    renderLobby(); sfx('uiClick', CAM.x, CAM.z, .6);
+    if (t) { const f = Q.lroot.querySelector('.lb-dbody button:not(:disabled), .lb-dbody input, .lb-dbody [tabindex]') || Q.lroot.querySelector('.lb-drawer .lb-x'); if (f) f.focus({ preventScroll: true }); }
+    else focusOpener(was);
+  }
+  function focusOpener(t) {
+    const b = Q.lroot.querySelector('.lb-dock [data-tab="' + t + '"], .lb-chip[data-tab="' + t + '"]') || Q.lroot.querySelector('.lb-dk[data-tab="more"]');
+    if (b) b.focus({ preventScroll: true });
   }
   // The lobby's background is the gameplay montage (media/montage.webm), not the live game: while it plays
   // the 3D battlefield is not stepped or drawn at all (see reelLive and frame() in 90-main.js). The video
@@ -807,25 +944,37 @@ const QZ = (() => {
     return R;
   }
   function QZ_loadNames() { return loadout().map(k => S.lang === 'en' ? TOWER[k].name : TNAME[k][0]).join(S.lang === 'en' ? ', ' : '、'); }
+  // Keys in the lobby: Enter starts (unless a button or field has focus, which then acts itself),
+  // Left/Right move along the dock (or step floors inside the route drawer), Up/Down move inside an
+  // open drawer, Esc closes it.
   function lobbyKey(e) {
-    const k = e.key, inInput = e.target && e.target.tagName === 'INPUT' && e.target.type === 'text';
-    if (k === 'Escape' && Q.drawer) { e.preventDefault(); const t = Q.drawer; Q.drawer = null; refocus('.lb-item[data-tab="' + t + '"]'); return; }
+    const k = e.key, t = e.target && e.target.closest ? e.target : document.body, inInput = (t.tagName === 'INPUT' && t.type !== 'checkbox') || t.tagName === 'TEXTAREA';
+    if (k === 'Escape' && Q.drawer) { e.preventDefault(); setDrawer(null); return; }
     if (inInput) return;
-    if ((k === 'ArrowLeft' || k === 'ArrowRight') && !(e.target.closest && e.target.closest('.lb-drawer'))) { e.preventDefault(); stepFloor(k === 'ArrowLeft' ? -1 : 1); refocus(k === 'ArrowLeft' ? '[data-act=landprev]' : '[data-act=landnext]'); return; }
-    if (k === 'ArrowDown' || k === 'ArrowUp') {
-      const list = [...Q.lroot.querySelectorAll('.lb-item:not(:disabled)')], i = list.indexOf(document.activeElement);
-      if (i >= 0 || !(e.target.closest && e.target.closest('.lb-drawer'))) { e.preventDefault(); const n = list[(i + (k === 'ArrowDown' ? 1 : -1) + list.length) % list.length] || list[0]; if (n) n.focus(); sfx('uiHover', CAM.x, CAM.z, .4); }
+    const inDrawer = !!t.closest('.lb-drawer');
+    if (k === 'Enter' && !t.closest('button, a, input, select, textarea, summary, label')) { e.preventDefault(); startGame('normal'); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      if (inDrawer && Q.drawer === 'route') { e.preventDefault(); stepFloor(k === 'ArrowLeft' ? -1 : 1); refocus(k === 'ArrowLeft' ? '[data-act=landprev]' : '[data-act=landnext]'); return; }
+      if (inDrawer) return;
+      const list = [...Q.lroot.querySelectorAll('.lb-dock button')], i = list.indexOf(document.activeElement);
+      e.preventDefault(); const n = i < 0 ? list[0] : list[(i + (k === 'ArrowRight' ? 1 : -1) + list.length) % list.length]; if (n) n.focus(); sfx('uiHover', CAM.x, CAM.z, .4); return;
+    }
+    if (k === 'ArrowUp' || k === 'ArrowDown') {
+      const dr = Q.lroot.querySelector('.lb-drawer'); if (!dr) return;
+      const list = [...dr.querySelectorAll('button:not(:disabled), input, summary')].filter(x => x.offsetParent !== null); if (!list.length) return;
+      const i = list.indexOf(document.activeElement), n = i < 0 ? (k === 'ArrowUp' ? list.length - 1 : 0) : (i + (k === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+      e.preventDefault(); list[n].focus(); sfx('uiHover', CAM.x, CAM.z, .4);
     }
   }
 
   return {
     init, ask, update, blocking, leaveRun, openPanel: () => show('panel'), setSlot, unlocked: k => isUnlocked(k), openLobby: () => show('lobby'), refreshLobby: () => { if (Q.view === 'lobby') renderLobby(); }, landScene: (cv, k) => landScene(cv, k), startAt: i => { Q.floorSel = i; startGame('normal'); }, demoAt: k => { Q.on = false; UI.setManual(false); hide(); Q.want = landIdx(k); if (newCampaign(Q.want)) Q.want = null; }, reelLive: () => Q.view === 'lobby' && !!Q.reel && Q.reel.on && !Q.reel.err && Q.reel.v.readyState >= 2, landPref: () => HASH.demo ? -1 : landIdx(DUNGEON[0]), inLobby: () => Q.view === 'lobby', landToast, loadout,
-    get on() { return Q.on; }, get run() { return Q.run; }, size: BANK.length,
+    get on() { return Q.on; }, get run() { return Q.run; }, get size() { return BANK.length; },
     tower: (kind, i) => TNAME[kind] ? TNAME[kind][i] : kind,
     // Language helpers for the canvas HUD and banners (the DOM cards use L directly).
     get lang() { return S.lang; }, L,
     stats: () => ({ right: S.right, total: S.total, bestStreak: S.bestStreak, bestFloor: S.bestFloor }),
-    topicRight: () => TOPICS.map(t => [t[0], BANK.filter(q => q.t === t[0] && S.stats[q.id] && S.stats[q.id].c).length]),
+    topicRight: () => ICT_TOPICS.map(t => [t[0], ICT_BANK.filter(q => q.t === t[0] && S.stats[q.id] && S.stats[q.id].c).length]),
     tname: k => S.lang === 'en' ? (TOWER[k] ? TOWER[k].name : k) : (TNAME[k] ? TNAME[k][0] : k),
     tdesc: k => S.lang === 'en' || !TMENU[k] ? TOWER[k].desc : TMENU[k],
     mname: k => S.lang === 'en' || !MZH[k] ? (MON[k] ? MON[k].name : k) : MZH[k][0],
@@ -833,6 +982,9 @@ const QZ = (() => {
     ename: k => S.lang === 'en' || !EZH[k] ? ELITE[k].name : EZH[k][0],
     etip: k => S.lang === 'en' || !EZH[k] ? ELITE[k].tip : EZH[k][1],
     land: b => S.lang === 'en' ? b.name : (LANDZH[b.key] || b.name),
+    setLang: l => { S.lang = l; }, // Open Day: switch the language in memory only (never saved here)
+    // Question packs (74p-packs.js): the bank switch and the state it needs.
+    packs: { setBank, save, duePack, S, Q, L, esc, get id() { return PACK_ID; }, get bank() { return BANK; }, get topics() { return TOPICS; }, show, hide },
     _debug: Q,
   };
 })();

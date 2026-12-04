@@ -12,6 +12,7 @@ services:
       - CW_PORT=80
     volumes:
       - ../index.html:/app/index.html:ro
+      - ../packs:/app/packs:ro          # question packs written by tools/build.py (docs/QUESTION-PACKS.md)
       - ../server:/app/server:ro
       - ./data:/data
   tunnel:

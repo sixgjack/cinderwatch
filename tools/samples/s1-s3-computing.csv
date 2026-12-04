@@ -1,0 +1,39 @@
+﻿id,topic,topic_en,difficulty,question_zh,question_en,a_zh,a_en,b_zh,b_en,c_zh,c_en,d_zh,d_en,answer,explanation_zh,explanation_en
+cmp-hw-01,電腦硬件,Computer hardware,1,以下哪一項是輸入裝置？,Which of these is an input device?,打印機,Printer,鍵盤,Keyboard,喇叭,Speaker,顯示器,Monitor,B,鍵盤把使用者按下的鍵送入電腦，所以是輸入裝置；其餘三項都把結果送出電腦，是輸出裝置。,"A keyboard sends the keys you press into the computer, so it is an input device. The other three send results out, so they are output devices."
+cmp-hw-02,電腦硬件,Computer hardware,1,關掉電腦後，哪一種記憶體的內容會消失？,Which memory loses its contents when the computer is switched off?,RAM,RAM,ROM,ROM,硬碟,Hard disk,USB 手指,USB flash drive,A,RAM 是揮發性記憶體，斷電後內容會消失；ROM、硬碟和 USB 手指在斷電後仍保留資料。,"RAM is volatile: its contents are lost without power. ROM, hard disks and USB flash drives keep their data."
+cmp-hw-03,電腦硬件,Computer hardware,2,電腦中負責執行程式指令的部件是甚麼？,Which part of a computer carries out the instructions of a program?,中央處理器 (CPU),Central processing unit (CPU),電源供應器,Power supply,網絡卡,Network card,散熱風扇,Cooling fan,A,中央處理器 (CPU) 逐條讀取並執行程式指令，是電腦的「大腦」。,"The CPU fetches and carries out a program's instructions one after another. It is the ""brain"" of the computer."
+cmp-hw-04,電腦硬件,Computer hardware,2,小明想長期保存 500 張相片，並隨身帶到學校。以下哪一項最合適？,Ming wants to keep 500 photos for a long time and carry them to school. Which is the best choice?,RAM,RAM,USB 手指,USB flash drive,CPU 快取記憶體,CPU cache,顯示卡,Graphics card,B,USB 手指是可攜的後備儲存裝置，斷電後仍保留資料；RAM 和快取記憶體斷電後會清空，顯示卡不是用來儲存檔案的。,"A USB flash drive is portable secondary storage that keeps data without power. RAM and cache are cleared when the power goes off, and a graphics card is not for storing files."
+cmp-hw-05,電腦硬件,Computer hardware,3,觸控屏幕同時屬於哪一類裝置？,A touch screen is which kind of device?,只是輸入裝置,Input only,只是輸出裝置,Output only,輸入及輸出裝置,Both input and output,儲存裝置,Storage device,C,觸控屏幕會顯示畫面（輸出），同時感應手指的觸碰（輸入），所以兩者都是。,"A touch screen shows a picture (output) and senses your finger (input), so it is both."
+cmp-num-01,數字與數據,Numbers and data,1,1 字節 (byte) 等於多少位元 (bit)？,How many bits are there in 1 byte?,2,2,4,4,8,8,16,16,C,1 字節由 8 個位元組成。,One byte is made of 8 bits.
+cmp-num-02,數字與數據,Numbers and data,2,把二進制數 `1010` 轉換為十進制。,Convert the binary number `1010` to denary.,,,,,,,,,10|十,位值由右至左是 1、2、4、8：8 + 0 + 2 + 0 = **10**。,"The place values from the right are 1, 2, 4, 8: 8 + 0 + 2 + 0 = **10**."
+cmp-num-03,數字與數據,Numbers and data,2,以下哪一個檔案大小最大？,Which file size is the largest?,900 KB,900 KB,2 MB,2 MB,1 GB,1 GB,500 MB,500 MB,C,1 GB 約等於 1000 MB，比 500 MB、2 MB 和 900 KB 都大。,"1 GB is about 1000 MB, bigger than 500 MB, 2 MB and 900 KB."
+cmp-num-04,數字與數據,Numbers and data,1,「學生的身高」最適合用哪一種數據類型儲存？,Which data type best stores a student's height?,文字,Text,實數（小數）,Real number (decimal),布林值（是／否）,Boolean (yes/no),日期,Date,B,身高例如 1.62 米，有小數部分，所以用實數。,"A height such as 1.62 m has a decimal part, so a real number fits."
+cmp-num-05,數字與數據,Numbers and data,3,一個位元可以表示 2 種不同的值。3 個位元最多可以表示多少種？,One bit can show 2 different values. How many different values can 3 bits show?,3,3,6,6,8,8,9,9,C,每多一個位元，可表示的值就加倍：2 × 2 × 2 = 8。,Each extra bit doubles the number of values: 2 × 2 × 2 = 8.
+cmp-safe-01,網上安全,Staying safe online,1,以下哪一個密碼最安全？,Which password is the safest?,123456,123456,password,password,你的生日,Your birthday,Tq7!rain-Lamp,Tq7!rain-Lamp,D,安全的密碼夠長，混合大小寫字母、數字和符號，而且不能被猜到。,"A safe password is long, mixes upper and lower case letters, digits and symbols, and cannot be guessed."
+cmp-safe-02,網上安全,Staying safe online,1,你收到一封電郵，說你中了獎，要你按連結輸入銀行密碼。這最可能是甚麼？,An email says you have won a prize and asks you to click a link and type your bank password. What is this most likely to be?,網絡釣魚,Phishing,系統更新,A system update,防火牆,A firewall,備份,A backup,A,騙徒假扮可信的機構，誘使你交出密碼，這叫網絡釣魚。不要按連結，也不要輸入密碼。,Pretending to be someone you trust to trick you into giving away a password is called phishing. Do not click the link or type the password.
+cmp-safe-03,網上安全,Staying safe online,2,在社交平台上，以下哪一項資料最不應公開？,"On social media, which information should you NOT make public?",你喜歡的歌手,Your favourite singer,你的住址,Your home address,你畫的一幅畫,A picture you drew,你喜歡的運動,Your favourite sport,B,住址屬於個人資料，公開後可能被陌生人利用，應該保密。,"Your home address is personal data. Strangers could misuse it, so keep it private."
+cmp-safe-04,網上安全,Staying safe online,2,雙重認證 (2FA) 的作用是甚麼？,What does two-factor authentication (2FA) do?,令電腦運行得更快,Makes the computer run faster,登入時除了密碼，還要第二種證明（例如手機上的驗證碼）,"Asks for a second proof besides the password when you log in, such as a code on your phone",自動刪除病毒,Deletes viruses automatically,把檔案備份到雲端,Backs up files to the cloud,B,就算別人偷到你的密碼，沒有第二種證明仍然不能登入。,"Even if someone steals your password, they cannot log in without the second proof."
+cmp-safe-05,網上安全,Staying safe online,3,在網上找到一張相片，想放進專題報告，應該怎樣做？,You find a photo online for your project report. What should you do?,直接使用，網上的東西都是免費的,Just use it; everything online is free,刪去相片上的水印再用,Remove the watermark and use it,查看使用條款，並註明來源,Check the licence and credit the source,把相片稍為裁剪，就不算抄襲,Crop it a little so it is not copying,C,相片受版權保護。先看是否容許使用（例如創用 CC 授權），使用時註明來源。,Photos are protected by copyright. Check whether you may use it (for example a Creative Commons licence) and credit the source.
+cmp-code-01,編程思維,Thinking like a programmer,1,一步一步解決問題的清晰指示，叫做甚麼？,"What do we call a clear, step-by-step set of instructions to solve a problem?",演算法,An algorithm,病毒,A virus,瀏覽器,A browser,像素,A pixel,A,演算法（算法）是解決問題的步驟，可以寫成文字、流程圖或程式。,"An algorithm is the steps to solve a problem. It can be written as text, a flowchart or a program."
+cmp-code-02,編程思維,Thinking like a programmer,2,"以下程式執行後，`x` 的值是多少？
+```
+x = 3
+x = x + 4
+x = x * 2
+```","What is the value of `x` after this program runs?
+```
+x = 3
+x = x + 4
+x = x * 2
+```",,,,,,,,,14|十四,x 先是 3，加 4 變成 7，再乘 2 變成 **14**。,"x starts at 3, adding 4 gives 7, and doubling gives **14**."
+cmp-code-03,編程思維,Thinking like a programmer,2,"以下程式會印出多少次「Hi」？
+```
+repeat 3 times
+    print ""Hi""
+```","How many times does this program print ""Hi""?
+```
+repeat 3 times
+    print ""Hi""
+```",1,1,3,3,4,4,無限次,Forever,B,迴圈內的指令重複 3 次，所以印出 3 次。,"The instruction inside the loop repeats 3 times, so ""Hi"" is printed 3 times."
+cmp-code-04,編程思維,Thinking like a programmer,3,程式要判斷分數 `score` 是否合格（50 分或以上）。哪一個條件正確？,A program checks whether `score` is a pass (50 or more). Which condition is right?,`score > 50`,`score > 50`,`score >= 50`,`score >= 50`,`score < 50`,`score < 50`,`score = 49`,`score = 49`,B,「50 分或以上」包括 50 本身，所以要用 `>=`。用 `>` 會把剛好 50 分的學生當作不合格。,"""50 or more"" includes 50 itself, so use `>=`. With `>`, a student with exactly 50 would fail."
+cmp-code-05,編程思維,Thinking like a programmer,1,把一個大問題拆成幾個較小、較易處理的部分，這種方法叫做甚麼？,Breaking a big problem into smaller parts that are easier to solve is called what?,分解,Decomposition,加密,Encryption,壓縮,Compression,下載,Downloading,A,分解是計算思維的一部分：先解決每個小部分，再合起來解決整個問題。,"Decomposition is part of computational thinking: solve each small part, then put them together."

@@ -60,6 +60,25 @@ function stormSky(dt) {
 }
 
 // ---- Board features (built with the board) ----
+// Tunnels only where they belong (the mine and the crystal caverns), never on floors 1-3, at most one.
+const TUNNEL_LANDS = { deep: 1, crystal: 1 };
+const tunnelCount = B => TUNNEL_LANDS[B.bio.key] && (B.floor || 0) >= 3 ? 1 : 0;
+// The tunnel's stretch is chosen before the pads are built: a dry stretch away from the cave, the castle and
+// the gap, and any pad beside it (where a tower could only watch the tunnel roof) is taken out.
+function planTunnel(B) {
+  if (!tunnelCount(B)) return null;
+  const rng = makeRng((B.seed || 1) * 2711 + 3), ptAt = s => { const i = clamp(Math.round(s / PATH_STEP), 1, B.n - 2); return [B.px[i], B.pz[i]]; };
+  for (let k = 0; k < 40; k++) {
+    const len = rng.range(5, 7.5), s0 = rng.range(B.L * .22, B.L * .78 - len), s1 = s0 + len;
+    let ok = true; for (let s = s0 - 1; s <= s1 + 1 && ok; s += .8) { const p = ptAt(s); if (B.inGorge(p[0], p[1], 1.5) || (B.dStrAt && B.dStrAt(p[0], p[1]) < 3)) ok = false; }
+    if (!ok) continue;
+    const near = q => { for (let s = s0; s <= s1; s += .5) { const p = ptAt(s); if (dist2(p[0], p[1], q.x, q.z) < 4.6 * 4.6) return true; } return false; };
+    const drop = B.pads.filter(near); if (B.pads.length - drop.length < 8) continue;
+    for (const q of drop) B.pads.splice(B.pads.indexOf(q), 1);
+    return { s0, s1 };
+  }
+  return null;
+}
 const WORLD = { tunnels: { deep: 2, ashen: 1, storm: 1, gloom: 1, crystal: 1, dunes: 1, ember: 1, rift: 1, oasis: 1, thaw: 1 }, ice: { frost: 2, crystal: 1, rift: 1, thaw: 1 }, mud: { fen: 2, verdant: 1, gloom: 1, ashen: 1, storm: 1, dunes: 1, deep: 1, oasis: 1, thaw: 1 }, nests: { oasis: 'scarab', thaw: 'wolf', ashen: 'skel', verdant: 'spider', fen: 'toad', gloom: 'wolf', dunes: 'scarab', deep: 'rat', frost: 'wolf', storm: 'bat', crystal: 'wisp', ember: 'bomber', rift: 'wolf' } };
 function worldDress(X) {
   const { B, rng, free } = X, H = X.H;
@@ -71,8 +90,8 @@ function worldDress(X) {
   const used = (s0, s1) => B.tunnels.concat(B.roadZ).some(z => s0 < z.s1 + 2 && s1 > z.s0 - 2);
   const pick = (len, pad) => { for (let k = 0; k < 30; k++) { const s0 = rng.range(B.L * .22, B.L * .78 - len), s1 = s0 + len; if (!used(s0, s1) && clearOf(s0, s1, pad)) return [s0, s1]; } return null; };
   // Tunnels: rock walls and a roof over the road, with stone portals at both ends.
-  for (let k = 0; k < (featOn('tunnel', B) ? WORLD.tunnels[key] || 0 : 0); k++) {
-    const r = pick(rng.range(5, 7.5), ROAD_HALF + 1.9); if (!r) continue; B.tunnels.push({ s0: r[0], s1: r[1] });
+  for (const T0 of B.tunPlan ? [B.tunPlan] : []) {
+    const r = [T0.s0, T0.s1]; B.tunnels.push({ s0: r[0], s1: r[1] });
     const w = ROAD_HALF + .5, cols = [COL.stoneD, COL.stone, COL.stoneL];
     for (let s = r[0]; s <= r[1] + .01; s += step) {
       const p = ptAt(s), a = Math.atan2(-p.tz, p.tx), nx = -p.tz, nz = p.tx, y = H(p.x, p.z), T = new Soup(), c = cols[Math.floor(rng() * 2)];
@@ -104,7 +123,7 @@ function worldDress(X) {
   // A nest beside the road, partway along.
   if (WORLD.nests[key] && featOn('nest', B)) for (let k = 0; k < 40; k++) {
     const s = rng.range(B.L * .25, B.L * .7), p = ptAt(s), side = rng.sign(), d = ROAD_HALF + rng.range(1.5, 2.6), x = p.x - p.tz * side * d, z = p.z + p.tx * side * d;
-    if (B.inGorge(x, z, .8) || Math.abs(x) > BH - 2 || Math.abs(z) > BH - 2 || B.dRoadAt(x, z) < ROAD_HALF + .8 || X.slope(x, z) > .45 || B.pads.some(q => dist2(q.x, q.z, x, z) < 4.5) || (B.dStrAt && B.dStrAt(x, z) < 2)) continue;
+    if (B.inGorge(x, z, .8) || Math.abs(x) > BH - 2 || Math.abs(z) > BH - 2 || B.dRoadAt(x, z) < ROAD_HALF + .8 || X.slope(x, z) > .45 || B.pads.some(q => dist2(q.x, q.z, x, z) < 7.6) || (B.dStrAt && B.dStrAt(x, z) < 2)) continue;
     const T = new Soup(), y = H(x, z);
     for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, r = rng.range(.22, .4); T.rock(r, Math.cos(a) * .85, r * .4, Math.sin(a) * .85, mixC(COL.stoneD, COL.stone, rng() * .6)); }
     T.cyl(.62, .08, 0, .04, 0, [.03, .02, .03], { n: 10, l: L_PLAIN, jit: 0 }); T.cyl(.35, .03, 0, .1, 0, [.9, .2, 1.2], { n: 8, l: L_PLAIN, emis: .8, jit: 0 });
@@ -113,12 +132,45 @@ function worldDress(X) {
     X.placed.push([x, z, 1.1]); break;
   }
   machinesDress(X);
-  // Rune pads.
-  const kinds = ['power', 'range', 'haste'], pads = B.pads.slice().sort(() => rng() - .5);
-  if (featOn('rune', B)) for (let i = 0; i < Math.min(3, pads.length); i++) pads[i].rune = kinds[i];
 }
-const RUNE = { power: { zh: '符文：傷害 +20%', en: 'Rune: +20% damage', c: [2.6, .6, .4], hex: '#ff8a70' }, range: { zh: '符文：射程 +15%', en: 'Rune: +15% range', c: [.6, 1.4, 2.8], hex: '#8fc7ff' }, haste: { zh: '符文：攻速 +15%', en: 'Rune: +15% speed', c: [2.6, 2.2, .5], hex: '#ffe68a' } };
+// ---- Pad attributes (屬性) ----
+// A pad can carry a rune: red +20% damage, blue +15% range, yellow +15% attack speed, and on later floors
+// green (poison and slows from its tower last 40% longer) and white (its tower lights every monster in its
+// range: seen in the dark, and ghosts lose their shield, for every tower). Each colour has its own gem shape.
+// Rune lands (LAND_FEAT 'rune') carry every rune the floor allows; other lands get one or two from floor 4;
+// floors 1-3 elsewhere are plain. On two-land maps with zones every pad also takes its land's element bonus.
+const RUNE = {
+  power: { zh: '符文：傷害 +20%', en: 'Rune: +20% damage', name: ['紅色符文', 'Red rune'], c: [5.5, .3, .32], hex: '#ff5a44', gem: 'oct' },
+  range: { zh: '符文：射程 +15%', en: 'Rune: +15% range', name: ['藍色符文', 'Blue rune'], c: [.45, 1.1, 2.8], hex: '#4aa8ff', gem: 'spike' },
+  haste: { zh: '符文：攻速 +15%', en: 'Rune: +15% speed', name: ['黃色符文', 'Yellow rune'], c: [2.3, 2.2, .3], hex: '#f2ec3a', gem: 'bolt' },
+  venom: { zh: '符文：毒及減速時間 +40%', en: 'Rune: poison and slows last 40% longer', name: ['綠色符文', 'Green rune'], c: [.45, 2.4, .45], hex: '#5ee05a', gem: 'drop', from: 5 },
+  sight: { zh: '符文：照亮射程內的怪物', en: 'Rune: lights monsters in its range', name: ['白色符文', 'White rune'], c: [2.3, 2.3, 2.6], hex: '#f4f0ff', gem: 'star', from: 8 },
+};
+const PAD_PLAIN = { key: 'plain', zh: '普通塔位', en: 'Plain pad', colour: '#9aa0ac', bonusZh: '', bonusEn: '' };
+function assignPadAttrs(B, floor) {
+  const rng = makeRng((B.seed || 1) * 4111 + 7), avail = Object.keys(RUNE).filter(k => floor >= (RUNE[k].from || 0));
+  for (const p of B.pads) p.rune = null;
+  let kinds;
+  if (featOn('rune', B)) kinds = avail.slice();
+  else if (floor >= 3) { const sh = avail.slice().sort(() => rng() - .5); kinds = sh.slice(0, floor >= 7 ? 2 : 1); }
+  else return;
+  if (B.duo) kinds = kinds.concat(kinds.length < 3 ? [avail[Math.floor(rng() * avail.length)]] : []);
+  const pool = B.pads.slice().sort(() => rng() - .5), used = [];
+  for (const k of kinds) {
+    const p = pool.find(q => !q.rune && used.every(u => dist2(u.x, u.z, q.x, q.z) > 64)) || pool.find(q => !q.rune);
+    if (!p) break; p.rune = k; used.push(p);
+  }
+}
 const runeOf = t => (t && t.pad && t.pad.rune) || null;
+// Everything the UI needs to show a pad's attribute in its own colour. zone: the land's element bonus on
+// two-land maps (it applies to every pad on that land, rune or not).
+function padAttr(pad) {
+  const zk = pad ? zoneAt(pad.x, pad.z) : null, Z = zk ? ZONE[zk] : null, e = Z ? Object.keys(Z.mul)[0] : null;
+  const zone = Z ? { key: 'zone:' + zk, zh: Z.zh, en: Z.en, colour: Z.col, bonusZh: ELEM_NAME[e][0] + ' +30%', bonusEn: ELEM_NAME[e][1] + ' +30%' } : null;
+  if (pad && pad.rune) { const r = RUNE[pad.rune]; return { key: pad.rune, zh: r.name[0], en: r.name[1], colour: r.hex, bonusZh: r.zh.replace('符文：', ''), bonusEn: r.en.replace('Rune: ', ''), zone }; }
+  if (zone) return Object.assign({}, zone, { zone });
+  return Object.assign({}, PAD_PLAIN, { zone: null });
+}
 function padLabel(pad) { if (pad.rune) { const r = RUNE[pad.rune]; return [QZ.L(r.zh, r.en), r.hex]; } return zoneLabel(pad.x, pad.z); }
 const nestPos = n => (G.B.mirrored ? { x: n.z, z: n.x } : { x: n.x, z: n.z });
 
